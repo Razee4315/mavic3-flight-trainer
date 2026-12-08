@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DJI RC-N1 Controls and Stick Modes Explained | Mavic 3 Flight Trainer</title>
-<meta name="description" content="Mode 1, Mode 2 and Mode 3 stick layouts for the DJI RC-N1, the combination stick command, and keyboard and gamepad controls.">
+<title>DJI RC-N1 Controls, Plain-English Stick Guide &amp; Shortcuts | Mavic 3 Flight Trainer</title>
+<meta name="description" content="Plain-English drone stick glossary (Throttle, Yaw, Pitch, Roll), 2-stick CSC diagram, Auto Takeoff tip, and full keyboard &amp; gamepad controls for the DJI RC-N1.">
 <link rel="canonical" href="https://razee4315.github.io/mavic3-flight-trainer/controls/">
 <meta name="theme-color" content="#0a0e12" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="/mavic3-flight-trainer/assets/logo.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mavic 3 Flight Trainer">
-<meta property="og:title" content="DJI RC-N1 Controls and Stick Modes Explained | Mavic 3 Flight Trainer">
-<meta property="og:description" content="Mode 1, Mode 2 and Mode 3 stick layouts for the DJI RC-N1, the combination stick command, and keyboard and gamepad controls.">
+<meta property="og:title" content="DJI RC-N1 Controls, Plain-English Stick Guide &amp; Shortcuts | Mavic 3 Flight Trainer">
+<meta property="og:description" content="Plain-English drone stick glossary (Throttle, Yaw, Pitch, Roll), 2-stick CSC diagram, Auto Takeoff tip, and full keyboard &amp; gamepad controls for the DJI RC-N1.">
 <meta property="og:url" content="https://razee4315.github.io/mavic3-flight-trainer/controls/">
 <meta property="og:image" content="https://razee4315.github.io/mavic3-flight-trainer/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DJI RC-N1 Controls and Stick Modes Explained | Mavic 3 Flight Trainer">
-<meta name="twitter:description" content="Mode 1, Mode 2 and Mode 3 stick layouts for the DJI RC-N1, the combination stick command, and keyboard and gamepad controls.">
+<meta name="twitter:title" content="DJI RC-N1 Controls, Plain-English Stick Guide &amp; Shortcuts | Mavic 3 Flight Trainer">
+<meta name="twitter:description" content="Plain-English drone stick glossary (Throttle, Yaw, Pitch, Roll), 2-stick CSC diagram, Auto Takeoff tip, and full keyboard &amp; gamepad controls for the DJI RC-N1.">
 <meta name="twitter:image" content="https://razee4315.github.io/mavic3-flight-trainer/assets/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,32 +42,91 @@
 
 <div class="wrap page-body">
   <div class="prose">
-    <h1>RC-N1 controls and stick modes</h1>
-    <p class="lede">How the DJI RC-N1 sticks work, and how they map to your keyboard or gamepad.</p>
-    <h2>Stick modes</h2>
-    <p>Pick the same mode your real remote uses (DJI Fly → Control → Stick Mode). Mode 2 is the default.</p>
-    <div class="table"><table><thead><tr><th>Mode</th><th>Left stick</th><th>Right stick</th></tr></thead><tbody>
-      <tr><td>Mode 2</td><td>Throttle ↕ · Yaw ↔</td><td>Pitch ↕ · Roll ↔</td></tr>
-      <tr><td>Mode 1</td><td>Pitch ↕ · Yaw ↔</td><td>Throttle ↕ · Roll ↔</td></tr>
-      <tr><td>Mode 3</td><td>Pitch ↕ · Roll ↔</td><td>Throttle ↕ · Yaw ↔</td></tr>
+    <h1>RC-N1 controls &amp; plain-English stick guide</h1>
+    <p class="lede">Never touched a drone controller? Here is what the four stick directions mean in everyday English, plus every keyboard and gamepad shortcut.</p>
+
+    <h2>Plain-English stick glossary</h2>
+    <p>Drone manuals use four aviation words for stick movements. In the standard <strong>Mode 2</strong> layout, here is all they mean:</p>
+    <div class="glossary-grid">
+      <div class="gloss-card">
+        <div class="gloss-top"><strong>Throttle</strong><span>Up &amp; Down</span></div>
+        <p>Climb higher into the sky or descend gently toward the ground. <em>(Left stick <kbd>W</kbd> / <kbd>S</kbd>)</em></p>
+      </div>
+      <div class="gloss-card">
+        <div class="gloss-top"><strong>Yaw</strong><span>Turn Left &amp; Right</span></div>
+        <p>Spin the drone's nose left or right in place to aim the camera without moving sideways. <em>(Left stick <kbd>A</kbd> / <kbd>D</kbd>)</em></p>
+      </div>
+      <div class="gloss-card">
+        <div class="gloss-top"><strong>Pitch</strong><span>Fly Forward &amp; Back</span></div>
+        <p>Tilt the drone forward to fly ahead where the camera points, or backward to reverse. <em>(Right stick <kbd>↑</kbd> / <kbd>↓</kbd>)</em></p>
+      </div>
+      <div class="gloss-card">
+        <div class="gloss-top"><strong>Roll</strong><span>Slide Left &amp; Right</span></div>
+        <p>Strafe sideways left or right while keeping the camera pointed in the same direction. <em>(Right stick <kbd>←</kbd> / <kbd>→</kbd>)</em></p>
+      </div>
+    </div>
+    <p class="muted-tip">Reassuring rule #1: anytime you let go of the keys or sticks in GPS mode, the Mavic 3 automatically brakes and hovers safely in place.</p>
+
+    <h2>Starting the motors: Auto Takeoff vs. 2-Stick CSC</h2>
+    <p>Real DJI drones start their propellers on the ground using the <strong>Combination Stick Command (CSC)</strong> — pulling both sticks <strong>down and inward (↘ ↙)</strong> for about a second until the motors spin up, releasing to center, and pushing Throttle up (<kbd>W</kbd>) to lift off. After landing, hold Throttle straight down (<kbd>S</kbd>) to shut the motors off.</p>
+    <div class="csc-box">
+      <div class="csc-diagram"><svg viewBox="0 0 360 156" role="img" aria-label="Combination Stick Command diagram showing left stick pulled down-right and right stick pulled down-left" class="csc-svg">
+  <g transform="translate(88,74)">
+    <circle r="52" class="csc-ring"/>
+    <line x1="-44" y1="0" x2="44" y2="0" class="csc-axis"/>
+    <line x1="0" y1="-44" x2="0" y2="44" class="csc-axis"/>
+    <circle r="6" class="csc-origin"/>
+    <line x1="5" y1="5" x2="27" y2="27" class="csc-arrow"/>
+    <polygon points="34,34 22,31 31,22" class="csc-head"/>
+    <circle cx="32" cy="32" r="10" class="csc-knob"/>
+    <text y="72" text-anchor="middle" class="csc-lbl">Left stick: Down-In (S + D)</text>
+  </g>
+  <g transform="translate(272,74)">
+    <circle r="52" class="csc-ring"/>
+    <line x1="-44" y1="0" x2="44" y2="0" class="csc-axis"/>
+    <line x1="0" y1="-44" x2="0" y2="44" class="csc-axis"/>
+    <circle r="6" class="csc-origin"/>
+    <line x1="-5" y1="5" x2="-27" y2="27" class="csc-arrow"/>
+    <polygon points="-34,34 -31,22 -22,31" class="csc-head"/>
+    <circle cx="-32" cy="32" r="10" class="csc-knob"/>
+    <text y="72" text-anchor="middle" class="csc-lbl">Right stick: Down-In (↓ + ←)</text>
+  </g>
+</svg></div>
+      <div class="csc-tip">
+        <span class="tip-pill">Beginner tip</span>
+        <h3>Skip the 2-stick combo anytime</h3>
+        <p>You can also just <strong>hold <kbd>T</kbd> (Auto Takeoff)</strong> or click &amp; hold the on-screen <strong>Takeoff</strong> button! The drone starts its motors, climbs automatically, and hovers steadily at 1.2 m — ideal for laptop keyboards or mouse-only flying.</p>
+      </div>
+    </div>
+
+    <h2>Keyboard &amp; gamepad shortcuts</h2>
+    <div class="table"><table><thead><tr><th>Control / Action</th><th>Keyboard</th><th>Gamepad</th></tr></thead><tbody>
+      <tr><td>Left stick (Up/Down &amp; Turn in Mode 2)</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Left stick</td></tr>
+      <tr><td>Right stick (Forward/Back &amp; Slide in Mode 2)</td><td><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> (or <kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>)</td><td>Right stick</td></tr>
+      <tr><td>Auto Takeoff / Auto Land</td><td>Hold <kbd>T</kbd> (or Takeoff button)</td><td>Hold Start</td></tr>
+      <tr><td>Start / stop motors manually (CSC)</td><td><kbd>S</kbd>+<kbd>D</kbd> with <kbd>↓</kbd>+<kbd>←</kbd></td><td>Both sticks down &amp; inward (↘ ↙)</td></tr>
+      <tr><td>Instant Flight Pause / Cancel RTH</td><td><kbd>Space</kbd></td><td>Tap B</td></tr>
+      <tr><td>Return to Home (RTH)</td><td>Hold <kbd>H</kbd></td><td>Hold B</td></tr>
+      <tr><td>Flight mode: Cine / Normal / Sport</td><td><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd></td><td>D-pad Left / Up / Right</td></tr>
+      <tr><td>Gimbal tilt (−90° down to +35° up)</td><td><kbd>Q</kbd> / <kbd>E</kbd></td><td>LT / RT</td></tr>
+      <tr><td>Fn — Gimbal recenter (0° / −90°)</td><td>Tap <kbd>F</kbd></td><td>LB</td></tr>
+      <tr><td>Explore Mode Zoom (1x–28x)</td><td><kbd>Z</kbd> (cycle) or Hold <kbd>F</kbd> + <kbd>Q</kbd>/<kbd>E</kbd></td><td>RB</td></tr>
+      <tr><td>Take photo / start-stop video</td><td><kbd>P</kbd> (<kbd>V</kbd> switches Photo/Video)</td><td>A (X switches Photo/Video)</td></tr>
+      <tr><td>Change camera view (Chase / Camera / Pilot)</td><td><kbd>C</kbd></td><td>Y</td></tr>
+      <tr><td>Show / hide 3D RC-N1 remote</td><td><kbd>M</kbd></td><td>On-screen toggle</td></tr>
+      <tr><td>Gentle precision input (35% rate)</td><td>Hold <kbd>Shift</kbd></td><td>Fine stick deflection</td></tr>
+      <tr><td>Menu, lessons &amp; settings</td><td><kbd>Esc</kbd> (<kbd>R</kbd> resets drone)</td><td>Back / Select</td></tr>
     </tbody></table></div>
-    <h2>Keyboard and gamepad</h2>
-    <div class="table"><table><thead><tr><th>Real remote</th><th>Keyboard</th><th>Gamepad</th></tr></thead><tbody>
-      <tr><td>Left stick</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Left stick</td></tr>
-      <tr><td>Right stick</td><td>Arrow keys</td><td>Right stick</td></tr>
-      <tr><td>Start / stop motors</td><td><kbd>S</kbd>+<kbd>D</kbd> with <kbd>↓</kbd>+<kbd>←</kbd></td><td>Both sticks down and in</td></tr>
-      <tr><td>Flight mode C / N / S</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>D-pad</td></tr>
-      <tr><td>Pause / Return to Home</td><td><kbd>Space</kbd> tap / <kbd>H</kbd> hold</td><td>B</td></tr>
-      <tr><td>Auto takeoff / land</td><td>Hold <kbd>T</kbd></td><td>Start</td></tr>
-      <tr><td>Gimbal dial</td><td><kbd>Q</kbd> / <kbd>E</kbd></td><td>LT / RT</td></tr>
-      <tr><td>Shutter</td><td><kbd>P</kbd></td><td>A</td></tr>
-      <tr><td>Change view</td><td><kbd>C</kbd></td><td>Y</td></tr>
-      <tr><td>Menu</td><td><kbd>Esc</kbd></td><td>Back</td></tr>
+    <p>You can also drag either stick directly on the 3D RC-N1 remote with your mouse, or fly with dual multi-touch sticks on a phone or tablet.</p>
+
+    <h2>Controller stick modes (Mode 1, 2 &amp; 3)</h2>
+    <p><strong>Mode 2 is the DJI default</strong> — leave it on Mode 2 unless you already fly an alternate stick layout in <em>DJI Fly → Control → Stick Mode</em>.</p>
+    <div class="table"><table><thead><tr><th>Stick Mode</th><th>Left Stick</th><th>Right Stick</th></tr></thead><tbody>
+      <tr><td>Mode 2 (Default)</td><td>Throttle ↕ (Up/Down) · Yaw ↔ (Turn)</td><td>Pitch ↕ (Fwd/Back) · Roll ↔ (Slide)</td></tr>
+      <tr><td>Mode 1</td><td>Pitch ↕ (Fwd/Back) · Yaw ↔ (Turn)</td><td>Throttle ↕ (Up/Down) · Roll ↔ (Slide)</td></tr>
+      <tr><td>Mode 3</td><td>Pitch ↕ (Fwd/Back) · Roll ↔ (Slide)</td><td>Throttle ↕ (Up/Down) · Yaw ↔ (Turn)</td></tr>
     </tbody></table></div>
-    <p>Hold <kbd>Shift</kbd> for gentle stick input. You can also drag the sticks on the 3D remote with the mouse.</p>
-    <h2>Starting the motors</h2>
-    <p>DJI drones use the <strong>Combination Stick Command</strong>: pull both sticks down and inward until the motors spin, then push the throttle up gently. After landing, hold the throttle down until the motors stop.</p>
-    <div class="cta-row"><a class="btn primary" href="/mavic3-flight-trainer/app/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Practise the controls</a></div>
+    <div class="cta-row"><a class="btn primary" href="/mavic3-flight-trainer/app/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Practice the controls</a></div>
   </div>
 </div>
 </main>
@@ -76,7 +135,7 @@
     <div class="foot">
       <div>
         <a class="brand" href="/mavic3-flight-trainer/"><img src="/mavic3-flight-trainer/assets/logo.svg" alt="" width="32" height="32">Mavic 3 Flight Trainer</a>
-        <p>A free 3D simulator for learning the DJI Mavic 3 and RC-N1 controls. Built as a Final Year Project.</p>
+        <p>A free, beginner-friendly 3D browser simulator for learning the DJI Mavic 3 and RC-N1 remote risk-free. Built as a Final Year Project.</p>
       </div>
       <div><h3>Learn</h3><ul><li><a href="/mavic3-flight-trainer/lessons/">Lessons</a></li><li><a href="/mavic3-flight-trainer/controls/">Controls</a></li><li><a href="/mavic3-flight-trainer/features/">Features</a></li></ul></div>
       <div><h3>Project</h3><ul><li><a href="/mavic3-flight-trainer/about/">About</a></li><li><a href="/mavic3-flight-trainer/faq/">FAQ</a></li><li><a href="https://github.com/Razee4315/mavic3-flight-trainer" rel="noopener">GitHub</a></li></ul></div>

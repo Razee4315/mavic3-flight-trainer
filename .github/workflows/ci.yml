@@ -1,0 +1,381 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, Syntax & HTML Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Snapshot committed outputs before build
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+
+          targets = [
+              'Mavic 3 Flight Trainer.html',
+              'docs/app/index.html',
+              'docs/index.html',
+              'docs/features/index.html',
+              'docs/lessons/index.html',
+              'docs/controls/index.html',
+              'docs/faq/index.html',
+              'docs/about/index.html',
+              'docs/404.html',
+              'docs/sitemap.xml',
+              'docs/robots.txt',
+              'docs/.nojekyll',
+          ]
+          snap = {}
+          for rel in targets:
+              p = pathlib.Path(rel)
+              snap[rel] = p.read_text(encoding='utf-8').replace('\r\n', '\n') if p.exists() else None
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pre_build_snapshot.json'
+          out.write_text(json.dumps(snap), encoding='utf-8')
+          print(f'Snapshotted {len(snap)} target paths before build.')
+          PY
+
+      - name: Run build.py and verify generated files
+        run: |
+          python build.py
+          python - <<'PY'
+          import pathlib, sys
+
+          required_non_empty = [
+              'docs/app/index.html',
+              'Mavic 3 Flight Trainer.html',
+              'docs/index.html',
+              'docs/features/index.html',
+              'docs/lessons/index.html',
+              'docs/controls/index.html',
+              'docs/faq/index.html',
+              'docs/about/index.html',
+              'docs/404.html',
+              'docs/sitemap.xml',
+              'docs/robots.txt',
+          ]
+          errors = []
+          for rel in required_non_empty:
+              p = pathlib.Path(rel)
+              if not p.is_file():
+                  errors.append(f'Missing generated file: {rel}')
+              elif p.stat().st_size == 0:
+                  errors.append(f'Generated file is empty: {rel}')
+
+          if not pathlib.Path('docs/.nojekyll').is_file():
+              errors.append('Missing generated file: docs/.nojekyll')
+
+          app_docs = pathlib.Path('docs/app/index.html')
+          app_root = pathlib.Path('Mavic 3 Flight Trainer.html')
+          if app_docs.is_file() and app_root.is_file():
+              if app_docs.read_bytes() != app_root.read_bytes():
+                  errors.append('docs/app/index.html and Mavic 3 Flight Trainer.html differ')
+
+          if errors:
+              for e in errors:
+                  print(f'::error::{e}', file=sys.stderr)
+              sys.exit(1)
+          print(f'Verified {len(required_non_empty)} generated files + docs/.nojekyll.')
+          PY
+
+      - name: Syntax-check simulator ES module JavaScript
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, re, subprocess, sys
+
+          src_path = pathlib.Path('src/app.html')
+          text = src_path.read_text(encoding='utf-8')
+
+          for m in re.finditer(r'<script\b[^>]*\btype=["\']importmap["\'][^>]*>(.*?)</script>', text, re.DOTALL | re.IGNORECASE):
+              try:
+                  data = json.loads(m.group(1))
+                  assert 'imports' in data and isinstance(data['imports'], dict)
+              except Exception as exc:
+                  print(f'::error file=src/app.html::Invalid importmap JSON: {exc}', file=sys.stderr)
+                  sys.exit(1)
+
+          modules = list(re.finditer(r'<script\b[^>]*\btype=["\']module["\'][^>]*>(.*?)</script>', text, re.DOTALL | re.IGNORECASE))
+          if not modules:
+              print('::error file=src/app.html::No <script type="module"> block found in src/app.html', file=sys.stderr)
+              sys.exit(1)
+
+          tmp_dir = pathlib.Path(os.environ['RUNNER_TEMP'])
+          for idx, match in enumerate(modules, start=1):
+              line_offset = text[:match.start(1)].count('\n')
+              js_source = ('\n' * line_offset) + match.group(1)
+              if not match.group(1).strip():
+                  print(f'::error file=src/app.html::Empty <script type="module"> block #{idx}', file=sys.stderr)
+                  sys.exit(1)
+              mjs_file = tmp_dir / f'app_module_{idx}.mjs'
+              mjs_file.write_text(js_source, encoding='utf-8')
+              res = subprocess.run(['node', '--check', str(mjs_file)], capture_output=True, text=True)
+              if res.returncode != 0:
+                  print(res.stderr or res.stdout, file=sys.stderr)
+                  print(f'::error file=src/app.html::JavaScript syntax check failed in module block #{idx}', file=sys.stderr)
+                  sys.exit(res.returncode)
+              print(f'Module block #{idx} passed node --check ({len(match.group(1))} chars, offset line {line_offset + 1}).')
+          PY
+
+      - name: Validate HTML structure, SEO metadata, local assets, and sitemap.xml
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          import xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from urllib.parse import urlparse
+
+          SITE = 'https://razee4315.github.io/mavic3-flight-trainer/'
+          BASE = '/mavic3-flight-trainer/'
+          DOCS = pathlib.Path('docs')
+          VOID_TAGS = {
+              'area', 'base', 'br', 'col', 'embed', 'hr', 'img',
+              'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+          }
+
+          class PageValidator(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.stack = []
+                  self.errors = []
+                  self.in_title = False
+                  self.in_jsonld = False
+                  self.titles = []
+                  self._cur_title = []
+                  self._cur_jsonld = []
+                  self.jsonld_blocks = []
+                  self.metas = []
+                  self.links = []
+                  self.refs = []
+
+              def handle_starttag(self, tag, attrs):
+                  ad = dict(attrs)
+                  line = self.getpos()[0]
+                  if tag not in VOID_TAGS:
+                      self.stack.append((tag, line))
+                  if tag == 'title':
+                      self.in_title = True
+                      self._cur_title = []
+                  elif tag == 'script' and ad.get('type', '').lower() == 'application/ld+json':
+                      self.in_jsonld = True
+                      self._cur_jsonld = []
+                  elif tag == 'meta':
+                      self.metas.append((ad, line))
+                      if ad.get('property') in ('og:image',) or ad.get('name') in ('twitter:image',):
+                          if ad.get('content'):
+                              self.refs.append((ad['content'], line))
+                  elif tag == 'link':
+                      self.links.append((ad, line))
+                      if ad.get('href'):
+                          self.refs.append((ad['href'], line))
+                  if tag in ('a', 'img', 'script', 'source'):
+                      for attr in ('href', 'src'):
+                          if ad.get(attr):
+                              self.refs.append((ad[attr], line))
+
+              def handle_startendtag(self, tag, attrs):
+                  ad = dict(attrs)
+                  line = self.getpos()[0]
+                  if tag == 'meta':
+                      self.metas.append((ad, line))
+                      if ad.get('property') in ('og:image',) or ad.get('name') in ('twitter:image',):
+                          if ad.get('content'):
+                              self.refs.append((ad['content'], line))
+                  elif tag == 'link':
+                      self.links.append((ad, line))
+                      if ad.get('href'):
+                          self.refs.append((ad['href'], line))
+                  elif tag in ('img', 'source') and ad.get('src'):
+                      self.refs.append((ad['src'], line))
+
+              def handle_data(self, data):
+                  if self.in_title:
+                      self._cur_title.append(data)
+                  if self.in_jsonld:
+                      self._cur_jsonld.append(data)
+
+              def handle_endtag(self, tag):
+                  line = self.getpos()[0]
+                  if tag == 'title':
+                      self.in_title = False
+                      self.titles.append(''.join(self._cur_title).strip())
+                  elif tag == 'script' and self.in_jsonld:
+                      self.in_jsonld = False
+                      self.jsonld_blocks.append((''.join(self._cur_jsonld), line))
+                  if tag in VOID_TAGS:
+                      return
+                  if not self.stack or self.stack[-1][0] != tag:
+                      expected = self.stack[-1] if self.stack else ('<none>', 0)
+                      self.errors.append(f'Line {line}: unexpected </{tag}> (open tag was <{expected[0]}> from line {expected[1]})')
+                  else:
+                      self.stack.pop()
+
+          pages = [
+              ('docs/index.html', SITE),
+              ('docs/features/index.html', SITE + 'features/'),
+              ('docs/lessons/index.html', SITE + 'lessons/'),
+              ('docs/controls/index.html', SITE + 'controls/'),
+              ('docs/faq/index.html', SITE + 'faq/'),
+              ('docs/about/index.html', SITE + 'about/'),
+              ('docs/app/index.html', SITE + 'app/'),
+              ('docs/404.html', None),
+          ]
+
+          all_errors = []
+
+          def check_ref(page_path: pathlib.Path, raw_ref: str, line: int):
+              ref = raw_ref.strip()
+              if not ref or ref.startswith(('#', 'data:', 'mailto:', 'tel:', 'javascript:')):
+                  return
+              if ref.startswith(SITE):
+                  rel = ref[len(SITE):]
+              elif ref.startswith(('http://', 'https://', '//')):
+                  return
+              elif ref.startswith(BASE):
+                  rel = ref[len(BASE):]
+              elif ref.startswith('/'):
+                  all_errors.append(f'{page_path}:{line}: root-relative URL outside {BASE}: {ref}')
+                  return
+              else:
+                  parsed = urlparse(ref)
+                  target = (page_path.parent / parsed.path).resolve()
+                  if target.is_dir():
+                      target = target / 'index.html'
+                  if not target.is_file():
+                      all_errors.append(f'{page_path}:{line}: broken relative asset/page reference "{ref}"')
+                  return
+
+              clean_rel = urlparse(rel).path
+              target = DOCS / clean_rel
+              if clean_rel == '' or clean_rel.endswith('/'):
+                  target = DOCS / clean_rel / 'index.html'
+              if not target.is_file():
+                  all_errors.append(f'{page_path}:{line}: broken local reference "{ref}" -> missing {target}')
+
+          for rel_file, expected_canonical in pages:
+              p = pathlib.Path(rel_file)
+              raw = p.read_text(encoding='utf-8')
+              if not raw.lstrip().lower().startswith('<!doctype html>'):
+                  all_errors.append(f'{rel_file}: missing <!doctype html> declaration')
+
+              v = PageValidator()
+              v.feed(raw)
+              for err in v.errors:
+                  all_errors.append(f'{rel_file}: {err}')
+              for tag, line in v.stack:
+                  all_errors.append(f'{rel_file}: unclosed <{tag}> opened at line {line}')
+
+              if not v.titles or not v.titles[0]:
+                  all_errors.append(f'{rel_file}: missing or empty <title>')
+
+              descs = [m.get('content', '').strip() for m, _ in v.metas if m.get('name', '').lower() == 'description']
+              if not descs or not descs[0]:
+                  all_errors.append(f'{rel_file}: missing or empty <meta name="description">')
+
+              canonicals = [l.get('href', '').strip() for l, _ in v.links if l.get('rel', '').lower() == 'canonical']
+              if expected_canonical is not None:
+                  if canonicals != [expected_canonical]:
+                      all_errors.append(f'{rel_file}: expected canonical "{expected_canonical}", got {canonicals}')
+              else:
+                  robots = [m.get('content', '').lower() for m, _ in v.metas if m.get('name', '').lower() == 'robots']
+                  if not any('noindex' in r for r in robots):
+                      all_errors.append(f'{rel_file}: expected <meta name="robots" content="noindex">')
+
+              for raw_json, line in v.jsonld_blocks:
+                  try:
+                      json.loads(raw_json)
+                  except Exception as exc:
+                      all_errors.append(f'{rel_file}:{line}: invalid JSON-LD block: {exc}')
+
+              for ref, line in v.refs:
+                  check_ref(p, ref, line)
+
+          # Validate sitemap.xml and robots.txt
+          try:
+              tree = ET.fromstring((DOCS / 'sitemap.xml').read_text(encoding='utf-8'))
+          except Exception as exc:
+              all_errors.append(f'docs/sitemap.xml: invalid XML: {exc}')
+              tree = None
+
+          if tree is not None:
+              ns = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+              if tree.tag != '{http://www.sitemaps.org/schemas/sitemap/0.9}urlset':
+                  all_errors.append(f'docs/sitemap.xml: unexpected root tag {tree.tag}')
+              locs = [el.text.strip() for el in tree.findall('sm:url/sm:loc', ns) if el.text]
+              expected_locs = {u for _, u in pages if u is not None}
+              if set(locs) != expected_locs:
+                  all_errors.append(f'docs/sitemap.xml: URL mismatch. Expected {sorted(expected_locs)}, got {sorted(locs)}')
+              for loc in locs:
+                  check_ref(DOCS / 'sitemap.xml', loc, 1)
+
+          robots_txt = (DOCS / 'robots.txt').read_text(encoding='utf-8')
+          if f'Sitemap: {SITE}sitemap.xml' not in robots_txt:
+              all_errors.append(f'docs/robots.txt: missing Sitemap: {SITE}sitemap.xml')
+
+          if all_errors:
+              for e in all_errors:
+                  print(f'::error::{e}', file=sys.stderr)
+              sys.exit(1)
+          print(f'Validated {len(pages)} HTML pages, SEO tags, JSON-LD, local assets, sitemap.xml, and robots.txt.')
+          PY
+
+      - name: Check committed build outputs are up-to-date
+        run: |
+          python - <<'PY'
+          import difflib, json, os, pathlib, re, sys
+
+          snap_file = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pre_build_snapshot.json'
+          before_map = json.loads(snap_file.read_text(encoding='utf-8'))
+
+          def normalize(rel: str, content: str) -> str:
+              s = content.replace('\r\n', '\n')
+              if rel == 'docs/sitemap.xml':
+                  # Normalize <lastmod> date so UTC vs local timezone day boundaries do not cause false positives
+                  s = re.sub(r'<lastmod>\d{4}-\d{2}-\d{2}</lastmod>', '<lastmod>YYYY-MM-DD</lastmod>', s)
+              return s
+
+          drifted = []
+          for rel, before in before_map.items():
+              p = pathlib.Path(rel)
+              after = p.read_text(encoding='utf-8') if p.exists() else None
+              if before is None or after is None:
+                  if before != after:
+                      drifted.append((rel, 'missing before or after build'))
+                  continue
+              nb = normalize(rel, before)
+              na = normalize(rel, after)
+              if nb != na:
+                  diff = list(difflib.unified_diff(
+                      nb.splitlines(), na.splitlines(),
+                      fromfile=f'committed/{rel}', tofile=f'built/{rel}', lineterm='', n=2
+                  ))
+                  preview = '\n'.join(diff[:30])
+                  drifted.append((rel, preview))
+
+          if drifted:
+              print('::error::Committed build artifacts are out of date with src/app.html or site/pages.py. Run "python build.py" and commit the updated files.', file=sys.stderr)
+              for rel, preview in drifted:
+                  print(f'\n--- Drift detected in {rel} ---\n{preview}', file=sys.stderr)
+              sys.exit(1)
+
+          print('All committed outputs in docs/ and Mavic 3 Flight Trainer.html are up-to-date.')
+          PY
