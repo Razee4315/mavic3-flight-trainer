@@ -16,7 +16,7 @@
   <a href="https://razee4315.github.io/mavic3-flight-trainer/controls/">Controls</a>
 </p>
 
-![Start screen with the drone on its pad and the 13-lesson course](docs/assets/img/start.webp)
+![Launch screen with the Mavic 3 over an alpine lake](docs/assets/img/start.webp)
 
 | Guided lessons | In flight | Camera view |
 |---|---|---|
@@ -24,8 +24,8 @@
 
 ## Features
 
-- **Beginner & DJI Fly Pro HUDs.** Start with plain-English readouts (*Height, Distance, Speed*) and an interactive **First-Flight Visual Coach**, then switch anytime to the authentic **DJI Fly Pro** cockpit (`H`, `D`, `H.S`, `V.S`, live voltage, satellite lock, and radar arcs).
-- **Official Mavic 3 flight modes.** **Cine** (`5 m/s`, `25°` max tilt), **Normal** (`15 m/s`, `30°` max tilt), and **Sport** (`21 m/s`, `35°` max tilt; `19 m/s` EU C1) with published climb (`1 / 6 / 8 m/s`) and descent (`1 / 6 / 6 m/s`) limits.
+- **Beginner & DJI Fly Pro HUDs.** Start with plain-English readouts (*Height, Distance, Speed*) and an interactive **First-Flight Visual Coach**, then switch anytime to the **DJI Fly Pro** display (`H`, `D`, `H.S`, `V.S`, live voltage, satellite lock, and radar arcs).
+- **Simulated Mavic 3 flight modes.** **Cine** (`5 m/s`, `25°` max tilt), **Normal** (`15 m/s`, `30°` max tilt), and **Sport** (`21 m/s`, `35°` max tilt; `19 m/s` EU C1) with published climb (`1 / 6 / 8 m/s`) and descent (`1 / 6 / 6 m/s`) limits.
 - **GPS position hold & ATTI wind drift.** Release the sticks and GPS brakes into a steady hover against winds up to `12 m/s`. Without GPS, counter-steer real wind drift manually in **ATTI (Attitude)** mode.
 - **APAS 5.0 obstacle sensing (Brake & Bypass).** Directional vision sensors brake safely or steer around obstacles in Cine and Normal modes, turn off in Sport mode, and model real optical blind spots like thin power lines and reflective water.
 - **Auto Takeoff & Combination Stick Command (CSC).** Lift off effortlessly with one-button **Auto Takeoff** (`1.2 m` hover) or practice the real two-stick **CSC** motor start/stop (`↘ ↙`) with DJI's *Emergency Only* mid-flight protection.
@@ -67,13 +67,18 @@ You can also drag the sticks directly on the 3D RC-N1 remote with a mouse, or us
 
 ## Run locally
 
-Open `Mavic 3 Flight Trainer.html` in Chrome, Edge, Safari, or Firefox. The first load uses an internet connection for Three.js and web fonts.
+Open `Mavic 3 Flight Trainer.html` in Chrome, Edge, Safari, or Firefox. The standalone file includes Three.js, the font and the scenery textures. It works offline with WebGL enabled.
+
+Choose **Start first flight** for a guided takeoff, hover, ring and landing. On a phone, use the two touch sticks and hold **Takeoff** for a second. **Help** pauses flight. Graphics default to **Auto**, with manual overrides in Settings. Save any photos and clips you want to keep from the Gallery before closing or reloading the page.
 
 ## Develop
 
 | Path | What it is |
 |---|---|
 | `src/app.html` | Simulator source (HTML, CSS, and Three.js ES module) |
+| `src/vendor/`, `src/textures/` | Bundled Three.js and image textures |
+| `docs/assets/` | Site and launch styles, photography, local fonts, preview screenshots and scripts |
+| [Photography notes](site/photography.md) | Generated image sources and prompts |
 | `site/pages.py` | Marketing website pages, structured data, `sitemap.xml`, and `robots.txt` |
 | `docs/` | Generated GitHub Pages site (`docs/app/` simulator + website + `docs/assets/`) |
 | `.github/workflows/ci.yml` | GitHub Actions CI (build, JS module syntax, HTML/SEO/asset & drift checks) |
@@ -83,6 +88,15 @@ After editing `src/app.html` or `site/pages.py`, rebuild all generated outputs:
 ```bash
 python build.py
 ```
+
+For the optional offline browser test, install Chrome and the Python Playwright package, then run the following commands.
+
+```bash
+python -m pip install playwright
+python tests/smoke.py
+```
+
+The test runs the first guided flight with keyboard input, starts all 13 lessons and completes the remote tutorial with touch events in mobile emulation.
 
 ## About
 

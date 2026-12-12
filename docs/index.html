@@ -21,91 +21,77 @@
 <meta name="twitter:title" content="Mavic 3 Flight Trainer: Free Beginner-Friendly DJI Drone Simulator">
 <meta name="twitter:description" content="Never flown a drone? Learn the DJI Mavic 3 safely in your browser with our First-Flight Coach, Beginner &amp; DJI Fly Pro HUDs, 3D RC-N1 remote, and 13 guided lessons.">
 <meta name="twitter:image" content="https://razee4315.github.io/mavic3-flight-trainer/assets/img/og.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap">
+<link rel="preload" href="/mavic3-flight-trainer/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/mavic3-flight-trainer/assets/launch.css">
 <link rel="stylesheet" href="/mavic3-flight-trainer/assets/site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Mavic 3 Flight Trainer", "url": "https://razee4315.github.io/mavic3-flight-trainer/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mavic 3 Flight Trainer", "url": "https://razee4315.github.io/mavic3-flight-trainer/app/", "applicationCategory": "SimulationApplication", "operatingSystem": "Any (web browser)", "description": "Free beginner-friendly 3D browser flight simulator for learning the DJI Mavic 3 and RC-N1 remote controls.", "image": "https://razee4315.github.io/mavic3-flight-trainer/assets/img/og.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
-<body>
+<body class="landing">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="/mavic3-flight-trainer/"><img src="/mavic3-flight-trainer/assets/logo.svg" alt="" width="32" height="32">Mavic 3 Flight Trainer</a>
-    <ul class="links"><li><a href="/mavic3-flight-trainer/features/">Features</a></li><li><a href="/mavic3-flight-trainer/lessons/">Lessons</a></li><li><a href="/mavic3-flight-trainer/controls/">Controls</a></li><li><a href="/mavic3-flight-trainer/faq/">FAQ</a></li><li><a href="/mavic3-flight-trainer/about/">About</a></li><li class="m-cta"><a class="btn primary" href="/mavic3-flight-trainer/app/">Launch simulator</a></li></ul>
-    <a class="btn primary sm cta" href="/mavic3-flight-trainer/app/">Launch simulator</a>
-    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="flight-brand" href="/mavic3-flight-trainer/"><img src="/mavic3-flight-trainer/assets/logo.svg" alt="" width="40" height="34"><span>Mavic 3 <em>Flight Trainer</em></span></a>
+    <ul class="links"><li><a href="/mavic3-flight-trainer/" aria-current=page>Overview</a></li><li><a href="/mavic3-flight-trainer/features/">Features</a></li><li><a href="/mavic3-flight-trainer/lessons/">Lessons</a></li><li><a href="/mavic3-flight-trainer/controls/">Controls</a></li><li><a href="/mavic3-flight-trainer/faq/">FAQ</a></li><li class="m-cta"><a class="btn primary" href="/mavic3-flight-trainer/app/">Launch simulator</a></li></ul>
+    <a class="btn sm cta" href="/mavic3-flight-trainer/app/">Launch simulator <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
 <main id="main">
 
 
-<section class="hero">
-  <div class="wrap">
-    <span class="eyebrow"><i></i>Free · Runs in your browser · Zero drone experience needed</span>
-    <h1>Learn to fly the DJI Mavic 3<br>before you fly the real one.</h1>
-    <p class="lede">A welcoming 3D flight simulator built for first-time pilots — practice on a true-to-life RC-N1 remote with official Mavic 3 physics and 13 guided lessons.</p>
-    <div class="reassure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg><span><strong>Never flown a drone?</strong> Built-in First-Flight Coach &amp; Beginner HUD guide every move.</span></div>
-    <div class="cta-row">
-      <a class="btn primary" href="/mavic3-flight-trainer/app/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Start Your First Flight</a>
-      <a class="btn" href="/mavic3-flight-trainer/lessons/">See the 13 lessons</a>
+<section class="flight-cover" aria-label="Flight trainer overview">
+  <div class="flight-art"><img id="cover-photo" src="/mavic3-flight-trainer/assets/img/mavic.webp" alt="" fetchpriority="high"></div>
+  <div class="flight-layout">
+    <div class="flight-copy" aria-live="polite">
+      <h1>Learn to fly<br>the Mavic 3.</h1>
+      <p>Practice real drone controls with 13 guided lessons and free flight, right in your browser.</p>
+      <div class="flight-actions">
+        <a class="fly-button primary" href="/mavic3-flight-trainer/app/?fly=coach"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Start flying</a>
+        <a class="fly-button" href="/mavic3-flight-trainer/lessons/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></svg>Explore lessons</a>
+      </div>
     </div>
-    <div class="shot"><img src="/mavic3-flight-trainer/assets/img/start.webp" alt="Mavic 3 Flight Trainer start screen with the drone on its landing pad and the 13-lesson training course" width="1440" height="900" fetchpriority="high"></div>
-    <div class="stats">
-      <div class="stat"><b>13</b><span>guided lessons</span></div>
-      <div class="stat"><b>2</b><span>Beginner &amp; DJI Fly Pro HUDs</span></div>
-      <div class="stat"><b>0</b><span>downloads or installs</span></div>
-    </div>
-  </div>
-</section>
-<section>
-  <div class="wrap">
-    <div class="sec-head"><h2>Gentle for beginners, true to the Mavic 3</h2><p>Plain-English guidance up front, backed by published DJI Mavic 3 speeds, sensors, and flight systems.</p></div>
-    <div class="grid">
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg></div><h3>Cine, Normal & Sport modes</h3><p>Authentic 5, 15, and 21 m/s top speeds with real climb, descent, and tilt limits matching the C / N / S switch.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg></div><h3>GPS hover hold & wind drift</h3><p>Let go of the sticks and GPS brakes to a steady mid-air hover. Lose GPS (ATTI mode) and you counter real wind drift yourself.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>APAS 5.0 Brake & Bypass</h3><p>Directional vision sensors brake safely or steer around obstacles in Cine and Normal — and switch off in Sport, just like the real drone.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></div><h3>Advanced & Smart Return to Home</h3><p>Climbs to a safe height, routes around obstacles, and lands on the pad, complete with low-battery countdowns and reserve-power landing.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><h3>Hasselblad dual-camera & 28x zoom</h3><p>Tilt the 3-axis stabilized gimbal from −90° to +35° and step through 1x–28x Explore Mode across wide and 162 mm tele lenses.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="9" width="18" height="10" rx="4"/><circle cx="8" cy="14" r="1.6"/><circle cx="16" cy="14" r="1.6"/><path d="M12 9V4"/></svg></div><h3>True-to-life 3D RC-N1 remote</h3><p>Interactive sticks, C / N / S mode switch, gimbal dial, and a live DJI Fly phone display that move in sync with your inputs.</p></div>
+    <div class="flight-base">
+      <div class="devices" aria-label="Supported controls">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V6q0-1 1-1ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></svg>Keyboard</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10q4 0 5 10c.6 5-3 5-6 0H8c-3 5-6.6 5-6 0Q3 6 7 6ZM6 11h4m-2-2v4m7-1h.1m2.9-2h.1"/></svg>Gamepad</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V6a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5q0 6-6 6h-1c-3 0-5-3-9-8-1-2 1-4 4-2ZM3 7a6 6 0 0 1 11-3"/></svg>Touch</span>
+      </div>
+      <div class="gallery-controls" aria-label="Overview slides">
+        <span id="slide-num">01</span><div class="track"><i></i></div><span>03</span>
+        <button aria-label="Previous slide" id="previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        <button aria-label="Next slide" id="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </div>
     </div>
   </div>
 </section>
-<section>
-  <div class="wrap">
-    <div class="sec-head"><h2>See it in action</h2></div>
-    <div class="gallery">
-      <figure><img src="/mavic3-flight-trainer/assets/img/lesson-960.webp" alt="Lesson panel guiding the pilot through the throttle on the 3D RC-N1 remote" width="960" height="600" loading="lazy"><figcaption>Step-by-step guided coaching</figcaption></figure>
-      <figure><img src="/mavic3-flight-trainer/assets/img/flight-960.webp" alt="Mavic 3 in flight over the training field in chase view" width="960" height="600" loading="lazy"><figcaption>Chase view over the training field</figcaption></figure>
-      <figure><img src="/mavic3-flight-trainer/assets/img/camera-960.webp" alt="Camera view from the Mavic 3 gimbal, like DJI Fly" width="960" height="600" loading="lazy"><figcaption>Stabilized camera view, like DJI Fly</figcaption></figure>
+<section class="tour wrap">
+  <div>
+    <h2>Inside the simulator</h2>
+    <p class="lede">Follow the drone from behind, switch to the stabilized camera, or watch from the pilot’s position on the ground.</p>
+    <div class="views" aria-label="Simulator previews">
+      <button data-image="flight" aria-pressed="true">Chase view</button>
+      <button data-image="camera" aria-pressed="false">Camera view</button>
+      <button data-image="lesson" aria-pressed="false">Guided lesson</button>
     </div>
+    <a class="text-link" href="/mavic3-flight-trainer/features/">Explore all features <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
   </div>
+  <img id="tour-image" src="/mavic3-flight-trainer/assets/img/flight.webp" width="1440" height="900" loading="lazy" alt="Chase view in the simulator">
 </section>
-<section>
-  <div class="wrap">
-    <div class="sec-head"><h2>How it works</h2><p>Go from your very first hover to confident solo flight in minutes.</p></div>
-    <ol class="steps">
-      <li><h3>Take your first guided hover</h3><p>No prior drone experience required. Keyboard, mouse, gamepad, or touch sticks work right away, and Auto Takeoff gets you airborne in seconds.</p></li>
-      <li><h3>Master 13 real-world skills</h3><p>Build muscle memory one short lesson at a time — from reversed nose-in steering and rooftop landings to gusty no-GPS wind drift and Return to Home.</p></li>
-      <li><h3>Switch to DJI Fly Pro HUD &amp; Free Flight</h3><p>Toggle anytime between plain-English Beginner labels and the authentic DJI Fly cockpit, then explore freely in wind, Sport mode, or fast battery drain.</p></li>
-    </ol>
+<section class="course wrap">
+  <h2>Choose a starting point</h2>
+  <div class="tracks">
+    <a href="/mavic3-flight-trainer/app/?lesson=1"><span>Lessons 1–4</span><h3>Flight basics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3><p>Meet the RC-N1, lift off, and bring the drone to a steady hover.</p></a>
+    <a href="/mavic3-flight-trainer/app/?lesson=5"><span>Lessons 5–8</span><h3>Orientation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3><p>Fly a square, reverse your controls, and orbit the water tower.</p></a>
+    <a href="/mavic3-flight-trainer/app/?lesson=9"><span>Lessons 9–13</span><h3>Advanced flying <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3><p>Practice rooftop landings, wind drift, and cinematic camera moves.</p></a>
   </div>
+  <a class="text-link" href="/mavic3-flight-trainer/lessons/">View all 13 lessons <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
 </section>
-<section>
-  <div class="wrap">
-    <div class="band">
-      <div><h2>Ready for your first flight?</h2><p>No download, no account, and zero risk of crashing an expensive drone. Open it and fly.</p></div>
-      <a class="btn primary" href="/mavic3-flight-trainer/app/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Start Your First Flight</a>
-    </div>
-  </div>
-</section>
+<script src="/mavic3-flight-trainer/assets/tour.js" defer></script>
 </main>
 <footer>
   <div class="wrap">
     <div class="foot">
       <div>
-        <a class="brand" href="/mavic3-flight-trainer/"><img src="/mavic3-flight-trainer/assets/logo.svg" alt="" width="32" height="32">Mavic 3 Flight Trainer</a>
+        <a class="flight-brand" href="/mavic3-flight-trainer/"><img src="/mavic3-flight-trainer/assets/logo.svg" alt="" width="40" height="34"><span>Mavic 3 <em>Flight Trainer</em></span></a>
         <p>A free, beginner-friendly 3D browser simulator for learning the DJI Mavic 3 and RC-N1 remote risk-free. Built as a Final Year Project.</p>
       </div>
       <div><h3>Learn</h3><ul><li><a href="/mavic3-flight-trainer/lessons/">Lessons</a></li><li><a href="/mavic3-flight-trainer/controls/">Controls</a></li><li><a href="/mavic3-flight-trainer/features/">Features</a></li></ul></div>
@@ -117,6 +103,7 @@
 <script>
 const nav=document.getElementById('nav'),b=nav.querySelector('.menu-btn');
 b.addEventListener('click',()=>{const o=nav.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('open')){b.click();b.focus()}});
 </script>
 </body>
 </html>
