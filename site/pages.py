@@ -148,6 +148,7 @@ def layout(path, title, desc, body, schema=(), noindex=False, crumbs=None):
 {body}
 </main>
 <footer>
+  <div class="skyline" aria-hidden="true"><img src="{BASE}assets/valley.svg" loading="lazy" alt="" width="1440" height="188"></div>
   <div class="wrap">
     <div class="foot">
       <div>
@@ -191,6 +192,7 @@ def home():
         <span id="slide-num">01</span><div class="track"><i></i></div><span>03</span>
         <button aria-label="Previous slide" id="previous">{ICON['arrow']}</button>
         <button aria-label="Next slide" id="next">{ICON['arrow']}</button>
+        <button id="play-slides" aria-label="Pause slideshow" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
       </div>
     </div>
   </div>
@@ -358,6 +360,7 @@ def controls():
       <tr><td>Fn — Gimbal recenter (0° / −90°)</td><td>Tap <kbd>F</kbd></td><td>LB</td></tr>
       <tr><td>Explore Mode Zoom (1x–28x)</td><td><kbd>Z</kbd> (cycle) or Hold <kbd>F</kbd> + <kbd>Q</kbd>/<kbd>E</kbd></td><td>RB</td></tr>
       <tr><td>Take photo / start-stop video</td><td><kbd>P</kbd> (<kbd>V</kbd> switches Photo/Video)</td><td>A (X switches Photo/Video)</td></tr>
+      <tr><td>Camera only · tap the picture to return</td><td><kbd>B</kbd></td><td>—</td></tr>
       <tr><td>Change camera view (Chase / Camera / Pilot)</td><td><kbd>C</kbd></td><td>Y</td></tr>
       <tr><td>Show / hide 3D RC-N1 remote</td><td><kbd>M</kbd></td><td>On-screen toggle</td></tr>
       <tr><td>Gentle precision input (35% rate)</td><td>Hold <kbd>Shift</kbd></td><td>Fine stick deflection</td></tr>

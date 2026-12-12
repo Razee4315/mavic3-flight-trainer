@@ -60,6 +60,12 @@ def desktop_flight(page):
     assert page.evaluate("__T.D.locked")
     page.click("#lExit")
     assert not page.evaluate("__T.D.locked")
+    page.keyboard.press("b")
+    assert page.evaluate("__T.VIEW.clean && __T.VIEW.mode === 'fpv' && !__T.COURSE.group.visible")
+    assert not page.is_visible("#topbar") and not page.is_visible("#rcWrap")
+    page.keyboard.press("Escape")
+    assert page.evaluate("!__T.VIEW.clean && __T.VIEW.mode === 'chase' && !__T.APP.paused")
+    assert page.evaluate("__T.trees.every(t => !__T.nearRoad(t.x, t.z, t.cr))")
     result = page.evaluate("""() => Array.from(document.querySelectorAll('#lessonList button'), button => {
       const id = button.id.slice(4);
       __T.startLesson(id);
@@ -68,6 +74,48 @@ def desktop_flight(page):
     })""")
     assert result == [True] * 13, result
     print("Passed guided first flight, help, motor unlock and all 13 lesson starts.")
+
+
+def control_response(page):
+    # Compare equal real-time inputs at different rendering rates, in still air.
+    results = page.evaluate("""() => {
+      const t = __T, d = t.D;
+      t.S.wind = 0;
+      function run(hz, mode, code, duration, sensitivity = 75) {
+        t.startFree();
+        d.mode = mode;
+        d.pos.y = 15;
+        d.airborne = d.motors = true;
+        d.spool = 1;
+        t.S.sensitivity = sensitivity;
+        function step(seconds) {
+          for(let i=0; i<Math.round(hz*seconds); i++) t.update(1/hz,i/hz);
+        }
+        step(2);
+        t.keys.add(code);
+        step(duration);
+        t.keys.clear();
+        const x = d.pos.x, angle = d.yaw;
+        step(4);
+        return {x, coast:d.pos.x-x, angle, turn:(d.yaw-angle)*180/Math.PI,
+                speed: Math.hypot(d.vel.x,d.vel.z), crashed:d.crashed};
+      }
+      return [30,60,120].map(hz => ({
+        left:run(hz,'N','ArrowLeft',1), right:run(hz,'N','ArrowRight',1),
+        yaw:run(hz,'N','KeyD',.5), soft:run(hz,'N','ArrowRight',1,50),
+        cine:run(hz,'C','ArrowLeft',1), sport:run(hz,'S','ArrowLeft',1)
+      }));
+    }""")
+    for movements in results:
+        left, right = movements["left"], movements["right"]
+        assert all(not m["crashed"] and m["speed"] < .05 for m in movements.values()), movements
+        assert -2.6 < left["coast"] < 0 and 0 < right["coast"] < 2.6, movements
+        assert abs(left["coast"] + right["coast"]) < .1, movements
+        assert 0 < movements["soft"]["x"] < right["x"], movements
+        assert 0 < movements["yaw"]["turn"] < 4, movements
+        assert abs(movements["cine"]["coast"]) < 1.2, movements
+        assert abs(movements["sport"]["coast"]) < 3.6, movements
+    print("Passed camera mode, tree clearance and GPS release at 30, 60 and 120 Hz.")
 
 
 def touch_flight(page):
@@ -109,7 +157,12 @@ def touch_flight(page):
     page.evaluate(STEP, 240)
     assert page.evaluate("__T.D.airborne && __T.D.agl > .8")
     page.set_viewport_size({"width": 844, "height": 390})
+    page.tap("#btnClean")
+    assert page.evaluate("__T.VIEW.clean && __T.VIEW.mode === 'fpv'")
     hold("#touchR", 60, dy=-35)
+    assert page.evaluate("__T.VIEW.clean && __T.INP().pit === 0")
+    page.touchscreen.tap(420, 190)
+    assert page.evaluate("!__T.VIEW.clean && __T.VIEW.mode === 'chase'")
     assert page.evaluate("__T.D.pos.z < -1")
     print("Passed mobile lesson progression, takeoff and landscape stick input.")
 
@@ -121,6 +174,8 @@ if __name__ == "__main__":
         for check in [desktop_flight, touch_flight]:
             page = open_trainer(browser, errors, mobile=check is touch_flight)
             check(page)
+            if check is desktop_flight:
+                control_response(page)
             page.close()
             assert not errors, errors[:2]
         browser.close()

@@ -1,6 +1,6 @@
 # Launch photography
 
-Created with the built-in ChatGPT image generator and encoded as WebP. The first three images illustrate the website and launch menu. The simulator uses the remaining three as textures on its 3D scene.
+Created with the built-in ChatGPT image generator and encoded as WebP. The first three images illustrate the website hero. The simulator uses the remaining three as textures on its 3D scene.
 
 ## mavic.webp
 

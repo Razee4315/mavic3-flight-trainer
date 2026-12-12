@@ -15,7 +15,6 @@ def embed(file, mime):
 body = body.replace('/* shared launch styles */', (assets / 'launch.css').read_text(encoding='utf-8'))
 for token, file, mime in [
     ('fonts/manrope.woff2', assets / 'fonts/manrope.woff2', 'font/woff2'),
-    ('../docs/assets/img/mavic.webp', assets / 'img/mavic.webp', 'image/webp'),
     ('../docs/assets/logo.svg', assets / 'logo.svg', 'image/svg+xml'),
     *((f'./textures/{name}.webp', ROOT / f'src/textures/{name}.webp', 'image/webp') for name in ('alpine', 'trees', 'grass')),
     ('./vendor/three.module.min.js', ROOT / 'src/vendor/three.module.min.js', 'text/javascript'),

@@ -56,10 +56,13 @@ section.flight-cover{padding:0}
 .gallery-controls{gap:14px;font-size:14px;color:#c6d0d9;font-variant-numeric:tabular-nums}
 #slide-num{font-weight:750;color:white}
 .track{width:112px;height:2px;background:#ffffff50}
-.track i{display:block;height:100%;width:33.333%;background:var(--signal);transition:transform .3s}
+.track i{display:block;height:100%;width:33.333%;background:var(--signal);transition:transform .18s}
 .gallery-controls button{display:grid;place-items:center;width:45px;height:45px;border-radius:50%;background:#0a1a2555;border:1px solid #ffffff73;color:white;cursor:pointer}
 .gallery-controls button:hover{background:#fff2;border-color:white}
 .gallery-controls svg{width:22px;height:22px}
+#play-slides[hidden]{display:none}
+#play-slides svg{width:16px;height:16px}
+@media(max-width:380px){.gallery-controls #previous{margin:0}.gallery-controls button{width:34px;height:34px}}
 #previous{margin-left:12px;transform:rotate(180deg)}
 .tour{display:grid;grid-template-columns:2fr 3fr;gap:6vw;align-items:center}
 .tour img{border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 22px 80px #0005}
@@ -151,7 +154,10 @@ details p{color:var(--ink-2);padding-bottom:18px}
 .note{margin-top:32px;padding:18px 20px;border-radius:14px;background:color-mix(in srgb,var(--brand) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));color:var(--ink-2);font-size:15px}
 
 /* ---------- footer ---------- */
-footer{border-top:1px solid var(--line);padding:48px 0 40px;margin-top:24px}
+footer{background:#08131f;padding:0 0 40px;margin-top:24px}
+.skyline{overflow:hidden;background:var(--bg);margin-bottom:36px}
+.skyline img{width:100%;min-height:112px;object-fit:cover;object-position:66% center}
+@media(max-width:380px){.gallery-controls #play-slides,.gallery-controls #next,.gallery-controls #previous{width:33px;height:33px}.flight-base .devices{gap:10px}}
 .foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
 .foot p{color:var(--ink-3);font-size:14px;margin-top:12px;max-width:40ch}
 .foot h3{font-size:13px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}

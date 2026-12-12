@@ -262,7 +262,19 @@ b{font-weight:600;color:#fff}
 .scroll{overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 /* while the menu is up, the flight HUD steps out of the way so the start screen stays clean */
 #app.menu-open :is(#topbar,.rail,#gimbalScale,#nav,#lesson,#rcWrap,#keybar,#rcShowFloat,#photoCount,#rec,#toasts,.tstick,#pipFrame,#coach,#rthBanner,#nudge){visibility:hidden}
-#menu{position:absolute;inset:0;z-index:30;overflow:auto;touch-action:pan-y}
+#menu{position:absolute;inset:0;z-index:30;overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,#051320ed,#0717269e 34%,transparent 69%),linear-gradient(#051321a8,transparent 28%,transparent 62%,#051321ed)}
+#app.menu-open #ov{visibility:hidden}
+@media(max-width:760px) and (orientation:portrait){
+  #menu{background:linear-gradient(#051424bf,transparent 18%,transparent 31%,#061725db 52%,#05131efd 91%)}
+}
+#btnClean svg{width:18px;height:18px}
+#app.camera-only > :not(#gl,.tstick,#modal,#panel,#menu,#cleanHint){visibility:hidden!important}
+#app.camera-only .tstick{opacity:0}
+#app.camera-only .tstick:active{opacity:.65}
+#app.camera-only #gl{cursor:pointer}
+#cleanHint{position:absolute;top:calc(16px + var(--st));left:50%;transform:translateX(-50%);pointer-events:none;border-radius:10px;background:#071522da;color:white;padding:10px 16px;font:600 13px/1.4 var(--flight-font);width:max-content;max-width:90vw;text-align:center;z-index:22}
+@media(max-width:1100px){#btnClean span{display:none}#btnClean{width:34px;justify-content:center;padding:0}}
+@media(max-width:360px){#topbar #indBat svg{display:none}}
 #menu .flight-layout{padding:var(--st) 0 var(--sb)}
 .launch-nav,.launch-nav nav,.launch-nav button,.preferences,.preferences label{display:flex;align-items:center}
 .launch-nav{min-height:var(--header-height);justify-content:space-between;border-bottom:1px solid #ffffff30;gap:12px}
@@ -558,6 +570,7 @@ input[type=range]{accent-color:var(--amber)}
 <div id="app" class="menu-open hud-beginner">
   <canvas id="gl"></canvas>
   <canvas id="ov"></canvas>
+  <div id="cleanHint" role="status" hidden></div>
   <div id="pipFrame" hidden><span>CAMERA</span></div>
 
   <header id="topbar">
@@ -580,6 +593,7 @@ input[type=range]{accent-color:var(--amber)}
     <div class="ind" id="indBat" title="Aircraft battery level and estimated flight time left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><rect id="batFill" x="5" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/></svg><b id="batPct">100%</b><small class="pro-only" id="batV">17.6V</small><small class="beg-only" id="batSep">·</small><b class="beg-only" id="flyTimeBeg">40m</b></div>
     <div class="ind pro-only" id="indTime" title="Estimated flight time remaining"><b id="flyTime">40:00</b></div>
     <button id="btnHudMode" class="top-pill" title="Switch between plain-English Beginner HUD and authentic DJI Fly Pro HUD"><i class="dot"></i><span id="hudModeLbl">Beginner HUD</span></button>
+    <button id="btnClean" class="top-pill" aria-label="Camera only" title="Camera only (B). Tap the image or press B to restore controls."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="3.5"/></svg><span>Camera only</span></button>
     <button id="btnHelp" class="top-pill" aria-label="Controls and glossary" title="Controls, shortcuts &amp; plain-English glossary"><b>?</b><span>Help</span></button>
   </header>
 
@@ -683,7 +697,6 @@ input[type=range]{accent-color:var(--amber)}
   <div id="flash"></div>
 
   <div id="menu" class="flight-cover">
-    <div class="flight-art"><img src="../docs/assets/img/mavic.webp" fetchpriority="high" alt=""></div>
     <div class="flight-layout">
       <header class="launch-nav">
         <div class="flight-brand"><img src="../docs/assets/logo.svg" alt=""><span>Mavic 3 <em>Flight Trainer</em></span></div>
@@ -760,7 +773,7 @@ function fbm(x, y, o = 5) { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++
 
 /* ---------- settings (per-viewer convenience, safe if storage is blocked) ---------- */
 const SKEY = 'mavic3-trainer-v1';
-const DEF = { stickMode: 2, units: 'm', avoid: 'bypass', cscStop: 'emergency', hudMode: 'beginner', rcLabels: true, rcLabelMode: 'clean', wind: 2, quality: 'auto', volume: 0.7, voice: true, showRC: true, hints: true, expo: 0.3, rthAlt: 50, maxAlt: 120, pip: true, battery: 'real', touch: 'auto', gp: { lx: [0, 0], ly: [1, 1], rx: [2, 0], ry: [3, 1] }, done: {}, best: {} };
+const DEF = { stickMode: 2, units: 'm', avoid: 'bypass', cscStop: 'emergency', hudMode: 'beginner', rcLabels: true, rcLabelMode: 'clean', wind: 2, quality: 'auto', volume: 0.7, voice: true, showRC: true, hints: true, expo: 0.3, sensitivity: 75, rthAlt: 50, maxAlt: 120, pip: true, battery: 'real', touch: 'auto', gp: { lx: [0, 0], ly: [1, 1], rx: [2, 0], ry: [3, 1] }, done: {}, best: {} };
 let S = JSON.parse(JSON.stringify(DEF));
 try {
   const j = JSON.parse(localStorage.getItem(SKEY) || 'null');
@@ -1001,6 +1014,7 @@ function forestAir(sh) {
   `);
   sh.fragmentShader = 'varying vec3 vGroveWorld;\n' + sh.fragmentShader;
 }
+let groundMesh;
 const terrainUniforms = { uSlopeDetail: { value: 1.0 } };
 let terrainMat = null;
 function antiTile(mat, detail, slopeMode = false) { // breaks up visible tiling + optional slope-driven rock/shore detail
@@ -1075,6 +1089,7 @@ function antiTile(mat, detail, slopeMode = false) { // breaks up visible tiling 
   terrainMat._nTex = nTex;
   antiTile(terrainMat, null, true);
   const terrain = new THREE.Mesh(geo, terrainMat); terrain.receiveShadow = true;
+  groundMesh = geo;
   scene.add(terrain);
 }
 
@@ -1237,6 +1252,19 @@ const WINDSOCK = { pivot: null, segs: [], yaw: 0, droop: -0.7 };
 
 /* ---------- roads, paths, lots ---------- */
 const ROAD_PTS = [[-900, 62], [-300, 62], [-120, 60], [120, 60], [300, 66], [900, 72]];
+const SIDE_ROAD = [[-62,60],[-64,20],[-70,-10],[-82,-60],[-86,-170],[-80,-420],[-119,-570],[-128,-700],[-260,-1050]];
+const roads = [{points: ROAD_PTS, width: 9}, {points: SIDE_ROAD, width: 7}];
+const roadSegments = roads.flatMap(({points,width}) => points.slice(1).map(([x,z],i) => {
+  const [ax,az] = points[i], dx = x-ax, dz = z-az;
+  return {ax,az,dx,dz,len2:dx*dx+dz*dz,half:width/2};
+}));
+function nearRoad(x,z,margin) {
+  return roadSegments.some(({ax,az,dx,dz,len2,half}) => {
+    const t = clamp(((x-ax)*dx + (z-az)*dz)/len2,0,1);
+    const u = x-ax-t*dx, v = z-az-t*dz;
+    return u*u+v*v < (half+margin)**2;
+  });
+}
 function roadZ(x) { for (let i = 0; i < ROAD_PTS.length - 1; i++) { const [ax, az] = ROAD_PTS[i], [bx, bz] = ROAD_PTS[i + 1]; if (x <= bx) return lerp(az, bz, clamp((x - ax) / (bx - ax), 0, 1)); } return 72; }
 // Bake wheel wear, drainage channels and chipped paint into the existing road tile.
 {
@@ -1256,8 +1284,61 @@ function roadZ(x) { for (let i = 0; i < ROAD_PTS.length - 1; i++) { const [ax, a
   for (let i = 0; i < 2200; i++) g.fillRect(wear() * 256, wear() * 512, 1 + wear() * 2, wear() * 5);
 }
 const roadMat = offMat(new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.9 }));
-ribbon(ROAD_PTS, 9, roadMat, 14);
-ribbon([[-62, 60], [-64, 20], [-70, -10], [-82, -60], [-86, -170], [-80, -420]], 7, roadMat, 14);
+// Cut the asphalt out of the actual terrain triangles. Sampling the height
+// function independently left gaps where the distant terrain grid gets coarser.
+function layRoad({points,width}, offset) {
+  const pos = [], uv = [], idx = [], grid = groundMesh.attributes.position;
+  const stride = groundMesh.parameters.widthSegments + 1;
+  function clip(poly, distance) {
+    const out = [];
+    let a = poly[poly.length-1];
+    for (const b of poly) {
+      const da = distance(a), db = distance(b);
+      if ((da < 0) !== (db < 0)) out.push(a.clone().lerp(b,da/(da-db)));
+      if (db >= 0) out.push(b);
+      a = b;
+    }
+    return out;
+  }
+  const dirs = points.slice(1).map(([x,z],i) => new V3(x-points[i][0],0,z-points[i][1]).normalize());
+  let travelled = 0;
+  dirs.forEach((dir,i) => {
+    const [x,z] = points[i], [ex,ez] = points[i+1];
+    const start = dir.clone().add(dirs[i-1] || dir);
+    const end = dir.clone().add(dirs[i+1] || dir);
+    const cross = p => (p.z-z)*dir.x - (p.x-x)*dir.z;
+    for (let row=0; row<stride-1; row++) {
+      const r = row*stride;
+      if (grid.getZ(r+stride)<Math.min(z,ez)-width || grid.getZ(r)>Math.max(z,ez)+width) continue;
+      for (let col=0;col<stride-1;col++) {
+        if (grid.getX(col+1)<Math.min(x,ex)-width || grid.getX(col)>Math.max(x,ex)+width) continue;
+        const a = r+col, b = a+stride;
+        for (const tri of [[a,b,a+1],[b,b+1,a+1]]) {
+          let poly = tri.map(j => new V3().fromBufferAttribute(grid,j));
+          poly = clip(poly,p => (p.x-x)*start.x+(p.z-z)*start.z);
+          poly = clip(poly,p => (ex-p.x)*end.x+(ez-p.z)*end.z);
+          poly = clip(poly,p => width/2-cross(p));
+          poly = clip(poly,p => width/2+cross(p));
+          const first = pos.length/3;
+          for (const p of poly) {
+            pos.push(p.x,p.y+offset,p.z);
+            uv.push(.5+cross(p)/width, (travelled+(p.x-x)*dir.x+(p.z-z)*dir.z)/14);
+          }
+          for (let k=2;k<poly.length;k++) idx.push(first,first+k-1,first+k);
+        }
+      }
+    }
+    travelled += Math.hypot(ex-x,ez-z);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const strip = new THREE.Mesh(geo,roadMat);
+  strip.receiveShadow = true; scene.add(strip);
+}
+layRoad(roads[0],.04);
+layRoad(roads[1],.03);
 const pathMat = offMat(new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.85 }));
 ribbon([[0, 9.5], [0, 30], [-4, 45], [-6, 58]], 2.2, pathMat, 2.2);
 ribbon([[-36, 34], [0, 34], [36, 34]], 2.2, pathMat, 2.2);
@@ -1756,10 +1837,9 @@ const trees = [];
 function isFree(x, z, m) {
   if (x > FIELD.cx - FIELD.w / 2 - m - 4 && x < FIELD.cx + FIELD.w / 2 + m + 4 && z > FIELD.cz - FIELD.d / 2 - m - 4 && z < 20 + m) return false;
   if (Math.hypot(x - PILOT.x, z - PILOT.z) < 18) return false;
-  if (Math.abs(z - 62) < 9 + m && x > -900) return false; // main road
+  if (nearRoad(x,z,m+3)) return false;
   if (Math.abs(x - PL_X) < 10 + m) return false;
   if (lakeD(x, z) < 1.35) return false;
-  if (x > -96 && x < -60 && z > -180 && z < 70 && Math.abs(x + 75) < 18) return false; // side road corridor
   for (const o of OBST) if (o.k === 0 && Math.abs(x - o.cx) < o.hx + m + 2 && Math.abs(z - o.cz) < o.hz + m + 2) return false;
   if (Math.hypot(x - TOWER.x, z - TOWER.z) < 12) return false;
   if (x > -130 && x < -86 && z > 4 && z < 44) return false;
@@ -1993,7 +2073,8 @@ function addTree(x, z, kind, s) {
     const y = terrainH(px,pz);
     const pine = random() < .32+.55*vnoise(px*.012,pz*.012+31);
     const h = (9+random()*8)*( .78+.4*grove);
-    stands[(pine ? 2 : 0)+(random()<.5 ? 0 : 1)].push({px,pz,y,h,width:h*(pine ? .54 : .83)});
+    const kind = (pine ? 2 : 0)+(random()<.5 ? 0 : 1), width = h*(pine ? .54 : .83);
+    if (!nearRoad(px,pz,width/2+2)) stands[kind].push({px,pz,y,h,width});
   }
   const matrix=new THREE.Matrix4(), color=new THREE.Color(), scale=new V3();
   [[.005,.226],[.247,.494],[.511,.733],[.742,.997]].forEach(([lo,hi],k)=>{
@@ -2072,7 +2153,7 @@ function addTree(x, z, kind, s) {
 {
   const poleM = new THREE.MeshStandardMaterial({ color: 0x40464c, roughness: 0.5, metalness: 0.6 });
   for (let x = -280; x <= 280; x += 40) {
-    const z = 55.5, b = terrainH(x, z);
+    const z = roadZ(x)-5.55, b = terrainH(x, z);
     const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 8, 8), poleM); p.position.set(x, b + 4, z); p.castShadow = true; scene.add(p);
     const a = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 1.6), poleM); a.position.set(x, b + 7.9, z + 0.75); scene.add(a);
     const l = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.6), new THREE.MeshStandardMaterial({ color: 0xe9eef0, emissive: 0x333333 })); l.position.set(x, b + 7.82, z + 1.4); scene.add(l);
@@ -2840,12 +2921,11 @@ function kbSticks(dt) {
   const T = { ly: k('KeyW') - k('KeyS'), lx: k('KeyD') - k('KeyA'), ry: (k('ArrowUp') || k('KeyI')) - (k('ArrowDown') || k('KeyK')), rx: (k('ArrowRight') || k('KeyL')) - (k('ArrowLeft') || k('KeyJ')) };
   for (const a in T) {
     const tgt = T[a] * fine, v = KB[a];
-    // Cross neutral at the release rate, then ramp up like a fresh press.
-    const reversing = tgt * v < 0;
-    const time = reversing ? Math.abs(v) / 9 : 0;
-    const from = reversing && dt >= time ? 0 : v;
-    const step = Math.abs(from) > Math.abs(tgt) || dt < time ? 9 * dt : 3.2 * (dt - time);
-    KB[a] = from + clamp(tgt - from, -step, step);
+    // Digital inputs ease in, but releasing must immediately command neutral.
+    // The flight model supplies the actual braking distance and momentum.
+    const start = v*tgt < 0 ? 0 : v;
+    const rate = 3.2 * (S.sensitivity / 100) ** 1.8;
+    KB[a] = Math.abs(tgt) <= Math.abs(start) ? tgt : start + clamp(tgt-start, -rate*dt, rate*dt);
   }
 }
 let gpPrev = [];
@@ -2854,7 +2934,7 @@ function pollGamepad() {
   let p = null; for (const g of pads) if (g && g.connected) { p = g; break; }
   if (!p) { GP.connected = false; GP.lx = GP.ly = GP.rx = GP.ry = GP.lt = GP.rt = 0; return; }
   GP.connected = true; GP.id = p.id; GP.axes = Array.from(p.axes);
-  for (const a of ['lx', 'ly', 'rx', 'ry']) { const [i, inv] = S.gp[a]; let v = p.axes[i] ?? 0; if (inv) v = -v; if (Math.abs(v) < 0.06) v = 0; GP[a] = clamp(v, -1, 1); }
+  for (const a of ['lx', 'ly', 'rx', 'ry']) { const [i, inv] = S.gp[a]; let v = p.axes[i] ?? 0; if (inv) v = -v; GP[a] = Math.sign(v) * clamp((Math.abs(v) - .07) / .93, 0, 1); }
   const b = p.buttons.map(x => x.pressed), val = i => p.buttons[i]?.value || 0;
   GP.lt = val(6); GP.rt = val(7);
   const edge = i => b[i] && !gpPrev[i], rel = i => !b[i] && gpPrev[i];
@@ -2868,7 +2948,7 @@ function pollGamepad() {
 }
 function combineSticks(dt) {
   kbSticks(dt);
-  for (const s of ['L', 'R']) if (!PTR[s].on) { PTR[s].x *= Math.exp(-dt * 25); PTR[s].y *= Math.exp(-dt * 25); }
+  for (const s of ['L', 'R']) if (!PTR[s].on) { PTR[s].x = PTR[s].y = 0; }
   STK.lx = clamp(KB.lx + GP.lx + PTR.L.x, -1, 1); STK.ly = clamp(KB.ly + GP.ly + PTR.L.y, -1, 1);
   STK.rx = clamp(KB.rx + GP.rx + PTR.R.x, -1, 1); STK.ry = clamp(KB.ry + GP.ry + PTR.R.y, -1, 1);
   if (CSC_ASSIST.active) {
@@ -2892,7 +2972,11 @@ const MAPS = { 2: { thr: 'ly', yaw: 'lx', pit: 'ry', rol: 'rx' }, 1: { pit: 'ly'
 function mapSticks() {
   const m = MAPS[S.stickMode], e = S.expo;
   const dz = v => Math.abs(v) < 0.04 ? 0 : (v - Math.sign(v) * 0.04) / 0.96;
-  const ex = (v, k) => v * (1 - k + k * v * v);
+  // Keep both end stops available for full-stick lessons and mode limits.
+  const ex = (v, k) => {
+    const soft = v * (1 - k + k * v * v);
+    return soft * (S.sensitivity / 100 + (1 - S.sensitivity / 100)*v*v);
+  };
   let pit = ex(dz(STK[m.pit]), e), rol = ex(dz(STK[m.rol]), e);
   const hMag = Math.hypot(pit, rol);
   if (hMag > 1) { pit /= hMag; rol /= hMag; }
@@ -3180,6 +3264,7 @@ function stepFlight(h) {
   const vrx = D.vel.x - W.x, vrz = D.vel.z - W.z, vr = Math.hypot(vrx, vrz);
   const kd = 0.0131 * vr + 0.03, dax = -kd * vrx, daz = -kd * vrz;
   const stickH = Math.abs(inp.pit) > 0.01 || Math.abs(inp.rol) > 0.01;
+  const centering = D.gps && !stickH && !A?.vd;
   let tcx, tcz, apasVy = 0;
   D.braking = false; D.apasBypass = false;
   if (D.gps) {
@@ -3193,11 +3278,13 @@ function stepFlight(h) {
       D.hold = null;
     } else {
       const sp = Math.hypot(D.vel.x, D.vel.z);
-      if (!D.hold && sp < 0.35) D.hold = { x: D.pos.x, z: D.pos.z };
+      if (!D.hold && sp < .045 && Math.hypot(D.tilt.x+dax, D.tilt.y+daz) < .42) D.hold = { x: D.pos.x, z: D.pos.z };
       if (D.hold) { vdx = clamp((D.hold.x - D.pos.x) * 1.1, -2, 2); vdz = clamp((D.hold.z - D.pos.z) * 1.1, -2, 2); }
     }
     if (avoidOn()) [vdx, vdz, apasVy] = avoidLimit(vdx, vdz, M);
-    tcx = (vdx - D.vel.x) * M.kv - dax; tcz = (vdz - D.vel.z) * M.kv - daz;
+    // Keep velocity tracking gentle in motion and damp neutral-stick coasting.
+    const gain = centering ? (D.mode === 'C' ? 2.8 : 3.9) : M.kv;
+    tcx = (vdx - D.vel.x) * gain - dax; tcz = (vdz - D.vel.z) * gain - daz;
   } else { // ATTI: sticks command attitude directly, nothing holds position
     tcx = (fx * inp.pit + rx * inp.rol) * amax; tcz = (fz * inp.pit + rz * inp.rol) * amax;
   }
@@ -3207,7 +3294,7 @@ function stepFlight(h) {
   // Limit bank slew through reversals, with extra authority for emergency stops.
   const change = Math.hypot(tcx - D.tilt.x, tcz - D.tilt.y);
   const urgent = D.braking || D.pauseT > 0;
-  const tau = M.tau * (urgent ? 0.75 : 1);
+  const tau = urgent ? .045 : centering ? (D.mode === 'C' ? .085 : .058) : M.tau;
   const k = Math.min(1 - Math.exp(-h / tau), h * amax / (tau * Math.max(change, 1e-6)));
   D.tilt.x += (tcx - D.tilt.x) * k; D.tilt.y += (tcz - D.tilt.y) * k;
   D.vel.x += (D.tilt.x + dax + TURB.x) * h; D.vel.z += (D.tilt.y + daz + TURB.z) * h;
@@ -3229,8 +3316,9 @@ function stepFlight(h) {
   // yaw
   let yr = inp.yaw * M.yaw * DEG;
   if (A && A.yawTo != null) yr = clamp(wrapPi(A.yawTo - D.yaw) * 2.2, -M.yaw * DEG * 0.6, M.yaw * DEG * 0.6);
-  const ya = M.yawAcc * DEG * h;
-  const yawBlend = 1 - Math.exp(-h / (0.035 + 0.25 * M.tau));
+  const yawStop = Math.abs(yr) < .001 || D.yawRate * yr < 0;
+  const ya = M.yawAcc * DEG * h * (yawStop ? 2.6 : 1);
+  const yawBlend = 1 - Math.exp(-h / (yawStop ? .033 : .035 + .25 * M.tau));
   D.yawRate += clamp((yr - D.yawRate) * yawBlend, -ya, ya);
   D.yaw = wrapPi(D.yaw + D.yawRate * h); D.yawStep += D.yawRate * h;
 
@@ -3538,7 +3626,33 @@ const fmtT = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.
 /* ---------- cameras ---------- */
 const VIEW = { mode: 'chase', oy: 0, op: 0.045, dist: 1.32, chaseYaw: 0, off: new V3(0, .17, 1.32), pt: new V3(), pz: 1, az: 1 };
 const VIEWNAME = { chase: 'Chase', fpv: 'Camera', pilot: 'Pilot' };
+let cleanTimer;
+function setCleanView(on) {
+  clearTimeout(cleanTimer);
+  const hint = $('#cleanHint');
+  hint.hidden = true;
+  if (on) {
+    VIEW.previousView = VIEW.mode;
+    VIEW.previousRemote = VIEW.cameraRemote;
+    setView('fpv', true);
+    VIEW.cameraRemote = false;
+    hint.textContent = touchSticksOn() ? 'Tap the picture to return. Drag the bottom corners to fly.' : 'Press B or click the picture to return';
+    hint.hidden = false;
+    cleanTimer = setTimeout(() => hint.hidden = true, 2400);
+  }
+  VIEW.clean = on;
+  COURSE.group.visible = !on;
+  $('#app').classList.toggle('camera-only',on);
+  if (!on) {
+    setView(VIEW.previousView || 'chase', true);
+    VIEW.cameraRemote = VIEW.previousRemote;
+  }
+  applyLayout();
+}
+$('#btnClean').onclick = () => setCleanView(true);
+glCanvas.addEventListener('click', () => { if (VIEW.clean) setCleanView(false); });
 function setView(m, quiet) {
+  if (VIEW.clean) setCleanView(false);
   if (m !== VIEW.mode) {
     VIEW.cameraRemote = false;
     VIEW.pt.copy(D.pos);
@@ -3559,10 +3673,6 @@ function updateCameras(dt, aspect) {
   fpvCam.position.copy(gimbal.localToWorld(_gp.set(0, VIEW.lensY, D.zoom >= 7 ? -0.0245 : -0.0255)));
   fpvCam.quaternion.copy(gimbal.quaternion);
   if (VIEW.dbg) { cam.position.set(...VIEW.dbg.pos); cam.lookAt(...VIEW.dbg.tgt); cam.fov = VIEW.dbg.fov || 35; cam.near = 0.01; return; } // ?debug inspection camera
-  if (APP.paused && !APP.started) {
-    const t = performance.now() / 1000 * 0.07;
-    cam.position.set(D.pos.x + Math.sin(t) * 2.9, D.pos.y + 0.95, D.pos.z + Math.cos(t) * 2.9); cam.lookAt(D.pos.x, D.pos.y + 0.2, D.pos.z); cam.fov = 42; return;
-  }
   if (VIEW.mode === 'fpv') { cam.position.copy(fpvCam.position); cam.quaternion.copy(fpvCam.quaternion); cam.fov = fpvFov(aspect); cam.near = 0.03; return; }
   cam.near = 0.05;
   if (VIEW.mode === 'chase') {
@@ -4768,7 +4878,7 @@ function updateRC(dt, t) {
   if (((updateRC.n = (updateRC.n || 0) + 1) % uiCadence) === 0) drawPhoneUI();
 }
 
-function toggleRC(force) { const show = force ?? $('#rcWrap').hidden; if (VIEW.mode === 'fpv') VIEW.cameraRemote = show; else { S.showRC = show; saveS(); } applyLayout(); }
+function toggleRC(force) { if (VIEW.clean) setCleanView(false); const show = force ?? $('#rcWrap').hidden; if (VIEW.mode === 'fpv') VIEW.cameraRemote = show; else { S.showRC = show; saveS(); } applyLayout(); }
 
 /* ---------- touch sticks ---------- */
 function touchSticksOn() { return S.touch === 'on' || (S.touch === 'auto' && matchMedia('(pointer: coarse)').matches); }
@@ -4874,6 +4984,7 @@ addEventListener('keydown', e => {
   if (!APP.paused && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
   initAudio();
   if (c === 'Escape') {
+    if (VIEW.clean) { setCleanView(false); return; }
     if (!$('#modeMenu').hidden) { $('#modeMenu').hidden = true; $('#modeBadge').setAttribute('aria-expanded', 'false'); return; }
     if (!$('#panel').hidden) closePanel(); else if (!$('#modal').hidden) { } else if (APP.started) toggleMenu(); return;
   }
@@ -4895,6 +5006,7 @@ addEventListener('keydown', e => {
     case 'KeyE': if (FN.held) { FN.usedZoom = true; stepZoom(-1); sfx.beep(820); FN.cooldown = 0.28; } break;
     case 'KeyP': shutter(); break;
     case 'KeyV': togglePV(); break;
+    case 'KeyB': setCleanView(!VIEW.clean); break;
     case 'KeyC': cycleView(); break;
     case 'KeyZ': cycleZoom(); break;
     case 'KeyM': toggleRC(); break;
@@ -4914,7 +5026,7 @@ addEventListener('keyup', e => {
   if (e.code === 'KeyH') holdEnd('rth');
   if (e.code === 'KeyT') holdEnd('to');
 });
-addEventListener('blur', () => { keys.clear(); FN.held = false; FN.usedZoom = false; for (const k in HOLD) HOLD[k].on = false; });
+addEventListener('blur', clearFlightInputs);
 
 /* =====================================================================
    LESSONS — a progressive course; text adapts to the chosen stick mode
@@ -5432,7 +5544,10 @@ function modalClose() { $('#modal').hidden = true; }
 function pauseFlight() {
   APP.paused = true;
   if (D.rec) stopRec();
-  keys.clear(); FN.held = false;
+  clearFlightInputs();
+}
+function clearFlightInputs() {
+  keys.clear(); FN.held = FN.usedZoom = false;
   for (const h of Object.values(HOLD)) { h.on = false; h.t = 0; }
   for (const stick of Object.values(PTR)) { stick.on = false; stick.x = stick.y = 0; }
   for (const k of Object.keys(KB)) KB[k] = 0;
@@ -5440,6 +5555,8 @@ function pauseFlight() {
 function toggleMenu(force) {
   const show = force ?? $('#menu').hidden;
   if (show) {
+    if (VIEW.clean) setCleanView(false);
+    nextMenuDraw = 0;
     pauseFlight();
     modalClose(); $('#menu').hidden = false; $('#app').classList.add('menu-open'); refreshMenu(); }
   else closeMenu();
@@ -5520,6 +5637,7 @@ const PANELS = {
   <tr><td>Shutter / record video</td><td><kbd>P</kbd></td><td>A</td></tr>
   <tr><td>Photo / video mode</td><td><kbd>V</kbd></td><td>X</td></tr>
   <tr><td>Explore Zoom (1x · 2x · 4x · 7x · 14x · 28x)</td><td><kbd>Z</kbd> or hold <kbd>F</kbd>+<kbd>Q</kbd>/<kbd>E</kbd></td><td>RB</td></tr>
+  <tr><td>Camera only · tap the picture to return</td><td><kbd>B</kbd></td><td>—</td></tr>
   <tr><td>Change view (Chase / Camera / Pilot)</td><td><kbd>C</kbd></td><td>Y</td></tr>
   <tr><td>Show / hide 3D remote</td><td><kbd>M</kbd></td><td></td></tr>
   <tr><td>Reset on pad / restart lesson</td><td><kbd>R</kbd></td><td></td></tr>
@@ -5544,6 +5662,7 @@ const PANELS = {
     <label>Max altitude: <span id="v-maxAlt">${Math.round(U.d(S.maxAlt))} ${U.ud()}</span><input type="range" id="s-maxAlt" min="30" max="500" step="10" value="${S.maxAlt}"><small>${Math.round(U.d(120))} ${U.ud()} is the legal limit in most countries.</small></label>
     <label>Obstacle avoidance (APAS 5.0)<select id="s-avoid"><option value="bypass">Bypass (steer around / over obstacles)</option><option value="brake">Brake (stop before obstacles)</option><option value="off">Off</option></select><small>Active in Normal &amp; Cine modes and during RTH; off in Sport mode.</small></label>
     <label>Emergency Propeller Stop (in-flight CSC)<select id="s-cscStop"><option value="emergency">Emergency Only (DJI default)</option><option value="anytime">Anytime (cuts motors immediately)</option></select><small>Emergency Only prevents accidental mid-flight motor cutoff.</small></label>
+    <label>Control sensitivity <span id="v-sensitivity">${S.sensitivity}%</span><input type="range" id="s-sensitivity" min="45" max="100" step="5" value="${S.sensitivity}"><small>Lower for finer stick movements and slower key response. Hold a key or push fully for full speed.</small></label>
     <label>Stick softness (Expo): <span id="v-expo">${S.expo.toFixed(2)}</span><input type="range" id="s-expo" min="0" max="0.6" step="0.05" value="${S.expo}"><small>Higher = gentler small movements around center.</small></label>
     <label>Graphics<select id="s-quality"><option value="auto">Auto (adaptive)</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (faster)</option></select></label>
     <label>Volume<input type="range" id="s-volume" min="0" max="1" step="0.05" value="${S.volume}"></label>
@@ -5606,7 +5725,7 @@ const PANELS = {
 const PANELS_BIND = {
   settings() {
     const set = (k, v) => { S[k] = v; saveS(); };
-    const fmtVal = (k, val) => k === 'expo' ? val.toFixed(2)
+    const fmtVal = (k, val) => k === 'sensitivity' ? val + '%' : k === 'expo' ? val.toFixed(2)
       : k === 'wind' ? `${S.units === 'ft' ? Math.round(U.s(val)) : val} ${U.us()}`
       : `${Math.round(U.d(val))} ${U.ud()}`;
     const refreshSliders = () => { for (const k of ['wind', 'rthAlt', 'maxAlt']) { const v = $('#v-' + k); if (v) v.textContent = fmtVal(k, S[k]); } };
@@ -5622,7 +5741,7 @@ const PANELS_BIND = {
         if (k === 'touch') { applyLayout(); inputStatus(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
       };
     }
-    for (const k of ['wind', 'rthAlt', 'maxAlt', 'expo', 'volume']) {
+    for (const k of ['wind', 'rthAlt', 'maxAlt', 'sensitivity', 'expo', 'volume']) {
       const e = $('#s-' + k); if (!e) continue;
       e.oninput = () => { set(k, +e.value); const v = $('#v-' + k); if (v) v.textContent = fmtVal(k, +e.value); };
     }
@@ -5707,6 +5826,7 @@ function applyQuality(tier) {
   resize();
 }
 function resize() {
+  nextMenuDraw = 0;
   const W = innerWidth, H = innerHeight;
   const budget = renderTier === 'high' ? 3200000 : renderTier === 'medium' ? 1700000 : 850000;
   const ratio = Math.min(devicePixelRatio, renderTier === 'high' ? 2 : renderTier === 'medium' ? 1.25 : .88, Math.sqrt(budget / (W*H)));
@@ -5796,12 +5916,45 @@ function capturePhoto(W, H) {
 /* ---------- main loop ---------- */
 let last = performance.now(), radarT = 0;
 const pipEl = $('#pipFrame');
-let menuPoll = 0;
+let menuPoll = 0, nextMenuDraw = 0;
+const menuCam = new THREE.PerspectiveCamera(36,1,.025,9000);
+const stillMenu = matchMedia('(prefers-reduced-motion: reduce)');
+function renderMenu(now) {
+  if (document.hidden || $('#menu').hidden || now < nextMenuDraw || APP.panel || $('#training').open) return;
+  const still = APP.started || stillMenu.matches;
+  nextMenuDraw = still ? Infinity : now + 1000/15;
+  const w = innerWidth, h = innerHeight, portrait = w < h && w <= 760;
+  if (APP.started) {
+    // Freeze the actual flight camera, without rendering controls into the background.
+    menuCam.copy(cam);
+    menuCam.clearViewOffset();
+  } else {
+    const t = still ? 0 : now * .001;
+    const angle = .70 + .16*Math.sin(t*.18);
+    const d = portrait ? .84 : Math.max(.96,1.65/(w/h));
+    menuCam.position.set(Math.sin(angle)*d,.205 + .014*Math.sin(t*.29),-Math.cos(angle)*d);
+    menuCam.lookAt(0,.115,0);
+    menuCam.fov = portrait ? 65 : 34;
+    menuCam.setViewOffset(w,h,portrait ? 0 : -.225*w,portrait ? .204*h : 0,w,h);
+    updateWorldAnim(.066,t);
+    updateDroneVisual(0,t);
+    updatePilot(0,t);
+  }
+  menuCam.aspect = w/h;
+  menuCam.updateProjectionMatrix();
+  sky.position.copy(menuCam.position);
+  renderer.setViewport(0,0,w,h);
+  const guides = COURSE.group.visible;
+  COURSE.group.visible = false;
+  renderer.render(scene,menuCam);
+  COURSE.group.visible = guides;
+}
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = clamp((now - last) / 1000, 0, .085); last = now;
   if (APP.paused) {
     timing.start = timing.frames = 0;
+    renderMenu(now);
     if (now >= menuPoll) {
       menuPoll = now + (APP.panel === 'controls' ? 50 : 175);
       const connected = GP.connected;
@@ -5925,11 +6078,12 @@ function draw(dt, t) {
   }
   updateHUD(dt);
   if (!draw.nextMap || t >= draw.nextMap) { drawNav(); draw.nextMap = t + .065; }
-  drawOverlay(W, H); updateTouch(); updateKeybar(); updateAudio(dt);
+  if (!VIEW.clean) drawOverlay(W, H);
+  updateTouch(); updateKeybar(); updateAudio(dt);
   if (APP.panel === 'controls') updateAxesLive();
 
 }
-if (/debug/.test(location.search)) window.__T = { tick, update, cam, scene, THREE, D, keys, L, COACH, S, VIEW, MODES, avoidOn, batteryVoltage, flightTimeStr, startLesson, startCoach, startFree, setHudMode, INP: () => INP, STK, COURSE, renderer, drone, gimbal, pilot, PILOT, RC, rcScene, rcCam, frameRC, setView, sky, APP };
+if (/debug/.test(location.search)) window.__T = { tick, update, cam, scene, THREE, D, keys, trees, nearRoad, roads, L, COACH, S, VIEW, MODES, avoidOn, batteryVoltage, flightTimeStr, startLesson, startCoach, startFree, setHudMode, INP: () => INP, STK, COURSE, renderer, drone, gimbal, pilot, PILOT, RC, rcScene, rcCam, frameRC, setView, sky, APP };
 
 /* ---------- boot ---------- */
 buildRC(); resetDrone(); setView('chase', true); applyHudMode(); applyQuality(); refreshMenu();

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="188" viewBox="0 0 1440 188" fill="none">
+  <title>An evening flight over the training valley</title>
+  <style>
+    @media(prefers-reduced-motion:no-preference){
+      #aircraft{animation:hover 4s ease-in-out infinite}
+      #trail{animation:trace 10s linear infinite}
+      #light{animation:blink 2s ease infinite}
+      @keyframes hover{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,-6px)}}
+      @keyframes trace{to{stroke-dashoffset:-104}}
+      @keyframes blink{0%,65%,100%{opacity:.3}75%{opacity:1}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0a141e"/><stop offset=".72" stop-color="#213849"/><stop offset="1" stop-color="#365260"/>
+    </linearGradient>
+    <radialGradient id="dusk">
+      <stop stop-color="#ffad6c" stop-opacity=".42"/><stop offset="1" stop-color="#ff9f68" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffd493"/><stop offset="1" stop-color="#f5793b"/></linearGradient>
+    <path id="pine" d="M0 0l-5 12 3-1-6 10 4-1-7 11h9v5h4v-5h9l-7-11 4 1-6-10 3 1Z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(4 5) scale(.8)"/><use href="#pine" x="16"/>
+      <use href="#pine" transform="translate(29 12) scale(.7)"/><use href="#pine" transform="translate(38 7) scale(.9)"/>
+      <use href="#pine" transform="translate(50 16) scale(.6)"/><use href="#pine" transform="translate(59 12) scale(.65)"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v188H0z"/>
+  <ellipse cx="818" cy="129" rx="376" ry="128" fill="url(#dusk)"/>
+  <circle cx="818" cy="117" r="45" fill="url(#sun)"/>
+  <path d="M0 110 90 70l47 19 30-13 96 50 50-24 64 11 54-27 49 22 33-3 79 23 66-37 42 14 23-16 65 36 52-17 37 3 60-35 52 37 43-24 85 11 59-22 70 24 96-57 98 38v105H0Z" fill="#344857"/>
+  <path d="m622 111 36-20 42 14-38-6-13 9 6-11zm258-8 47-27 52 37-38-20 6 8-20-15-16 9 6-8zm391-16 71-42 64 25-40-8 12 10-36-18-30 24 8-13z" fill="#758494"/>
+  <path d="m0 60 34 12 33-7 84 43 73-19 57 10 66-48 83 52 36 2 41 20 126 24 65-15 56 9 127-16 98-21 49 5 102-57 58 42 30 3 56 21 57-27 49-6 70-35v136H0Z" fill="#1d3445"/>
+  <path d="m291 92 56-41 71 45-45-20 7 13-32-26-21 27 6-19zm791-11 48-27 58 42-48-23 5 12-17-20-13 13 3-9z" fill="#426073"/>
+  <g stroke="#ffb06c" stroke-width="2" stroke-linecap="round">
+    <path id="trail" stroke-dasharray="5 8" d="M350 133C438 128 492 33 593 44S729 138 700 124 706 48 814 42Q901 39 982 66"/>
+    <circle cx="350" cy="133" r="6"/><circle cx="350" cy="133" r="2" fill="#ffb06c"/>
+  </g>
+  <g id="aircraft">
+    <g transform="translate(1019 65) rotate(9)" stroke-linejoin="round">
+      <path d="m-28-5 26 7 31-7M-26-8v13m52-13v13" stroke="#fd933e" stroke-width="5"/>
+      <path d="M-40-11h28m24 0h28" stroke="#ffcc98" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M-15-6h30l-6 14H-9z" fill="#ffb460"/>
+      <rect x="-7" y="3" width="14" height="11" rx="4" fill="#101c2b" stroke="#ff994b" stroke-width="2"/>
+      <circle cy="8.5" r="3" fill="#97bbcb"/><circle id="light" cx="26" cy="6" r="3" fill="#fff0b9"/>
+    </g>
+  </g>
+  <path d="M0 120 117 95l119 39 78-9 147 30 176 14 168-8 134-14 108-20 66 9 109-28 101 12 117-39v107H0z" fill="#122635"/>
+  <g fill="#08131f">
+    <use href="#grove" transform="translate(0 64) scale(2.4)"/><use href="#grove" transform="translate(133 94) scale(1.7)"/>
+    <use href="#grove" x="239" y="129"/><use href="#grove" x="291" y="135"/>
+    <use href="#grove" transform="translate(423 146) scale(.8)"/>
+    <use href="#grove" x="1072" y="130"/><use href="#grove" transform="translate(1177 115) scale(1.35)"/>
+    <use href="#grove" transform="translate(1262 74) scale(2.1)"/><use href="#grove" transform="translate(1370 57) scale(2.5)"/>
+    <path d="M0 119q89-14 215 20t340 30q135 19 311 6t192-21q96 5 157-18t121-19l104-17v88H0Z"/>
+  </g>
+</svg>

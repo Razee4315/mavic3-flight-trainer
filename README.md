@@ -16,7 +16,7 @@
   <a href="https://razee4315.github.io/mavic3-flight-trainer/controls/">Controls</a>
 </p>
 
-![Launch screen with the Mavic 3 over an alpine lake](docs/assets/img/start.webp)
+![Live launch view of the Mavic 3 on its pad](docs/assets/img/start.webp)
 
 | Guided lessons | In flight | Camera view |
 |---|---|---|
@@ -58,6 +58,7 @@
 | `Fn` — Gimbal recenter (`0°` / `−90°`) | Tap `F` | `LB` |
 | Explore Mode Zoom (`1x–28x`) | `Z` (cycle) or Hold `F` + `Q`/`E` | `RB` |
 | Shutter / switch Photo & Video | `P` (`V` switches mode) | `A` (`X` switches mode) |
+| Camera only (tap the image to restore controls) | `B` | — |
 | Change camera view (`Chase` / `Camera` / `Pilot`) | `C` | `Y` |
 | Show / hide 3D RC-N1 remote | `M` | On-screen toggle |
 | Gentle precision input | Hold `Shift` | Fine stick deflection |
@@ -69,7 +70,7 @@ You can also drag the sticks directly on the 3D RC-N1 remote with a mouse, or us
 
 Open `Mavic 3 Flight Trainer.html` in Chrome, Edge, Safari, or Firefox. The standalone file includes Three.js, the font and the scenery textures. It works offline with WebGL enabled.
 
-Choose **Start first flight** for a guided takeoff, hover, ring and landing. On a phone, use the two touch sticks and hold **Takeoff** for a second. **Help** pauses flight. Graphics default to **Auto**, with manual overrides in Settings. Save any photos and clips you want to keep from the Gallery before closing or reloading the page.
+Choose **Start first flight** for a guided takeoff, hover, ring and landing. On a phone, use the two touch sticks and hold **Takeoff** for a second. **Help** pauses flight. Adjust **Control sensitivity** in Settings for a gentler or quicker response. In GPS mode, releasing the sticks commands braking. In the no-GPS lesson the drone still drifts with the wind. Use **Camera only** or `B` to hide the overlays. The two lower corners still respond to touch. Tap the picture or press `B` again to return. Graphics default to **Auto**, with manual overrides in Settings. Save any photos and clips you want to keep from the Gallery before closing or reloading the page.
 
 ## Develop
 
