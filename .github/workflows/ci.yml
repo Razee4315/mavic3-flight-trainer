@@ -398,7 +398,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parts: ['desktop', 'coach', 'places', 'touch saved', 'recovery layout']
+        parts: ['desktop', 'coach', 'places', 'touch', 'saved', 'recovery layout']
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

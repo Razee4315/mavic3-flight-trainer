@@ -154,25 +154,32 @@ def places(page):
 
 def coach_completes(page):
     # A pilot who only does what the stick coach says must be able to finish these lessons.
-    results = page.evaluate("""() => {
+    lessons = ["yaw", "box1", "box2", "nosein", "orbit", "eight", "roof", "rth", "cine", "street", "inspect"]
+    results = page.evaluate("""(ids) => {
       const pad = {axes: [0,0,0,0], buttons: Array.from({length: 17}, () => ({pressed: false, value: 0})), connected: true, id: 'test pad', index: 0};
       navigator.getGamepads = () => [pad];
       const t = __T, d = t.D, L = t.L, A = pad.axes, key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, {code}));
       const hold = code => { key('keydown', code); for (let i = 0; i < 66; i++) t.update(1/60, i/60); key('keyup', code); };
-      return ['yaw', 'box1', 'box2', 'nosein', 'roof', 'street', 'inspect'].map(id => {
+      return ids.map(id => {
         t.startLesson(id); let i = 0;
-        for (; i < 60 * 120 && L.cur && !d.crashed; i++) {
+        for (; i < 60 * 200 && L.cur && !d.crashed; i++) {
           A.fill(0); const s = L.cur.steps[L.step];
           if (/Take off|Lift off from/.test(s.title) && !d.airborne && !d.auto) { hold('KeyT'); continue; }
           if (/Bring it home/.test(s.title) && d.airborne && !d.auto) { hold('KeyH'); continue; }
           const hints = t.coachHint();
-          if (/^Photo/.test(s.title) && !hints.length && Math.hypot(d.vel.x, d.vel.z) < .4) L.cur.onPhoto();
+          // No stick to move: press the button the coach names, if it names one.
+          const named = !hints.length && !d.auto && d.airborne && Math.hypot(d.vel.x, d.vel.z) < .4 && t.coachSay().match(/(Press|Hold) <kbd>([A-Z])</);
+          if (/Cancel RTH/.test(s.title)) { key('keydown', 'Space'); key('keyup', 'Space'); t.update(1/60, 0); continue; }
+          if (/Switch to Cine/.test(s.title)) { key('keydown', 'Digit1'); key('keyup', 'Digit1'); t.update(1/60, 0); continue; }
+          if (named && named[2] === 'P') { t.tick(1/60, i/60); L.cur.onPhoto(); t.update(1/60, 0); continue; }
+          if (named && named[2] === 'H') { hold('KeyH'); continue; }
+          if (named) { key('keydown', 'Key' + named[2]); for (let k = 0; k < 6; k++) t.update(1/60, k/60); key('keyup', 'Key' + named[2]); continue; }
           for (const h of hints) { const o = h.s === 'L' ? 0 : 2; if (h.x) A[o] = h.x * .7; if (h.y) A[o + 1] = -h.y * .7; }
           t.update(1/60, i/60);
         }
         return [id, !L.cur && !d.crashed, d.crashed ? d.crashReason : Math.round(i / 60) + ' s'];
       });
-    }""")
+    }""", lessons)
     assert all(done for _, done, _ in results), results
     print("Passed coach-only flights:", ", ".join(f"{name} {note}" for name, _, note in results) + ".")
 

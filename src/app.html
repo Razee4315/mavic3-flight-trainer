@@ -1091,7 +1091,8 @@ function readSettings(j) {
 }
 let S = readSettings(null);
 try { S = readSettings(JSON.parse(localStorage.getItem(SKEY) || 'null')); } catch (e) { }
-function saveS() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { } }
+function saveS() { try { localStorage.setItem(SKEY, JSON.stringify(S)); saveS.failed = false; } catch (e) { saveS.failed = true; } }
+const notKept = () => saveS.failed ? '<p class="note">This browser is not letting the trainer save, so this result will be gone when you close the page.</p>' : '';
 const U = {
   d: m => S.units === 'ft' ? m * 3.28084 : m, ud: () => S.units === 'ft' ? 'ft' : 'm',
   s: v => S.units === 'ft' ? v * 2.23694 : v, us: () => S.units === 'ft' ? 'mph' : 'm/s'
@@ -5044,12 +5045,12 @@ function beginnerStatusOf() {
   return [D.gps ? 'Flying · GPS Steady' : 'Drifting · No GPS', w];
 }
 function updateCamRail() {
-  const open = S.hudMode === 'pro' || APP.camOpen || VIEW.mode === 'fpv' || L.cur?.id === 'cine';
-  $('#rightrail').classList.toggle('tools-locked', S.hudMode === 'pro' || VIEW.mode === 'fpv' || L.cur?.id === 'cine');
+  const shots = ['cine', 'inspect'].includes(L.cur?.id), open = S.hudMode === 'pro' || APP.camOpen || VIEW.mode === 'fpv' || shots; // these lessons end in photos
+  $('#rightrail').classList.toggle('tools-locked', S.hudMode === 'pro' || VIEW.mode === 'fpv' || shots);
   $('#rightrail').classList.toggle('cam-open', open);
   $('#touchTilt').hidden = !touchSticksOn() || !(open || L.cur?.id === 'remote');
   $('#app').classList.toggle('camera-view', VIEW.mode === 'fpv');
-  $('#btnCamToggle').classList.toggle('on', !!APP.camOpen || VIEW.mode === 'fpv' || L.cur?.id === 'cine');
+  $('#btnCamToggle').classList.toggle('on', !!APP.camOpen || VIEW.mode === 'fpv' || shots);
 }
 function applyHudMode() {
   const beg = S.hudMode !== 'pro';
@@ -6280,6 +6281,16 @@ function kb(fn, dir) {
   if (!touchSticksOn()) return `<kbd>${KEYMAP[a][k]}</kbd>`;
   return `<kbd>${a[0] === 'l' ? 'L' : 'R'} ${(a[1]==='y' ? '↑↓' : '→←')[k]}</kbd>`;
 }
+// On a touch screen the same step names the button on the glass. Whole phrases first, then single keys.
+const TOUCH_COPY = [
+  [/\(try Cine mode <kbd>1<\/kbd>!\)/, '(try <b>Cine</b>, in the mode list at the top)'], [/Switch to Cine mode \(<kbd>1<\/kbd>\)/, 'Switch to <b>Cine</b> mode'], [/(in|or) Cine mode \(<kbd>1<\/kbd>\)/, '$1 <b>Cine</b> mode'],
+  [/Press <kbd>1<\/kbd> (for Cine mode|\(or pick Cine in the top bar\))/, 'Pick <b>Cine</b> in the mode list at the top'], [/Press key <kbd>1<\/kbd> on your keyboard/, 'Open the mode list at the top and pick <b>Cine</b>'], [/press <kbd>3<\/kbd> for fast Sport mode/, 'pick fast <b>Sport</b> mode at the top'],
+  [/and tilt <kbd>Q<\/kbd>\/<kbd>E<\/kbd> \(try Zoom <kbd>Z<\/kbd>!\)/, 'and tilt with the slider (try the zoom button!)'], [/Hold <kbd>Q<\/kbd>/, 'Drag the tilt slider right'], [/Hold <kbd>E<\/kbd>/, 'Drag the tilt slider left'], [/straight down \(<kbd>F<\/kbd>\)/, 'straight down with the tilt slider'],
+  [/Press <kbd>C<\/kbd> \(or click View on the right\)/, 'Tap the <b>eye button</b> on the right'], [/Press <kbd>C<\/kbd>/, 'Tap the <b>eye button</b>'], [/\(<kbd>C<\/kbd>\)/, '(eye button)'], [/with <kbd>C<\/kbd>/, 'with the <b>eye button</b>'],
+  [/press <kbd>P<\/kbd> or click the white shutter button/, 'tap the white <b>shutter</b>'], [/with <kbd>P<\/kbd>/, 'with the white <b>shutter</b>'], [/Press <kbd>P<\/kbd>/, 'Tap the white <b>shutter</b>'], [/press <kbd>P<\/kbd>/, 'tap the white <b>shutter</b>'],
+  [/Press <kbd>Space<\/kbd> once \(or click Hover\/Pause on the left rail\)/, 'Tap <b>Hover</b> on the left once'], [/ \(or hold the Return Home button on the left\)/, ''],
+  [/Let go of all keys for a split second/, 'Let go of both sticks for a moment'], [/Let go of the keys/, 'Let go of the sticks'], [/small taps of the arrow keys/, 'small pushes'], [/tapping the opposite key/, 'pushing the opposite way']
+];
 function lessonCopy(text) {
   if (!touchSticksOn()) return text;
   if (L.cur?.id==='hover' && L.step===0) return 'Pull both sticks down and inward, or tap <b>Start motors</b>.';
@@ -6292,10 +6303,12 @@ function lessonCopy(text) {
     };
     if (intro[L.step]) return intro[L.step];
   }
+  for (const [from, to] of TOUCH_COPY) text = text.replace(from, to);
   const controls = { '1':'Cine', '2':'Normal', '3':'Sport', T:'Takeoff', H:'Return', Space:'Hover', C:'View', P:'Shutter', Z:'Zoom', F:'Level', E:'Tilt left', Q:'Tilt right', X:'CSC Assist' };
   return text.replace(/<kbd>([^<]+)<\/kbd>/g, (tag,key) => controls[key] ? `<b>${controls[key]}</b>` : tag);
 }
 const hint = (fn, dir) => { const a = axOf(fn); return { s: a[0].toUpperCase(), [a[1]]: dir }; };
+const turnTo = (x, z) => wrapPi(Math.atan2(x - D.pos.x, -(z - D.pos.z)) - D.yaw - D.yawRate * .35);
 const relH = () => D.pos.y - D.home.y;
 const hs = () => Math.hypot(D.vel.x, D.vel.z);
 const padDist = (x = 0, z = 0) => Math.hypot(D.pos.x - x, D.pos.z - z);
@@ -6422,11 +6435,17 @@ const LESSONS = [
     steps: [
       TAKEOFF,
       { title: 'Fly to start marker S', text: () => `Climb to ~${Math.round(U.d(14))} ${U.ud()} and fly to marker S near the water tower. Watch out for the power lines!`, tip: () => `Climb above the wires first (~${Math.round(U.d(14))} ${U.ud()}), then follow the cyan indicator to marker S.`, check: () => COURSE.next >= 1 },
-      { title: 'Point camera at tower', text: () => `Turn with ${kb('yaw', -1)}/${kb('yaw', 1)} until the nose faces the water tower.`, tip: () => `Rotate until the water tower sits right in front of the drone.`, check: () => { const a = Math.atan2(TOWER.x - D.pos.x, -(TOWER.z - D.pos.z)); return hold('f', Math.abs(wrapPi(a - D.yaw)) < 15 * DEG, 0.6); } },
+      { title: 'Point camera at tower', text: () => `Turn with ${kb('yaw', -1)}/${kb('yaw', 1)} until the nose faces the water tower.`, tip: () => `Rotate until the water tower sits right in front of the drone.`, hint: () => { const turn = turnTo(TOWER.x, TOWER.z); return Math.abs(turn) > 9 * DEG ? [hint('yaw', Math.sign(turn))] : []; }, check: () => { const a = Math.atan2(TOWER.x - D.pos.x, -(TOWER.z - D.pos.z)); return hold('f', Math.abs(wrapPi(a - D.yaw)) < 15 * DEG, 0.6); } },
       {
         title: 'Circle 360° around tower', text: () => `Stay ${Math.round(U.d(10))}–${Math.round(U.d(28))} ${U.ud()} away: slide right ${kb('rol', 1)} while gently turning left ${kb('yaw', -1)} (try Cine mode <kbd>1</kbd>!).`,
         tip: () => `Switch to Cine mode (<kbd>1</kbd>) for silky control! Hold ${kb('rol', 1)} and tap ${kb('yaw', -1)} to keep the tower centered.`,
         enter() { L.st.oa = 0; L.st.pa = null; },
+        hint: () => { // keep the tower ahead, hold the distance, and carry on in whichever direction the pilot chose
+          const turn = turnTo(TOWER.x, TOWER.z), r = Math.hypot(TOWER.x - D.pos.x, TOWER.z - D.pos.z), slide = hint('rol', L.st.oa > .3 ? -1 : 1);
+          if (Math.abs(turn) > 24 * DEG) return [hint('yaw', Math.sign(turn))];
+          if (r < 13 || r > 24) return [hint('pit', r > 24 ? 1 : -1)];
+          return Math.abs(turn) > 6 * DEG ? [slide, hint('yaw', Math.sign(turn))] : [slide];
+        },
         check: () => {
           const dx = D.pos.x - TOWER.x, dz = D.pos.z - TOWER.z, r = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
           const face = Math.atan2(TOWER.x - D.pos.x, -(TOWER.z - D.pos.z)), ok = r > 10 && r < 28 && Math.abs(wrapPi(face - D.yaw)) < 35 * DEG;
@@ -6477,10 +6496,10 @@ const LESSONS = [
     steps: [
       TAKEOFF,
       { title: 'Fly out to marker F', text: () => `Fly ~${Math.round(U.d(85))} ${U.ud()} out to marker F (press <kbd>3</kbd> for fast Sport mode if you like!).`, tip: () => `Climb to ~${Math.round(U.d(25))} ${U.ud()} and follow the cyan marker out to F.`, check: () => COURSE.next >= 1 },
-      { title: 'Start Return to Home', text: () => `Hold <kbd>H</kbd> (or hold the Return Home button on the left) for 1 second until it beeps.`, tip: () => `Keep holding <kbd>H</kbd> for a full second without releasing early.`, hl: ['rcRth'], check: () => D.auto?.type === 'rth' },
+      { title: 'Start Return to Home', text: () => `Hold <kbd>H</kbd> (or hold the Return Home button on the left) for 1 second until it beeps.`, tip: () => `Keep holding <kbd>H</kbd> for a full second without releasing early.`, say: () => ['Start Return Home', 'Hold <kbd>H</kbd> for one second'], hl: ['rcRth'], check: () => D.auto?.type === 'rth' },
       { title: 'Watch it climb & turn', text: () => `Hands off! It automatically climbs to ${Math.round(U.d(40))} ${U.ud()} to clear obstacles, then turns home.`, tip: () => `Just watch for a few seconds as it climbs and begins flying back toward Home.`, check: () => D.auto?.type === 'rth' && D.auto.phase === 'fly' },
       { title: 'Cancel RTH with Pause', enter() { L.st.paused = false; }, text: () => `Tap <kbd>Space</kbd> once to cancel Return Home and take back manual control.`, tip: () => `Press <kbd>Space</kbd> once (or click Hover/Pause on the left rail).`, hl: ['rcRth'], check: () => !D.auto && L.st.paused },
-      { title: 'Trigger RTH & auto-land', text: () => `Hold <kbd>H</kbd> again and let the Mavic 3 fly all the way home and land itself.`, tip: () => `Hold <kbd>H</kbd> for 1 second, then hands off until it touches down on the orange pad!`, check: () => !D.airborne && !D.motors && padDist() < 2.5 }
+      { title: 'Trigger RTH & auto-land', text: () => `Hold <kbd>H</kbd> again and let the Mavic 3 fly all the way home and land itself.`, tip: () => `Hold <kbd>H</kbd> for 1 second, then hands off until it touches down on the orange pad!`, say: () => ['Start Return Home', 'Hold <kbd>H</kbd> for one second'], check: () => !D.airborne && !D.motors && padDist() < 2.5 }
     ]
   },
   {
@@ -6496,9 +6515,12 @@ const LESSONS = [
     steps: [
       { title: 'Switch to Cine mode', text: () => `Cine mode slows everything down for smooth video. Press <kbd>1</kbd> (or pick Cine in the top bar).`, tip: () => `Press key <kbd>1</kbd> on your keyboard.`, hl: ['rcMode'], check: () => D.mode === 'C' },
       TAKEOFF,
-      { title: 'Switch to Camera view', text: () => `Press <kbd>C</kbd> (or click View on the right) to see through the Mavic 3's Hasselblad lens.`, tip: () => `Press <kbd>C</kbd> once to enter Camera view.`, check: () => VIEW.mode === 'fpv' },
+      { title: 'Switch to Camera view', text: () => `Press <kbd>C</kbd> (or click View on the right) to see through the Mavic 3's Hasselblad lens.`, tip: () => `Press <kbd>C</kbd> once to enter Camera view.`, say: () => ['Change the view', 'Press <kbd>C</kbd>'], check: () => VIEW.mode === 'fpv' },
       { title: 'Climb to framing height', alt: 20, text: () => `Climb slowly to ${Math.round(U.d(15))}–${Math.round(U.d(35))} ${U.ud()}.`, tip: () => `Hold ${kb('thr', 1)} gently — Cine mode climbs at a steady ${U.s(1).toFixed(1)} ${U.us()}.`, check: () => relH() > 15 && relH() < 35, prog: () => `Height ${U.d(relH()).toFixed(1)} ${U.ud()}` },
-      { title: 'Frame and shoot', text: () => `Aim at the village church (north-west) with ${kb('yaw', -1)}/${kb('yaw', 1)} and tilt <kbd>Q</kbd>/<kbd>E</kbd> (try Zoom <kbd>Z</kbd>!), then press <kbd>P</kbd>.`, tip: () => `Turn left (${kb('yaw', -1)}) until the church spire is centered on the crosshair, then press <kbd>P</kbd> or click the white shutter button.`, hl: ['rcShutter', 'rcDial'], check: () => L.st.photo },
+      { title: 'Frame and shoot', text: () => `Aim at the village church (north-west) with ${kb('yaw', -1)}/${kb('yaw', 1)} and tilt <kbd>Q</kbd>/<kbd>E</kbd> (try Zoom <kbd>Z</kbd>!), then press <kbd>P</kbd>.`, tip: () => `Turn left (${kb('yaw', -1)}) until the church spire is centered on the crosshair, then press <kbd>P</kbd> or click the white shutter button.`, hl: ['rcShutter', 'rcDial'],
+        hint: () => { const turn = turnTo(CHURCH.x - 3, CHURCH.z); return Math.abs(turn) > 4 * DEG ? [hint('yaw', Math.sign(turn))] : []; },
+        say: () => { const off = Math.atan2(CHURCH.h * .6 - D.pos.y, Math.hypot(CHURCH.x - 3 - D.pos.x, CHURCH.z - D.pos.z)) / DEG - D.gimbal; return Math.abs(off) > 5 ? [off > 0 ? 'Tilt the camera up' : 'Tilt the camera down', off > 0 ? 'Hold <kbd>Q</kbd>' : 'Hold <kbd>E</kbd>'] : ['Now take the photo', 'Press <kbd>P</kbd>']; },
+        check: () => L.st.photo },
       LAND_PAD(2)
     ]
   }
@@ -6540,7 +6562,7 @@ LESSONS.push(
     onPhoto() { const it = COURSE.items[COURSE.next], face = Math.abs(wrapPi(D.yaw - Math.PI / 2)) < 16 * DEG; if (!it || !itemReached(it)) toast('Move into the marked zone first', 'warn'); else if (!face) toast('Turn to face the wall', 'warn'); else { targetReached(it); L.st.shots++; } },
     steps: [
       TAKEOFF,
-      ...[0, 1, 2].map(i => ({ title: ['Photo one, low', 'Photo two, middle', 'Photo three, top'][i], face: Math.PI / 2, text: () => i ? `Climb ${kb('thr', 1)} straight up to marker ${i + 1} and take the next photo with <kbd>P</kbd>.` : `Fly right to marker 1, turn ${kb('yaw', 1)} to face the brick wall, then press <kbd>P</kbd>.`, tip: () => i ? `Only the height changes now. Keep off the other sticks.` : `The camera should look squarely at the wall. Switch to Camera view with <kbd>C</kbd> to check.`, hl: ['rcShutter'], check: () => L.st.shots > i, prog: () => `${L.st.shots} of 3 photos` })),
+      ...[0, 1, 2].map(i => ({ title: ['Photo one, low', 'Photo two, middle', 'Photo three, top'][i], face: Math.PI / 2, text: () => i ? `Climb ${kb('thr', 1)} straight up to marker ${i + 1} and take the next photo with <kbd>P</kbd>.` : `Fly right to marker 1, turn ${kb('yaw', 1)} to face the brick wall, then press <kbd>P</kbd>.`, tip: () => i ? `Only the height changes now. Keep off the other sticks.` : `The camera should look squarely at the wall. Switch to Camera view with <kbd>C</kbd> to check.`, hl: ['rcShutter'], say: () => { const it = COURSE.items[COURSE.next]; return it && itemReached(it) && Math.abs(wrapPi(D.yaw - Math.PI / 2)) < 14 * DEG ? ['Now take the photo', 'Press <kbd>P</kbd>'] : null; }, check: () => L.st.shots > i, prog: () => `${L.st.shots} of 3 photos` })),
       LAND_PAD(2)
     ]
   }
@@ -6744,8 +6766,12 @@ function updateStickCoach() {
     c.e.classList.toggle('hit', !!w && x * wx + y * wy > .5 * Math.hypot(wx, wy) ** 2);
   }
   let say;
-  if (rcGhost.length > 1) say = ['Both sticks down and in', touchSticksOn() ? '' : '<kbd>S</kbd><kbd>D</kbd> with <kbd>↓</kbd><kbd>←</kbd>'];
-  else if (rcGhost.length) { const h = rcGhost[0], ax = h.s.toLowerCase() + (h.x ? 'x' : 'y'), dir = h.x || h.y, fn = Object.keys(MAPS[S.stickMode]).find(k => MAPS[S.stickMode][k] === ax); say = [SAY[fn][dir > 0 ? 1 : 0], `${h.s === 'L' ? 'Left' : 'Right'} stick ${kb(fn, dir)}`]; }
+  const one = h => { const ax = h.s.toLowerCase() + (h.x ? 'x' : 'y'), dir = h.x || h.y, fn = Object.keys(MAPS[S.stickMode]).find(k => MAPS[S.stickMode][k] === ax); return [SAY[fn][dir > 0 ? 1 : 0], `${h.s === 'L' ? 'Left' : 'Right'} stick ${kb(fn, dir)}`, kb(fn, dir)]; };
+  const button = rcGhost.length ? null : L.cur.steps[L.step].say?.();
+  if (rcGhost.length > 1 && rcGhost[0].x && rcGhost[0].y) say = ['Both sticks down and in', touchSticksOn() ? '' : '<kbd>S</kbd><kbd>D</kbd> with <kbd>↓</kbd><kbd>←</kbd>'];
+  else if (rcGhost.length > 1) { const [a, b] = rcGhost.map(one); say = [`${a[0]}, ${b[0].toLowerCase()}`, `Together: ${a[2]} ${b[2]}`]; }
+  else if (rcGhost.length) say = one(rcGhost[0]);
+  else if (button) say = [button[0], lessonCopy(button[1])];
   else say = D.gps ? ['Let go of the sticks', 'GPS brakes and holds the spot'] : ['Small, early taps', 'Nothing brakes for you here'];
   const html = `${say[0]}<small>${say[1]}</small>`; if (updateStickCoach.html !== html) $('#lSay').innerHTML = updateStickCoach.html = html;
 }
@@ -6820,7 +6846,7 @@ function completeLesson() {
   showModal({
     eyebrow: `Lesson ${idx + 1} complete`, title: les.title,
     body: `${UI.stars(earned)}<ul class="goals">${goal(true, 'Finish every step', les.prog ? les.prog().replace(/ of the time/, '') : L.crashes ? `${L.crashes} ${L.crashes === 1 ? 'retry' : 'retries'}` : 'Done')}${goal(quick, `Under ${fmtT(info.par)}`, fmtT(t) + (isBest ? ', your best' : ''))}${info.people ? goal(neat, 'Stay clear of people', neat ? 'Clear' : `${over.toFixed(0)} s overhead`) : info.free ? goal(neat, 'Without a hint', neat ? 'Done' : 'Hint used') : goal(neat, `Land within ${U.d(.6).toFixed(1)} ${U.ud()} of the H`, `${U.d(off).toFixed(2)} ${U.ud()}`)}</ul>
-      ${next ? `<div class="nextup">${MANEUVERS[next.id]}<div><small>Next lesson</small><b>${next.title}</b></div></div>` : ''}`,
+      ${next ? `<div class="nextup">${MANEUVERS[next.id]}<div><small>Next lesson</small><b>${next.title}</b></div></div>` : ''}${notKept()}`,
     buttons: [next ? { label: 'Next lesson', cls: 'primary', fn: () => withPlace(next.place || 'valley', () => startLesson(next.id)) } : { label: 'Fly the time trial', cls: 'primary', fn: startRace }, { label: earned < 3 ? 'Try for 3 stars' : 'Fly it again', fn: () => startLesson(les.id) }, { label: 'Menu', fn: () => { exitLesson(); toggleMenu(true); } }]
   });
   exitLesson();
@@ -6873,7 +6899,7 @@ function finishRace() {
   sfx.done(); UI.confetti(); APP.paused = true;
   showModal({
     eyebrow: best ? 'New best time' : 'Time trial finished', title: `${t.toFixed(2)} seconds`,
-    body: `<p>${medal ? `<b style="color:${medal[2]}">${medal[0]} medal.</b> ` : ''}${medal?.[0] === 'Gold' ? 'Nothing left to chase but your own ghost.' : `${up[0]} needs ${up[1]} seconds.`}${old && best ? ` You were ${(old - t).toFixed(2)} s faster than last time.` : ''}</p><p>Your best flight now appears as a blue ghost to race against.</p>`,
+    body: `<p>${medal ? `<b style="color:${medal[2]}">${medal[0]} medal.</b> ` : ''}${medal?.[0] === 'Gold' ? 'Nothing left to chase but your own ghost.' : `${up[0]} needs ${up[1]} seconds.`}${old && best ? ` You were ${(old - t).toFixed(2)} s faster than last time.` : ''}</p><p>Your best flight now appears as a blue ghost to race against.</p>${notKept()}`,
     buttons: [{ label: 'Race again', cls: 'primary', fn: startRace }, { label: 'Free flight', fn: startFree }, { label: 'Menu', fn: () => { exitRace(); toggleMenu(true); } }]
   });
 }
@@ -7112,7 +7138,7 @@ const PANELS = {
   <div class="axes" id="axesLive"></div>
   <div class="map" style="margin-top:14px">${['lx', 'ly', 'rx', 'ry'].map(a => `<label>${{ lx: 'Left stick X', ly: 'Left stick Y', rx: 'Right stick X', ry: 'Right stick Y' }[a]}
     <select id="gp-${a}">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<option value="${i}" ${S.gp[a][0] === i ? 'selected' : ''}>Axis ${i}</option>`).join('')}</select>
-    <span class="chk"><input type="checkbox" id="gpi-${a}" ${S.gp[a][1] ? 'checked' : ''}> invert</span></label>`).join('')}</div>`,
+    <span class="chk"><input type="checkbox" id="gpi-${a}" aria-label="Invert ${{ lx: 'left stick X', ly: 'left stick Y', rx: 'right stick X', ry: 'right stick Y' }[a]}" ${S.gp[a][1] ? 'checked' : ''}> invert</span></label>`).join('')}</div>`,
   settings: () => `
   <div class="form">
     <label>HUD style<select id="s-hudMode"><option value="beginner">Beginner (Plain-English labels)</option><option value="pro">DJI Fly Pro (Full telemetry)</option></select><small>Live-switchable anytime from the top bar.</small></label>
@@ -7612,7 +7638,7 @@ function draw(dt, t) {
   if (APP.panel === 'controls') updateAxesLive();
 
 }
-if (/debug/.test(location.search)) window.__T = { tick, update, draw, cam, scene, THREE, D, keys, trees, nearRoad, roads, L, COACH, S, VIEW, MODES, avoidOn, batteryVoltage, flightTimeStr, startLesson, startCoach, startFree, setHudMode, INP: () => INP, STK, COURSE, coachHint: () => rcGhost, setTod, chooseTod, DAY, FX, TRAIL, poseFold, DR, RACE, GATES, startRace, goPlace, applyQuality, WORLD, CITY, PLACES, wireDist, INTRO, VIEW, UI, OBST, terrainH, sdfObs, renderer, drone, gimbal, pilot, PILOT, RC, rcScene, rcCam, frameRC, setView, sky, APP };
+if (/debug/.test(location.search)) window.__T = { tick, update, draw, cam, scene, THREE, D, keys, trees, nearRoad, roads, L, COACH, S, VIEW, MODES, avoidOn, batteryVoltage, flightTimeStr, startLesson, startCoach, startFree, setHudMode, INP: () => INP, STK, COURSE, lessonText: lessonCopy, coachHint: () => rcGhost, coachSay: () => { updateStickCoach.html = ''; updateStickCoach(); return $('#lSay').innerHTML; }, setTod, chooseTod, DAY, FX, TRAIL, poseFold, DR, RACE, GATES, startRace, goPlace, applyQuality, WORLD, CITY, PLACES, wireDist, INTRO, VIEW, UI, OBST, terrainH, sdfObs, renderer, drone, gimbal, pilot, PILOT, RC, rcScene, rcCam, frameRC, setView, sky, APP };
 
 /* ---------- boot ---------- */
 buildRC(); resetDrone(); setView('chase', true); applyHudMode(); applyQuality(); refreshMenu(); chooseTod(S.tod, true);
