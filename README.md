@@ -70,6 +70,7 @@ An on-screen stick coach always shows the next useful movement. Each lesson awar
 | Show / hide 3D RC-N1 remote | `M` | On-screen toggle |
 | Gentle precision input | Hold `Shift` | Fine stick deflection |
 | Menu / reset | `Esc` (`R` resets) | `Back` / `Select` |
+| In menus: move / press / go back | `Tab` / `Enter` / `Esc` | D-pad / `A` / `B` |
 
 You can also drag the sticks directly on the 3D RC-N1 remote with a mouse, or use on-screen dual touch sticks on phones and tablets.
 
@@ -106,7 +107,7 @@ python -m pip install playwright
 python tests/smoke.py
 ```
 
-The test runs the first guided flight with keyboard input, starts all 16 lessons, checks speeds and stopping distances, and completes the remote tutorial with touch events in mobile emulation. It also loads downtown, checks that its traffic never overlaps, and flies seven lessons by doing only what the stick coach says. The remaining parts cover damaged or old saved settings, crash and Return Home recovery, and the layout at seven window sizes. Name parts to run them separately, for example `python tests/smoke.py desktop places`.
+The test runs the first guided flight with keyboard input, starts all 16 lessons, checks speeds and stopping distances, and completes the remote tutorial with touch events in mobile emulation. It also loads downtown, checks that its traffic never overlaps, and flies seven lessons by doing only what the stick coach says. The remaining parts cover damaged or old saved settings, crash and Return Home recovery, and the layout at eight window sizes. Name parts to run them separately, for example `python tests/smoke.py desktop places`.
 
 ## About
 

@@ -294,8 +294,8 @@ def recovery(page):
     assert page.evaluate("__T.D.gps")
     # A crash waits its turn behind the menu and behind Help, then offers a retry that works.
     page.evaluate(fly)
-    assert page.evaluate(crash)
-    page.keyboard.press("Escape")
+    # Same moment as the crash: on a slow machine the dialog could otherwise open first.
+    assert page.evaluate(f"() => {{ const hit = ({crash})(); dispatchEvent(new KeyboardEvent('keydown', {{code: 'Escape'}})); return hit; }}")
     page.wait_for_timeout(2000)
     assert page.evaluate(visible) == {"menu": True, "panel": False, "modal": False, "paused": True}
     page.keyboard.press("Escape")
@@ -303,8 +303,7 @@ def recovery(page):
     page.keyboard.press("r")
     assert page.evaluate(visible)["paused"] is False and not page.evaluate("__T.D.crashed")
     page.evaluate(fly)
-    page.evaluate(crash)
-    page.click("#btnHelp")
+    page.evaluate(f"() => {{ ({crash})(); document.querySelector('#btnHelp').click(); }}")
     page.wait_for_timeout(2000)
     assert page.evaluate(visible)["modal"] is False
     page.click("#pClose")
@@ -322,13 +321,34 @@ def recovery(page):
     page.click("#s-clear")
     assert page.evaluate("Object.keys(__T.S.done).length") == 0
     page.click("#pClose")
-    print("Passed shortcuts, Return Home limit, GPS recovery, crash dialogs and the reset question.")
+    # A gamepad alone can open flight school, change a setting and start a flight.
+    page.evaluate("""() => {
+      const pad = {axes: [0,0,0,0], buttons: Array.from({length: 17}, () => ({pressed: false, value: 0})), connected: true, id: 'test pad', index: 0}; navigator.getGamepads = () => [pad];
+      window.press = async i => { for (const on of [true, false]) { pad.buttons[i] = {pressed: on, value: +on}; await new Promise(r => setTimeout(r, 260)); } };
+      window.goTo = async id => { for (let i = 0; i < 60 && document.activeElement.id !== id; i++) await press(13); return document.activeElement.id === id; };
+    }""")
+    page.wait_for_function("document.querySelector('#inputStatus').innerHTML.includes('test pad')")
+    assert page.evaluate("goTo('btnShowLessons')")
+    page.evaluate("press(0)")
+    assert page.evaluate("document.querySelector('#training').open")
+    page.evaluate("press(1)")
+    assert not page.evaluate("document.querySelector('#training').open")
+    page.evaluate("document.querySelector('[data-panel=settings]').click()")
+    assert page.evaluate("goTo('s-wind')")
+    before = page.evaluate("__T.S.wind")
+    page.evaluate("press(15)")
+    assert page.evaluate("__T.S.wind") == before + 1
+    page.evaluate("press(1)")
+    assert page.evaluate("goTo('btnStart')")
+    page.evaluate("press(0)")
+    assert page.evaluate("__T.COACH.active && !__T.APP.paused")
+    print("Passed shortcuts, Return Home limit, GPS recovery, crash dialogs, the reset question and gamepad menus.")
 
 
 def layout(page):
     # The flight buttons and readouts stay visible and separate at every common window size.
     page.evaluate("() => { __T.startLesson('box1'); }")
-    for width, height in ((1920, 1080), (1366, 650), (1280, 720), (1024, 768), (1024, 600), (800, 600), (740, 900)):
+    for width, height in ((1920, 1080), (1366, 650), (1280, 720), (1024, 768), (1024, 600), (800, 600), (740, 900), (640, 360)):
         page.set_viewport_size({"width": width, "height": height})
         page.wait_for_timeout(400)
         hits = page.evaluate("""() => {
@@ -338,7 +358,7 @@ def layout(page):
             all.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) bad.push(a.s + ' covers ' + b.s); }); });
           return bad; }""")
         assert not hits, (width, height, hits)
-    print("Passed flight button and readout layout at seven window sizes.")
+    print("Passed flight button and readout layout at eight window sizes.")
 
 
 if __name__ == "__main__":

@@ -195,6 +195,8 @@ b{font-weight:600;color:#fff}
 .rl.stick-hdr{font:700 11.5px/1.15 var(--f-display);letter-spacing:.03em;color:#f3f6f8;background:rgba(8,12,16,.78);border:1px solid rgba(255,255,255,.16);padding:4px 8px;border-radius:7px}
 .rl.stick-hdr b{color:var(--amber);font-weight:700}
 .rl.dir{font-size:10.5px;color:#d3dae0;background:rgba(7,10,13,.66);border:1px solid rgba(255,255,255,.1);padding:2px 5px}
+.form label>span[id]{text-transform:none} /* m/s, not M/S */
+#app:has(#rec:not([hidden])) #toasts{margin-top:24px}
 .rl .to{display:none}
 .rl.side .to{display:block;position:absolute;top:50%;height:1px;width:var(--w);background:rgba(255,255,255,.5);transform:rotate(var(--a));pointer-events:none}
 .rl.side.l .to{left:100%;transform-origin:left}.rl.side.r .to{right:100%;transform-origin:right}
@@ -576,7 +578,8 @@ input[type=range]{accent-color:var(--amber)}
   #lesson,#coach{left:calc(var(--sl) + 60px);top:calc(48px + var(--st));width:min(315px,42vw);max-height:40vh;overflow:auto;transform:none}
   #coach .ch-title{display:none}
   #app:not(.touch-ui) #nav{left:var(--sl);transform:none}
-  #app:not(.touch-ui) #tele{grid-template-columns:auto}
+  #app:not(.touch-ui) #tele{grid-template-columns:repeat(2,auto)!important}
+  #app:not(.touch-ui) #leftrail{gap:15px}#rcLabBtn{display:none}
   #app:not(.touch-ui) #rcShowFloat{bottom:4px}
 }
 
@@ -3919,6 +3922,19 @@ function kbSticks(dt) {
     KB[a] = Math.abs(tgt) <= Math.abs(start) ? tgt : start + clamp(tgt-start, -rate*dt, rate*dt);
   }
 }
+// In menus the pad works like a keyboard: up and down move, left and right change a slider or list, A presses, B goes back.
+function padMenu(edge) {
+  const box = !$('#modal').hidden ? $('#modal') : APP.panel ? $('#panel') : $('#places').open ? $('#places') : $('#training').open ? $('#training') : !$('#menu').hidden ? $('#menu') : null; if (!box) return;
+  const stops = [...box.querySelectorAll('button,a[href],input,select')].filter(x => !x.disabled && x.offsetParent && (box !== $('#menu') || !x.closest('dialog'))), at = stops.indexOf(document.activeElement), on = stops[at];
+  const side = edge(14) ? -1 : edge(15) ? 1 : 0, move = edge(12) ? -1 : edge(13) ? 1 : 0;
+  if (side && (on?.type === 'range' || on?.tagName === 'SELECT')) {
+    if (on.type === 'range') on[side < 0 ? 'stepDown' : 'stepUp'](); else on.selectedIndex = clamp(on.selectedIndex + side, 0, on.options.length - 1);
+    on.dispatchEvent(new Event(on.type === 'range' ? 'input' : 'change', { bubbles: true }));
+  } else if (side || move) {
+    const next = stops[at < 0 ? 0 : (at + (side || move) + stops.length) % stops.length]; next?.focus({ focusVisible: true }); next?.scrollIntoView({ block: 'nearest' });
+  } else if (edge(0)) { if (on) on.click(); else (box.querySelector('.primary:not([hidden]):not(:disabled)') || stops[0])?.focus({ focusVisible: true }); }
+  else if (edge(1)) { if (box === $('#panel')) closePanel(); else if (box.tagName === 'DIALOG') box.close(); else if (box === $('#menu') && !$('#btnResume').hidden) closeMenu(); }
+}
 let gpPrev = [];
 function pollGamepad() {
   let pads = []; try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { }
@@ -3929,7 +3945,7 @@ function pollGamepad() {
   const b = p.buttons.map(x => x.pressed), val = i => p.buttons[i]?.value || 0;
   GP.lt = val(6); GP.rt = val(7);
   const edge = i => b[i] && !gpPrev[i], rel = i => !b[i] && gpPrev[i];
-  if (APP.paused) { if (edge(8) && APP.started && !APP.panel && !$('#training').open && $('#modal').hidden) toggleMenu(); gpPrev = b; return; }
+  if (APP.paused) { if (edge(8) && APP.started && !APP.panel && !$('#training').open && $('#modal').hidden) toggleMenu(); else padMenu(edge); gpPrev = b; return; }
   if (edge(0)) shutter(); if (edge(2)) togglePV(); if (edge(3)) cycleView(); if (edge(4)) fnButton(); if (edge(5)) cycleZoom();
   if (edge(14)) setMode('C'); if (edge(12)) setMode('N'); if (edge(15)) setMode('S');
   if (edge(8)) toggleMenu();
@@ -4644,7 +4660,7 @@ function startRec() {
     recorder.onerror = () => { session.failed = true; if (recording === session) stopRec(); };
     recorder.onstop = () => {
       if (recording === session) stopRec();
-      if (session.failed || !session.chunks.length) return toast('Could not save video');
+      if (session.failed || !session.chunks.length) return toast('Could not save that clip. Close other busy tabs or lower Graphics in Settings, then try again.', 'warn', 4200);
       const type = session.chunks[0].type || recorder.mimeType;
       const blob = new Blob(session.chunks, { type });
       if (blob.size < 32) return toast('Clip too short to save');
@@ -7069,6 +7085,7 @@ const PANELS = {
   <tr><td>Show / hide 3D remote</td><td><kbd>M</kbd></td><td></td></tr>
   <tr><td>Reset on pad / restart lesson</td><td><kbd>R</kbd></td><td></td></tr>
   <tr><td>Menu / pause</td><td><kbd>Esc</kbd></td><td>Back / View</td></tr>
+  <tr><td>In menus: move, press, go back</td><td><kbd>Tab</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd></td><td>D-pad, A, B</td></tr>
   </tbody></table></div>
   <p>Mouse: drag the 3D remote sticks, click switches/buttons, roll the gimbal dial with the scroll wheel, or drag the 3D scene to orbit the chase camera (double-click to reset). Let go of all sticks anytime to brake &amp; hover automatically.</p>
   <h3>Gamepad or USB transmitter</h3>
@@ -7143,7 +7160,8 @@ const PANELS = {
   <ul><li>Stay below 120 m and keep the drone where you can see it.</li><li>Don't fly over people, near airports or over crowds.</li>
   <li>Check your country's civil aviation rules. Many require registration or a basic test before you fly a drone this heavy.</li>
   <li>Obstacle sensing can't see thin wires, glass or branches reliably, and it's off in Sport mode.</li></ul>`,
-  photos: () => `<p>Press <kbd>V</kbd> to switch modes and <kbd>P</kbd> to shoot or start and stop recording. Pausing ends the clip. Download to keep your files. This tab holds the latest 5 clips and 30 photos.</p>
+  photos: () => `${clips.length + APP.photos.length ? '' : '<p><b>Nothing here yet.</b> Photos and clips you take while flying appear in this gallery.</p>'}
+    <p>${touchSticksOn() ? 'While flying, tap <b>Camera</b> on the right, then the round shutter button. The button above it switches between photo and video.' : 'While flying, press <kbd>P</kbd> to take a photo. <kbd>V</kbd> switches to video, then <kbd>P</kbd> starts and stops the recording.'} Pausing ends the clip. Download to keep your files. This tab holds the latest 5 clips and 30 photos.</p>
     <div class="gallery">${clips.map(c => `<div class="clip"><video controls playsinline preload="metadata" src="${c.url}"></video><a class="btn" href="${c.url}" download="${c.name}">Download video</a></div>`).join('')}
     ${APP.photos.map(p => `<div><img src="${p.url}" alt="${p.name}"><a class="btn" href="${p.url}" download="${p.name}">Download photo</a></div>`).join('')}</div><div class="big" id="bigPhoto" style="margin-top:14px"></div>`,
   about: () => `
@@ -7435,7 +7453,7 @@ function frame(now) {
     timing.start = timing.frames = 0;
     renderMenu(now);
     if (now >= menuPoll) {
-      menuPoll = now + (APP.panel === 'controls' ? 50 : 175);
+      menuPoll = now + (APP.panel === 'controls' || GP.connected ? 45 : 175); // quick button taps must not fall between polls
       const connected = GP.connected;
       pollGamepad(); updateAudio(dt);
       if (connected !== GP.connected) inputStatus();
