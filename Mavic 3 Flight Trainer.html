@@ -743,6 +743,7 @@ input[type=range]{accent-color:var(--amber)}
 #lift span::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--signal);animation:ping 1.7s ease-out infinite}
 @keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(1.55);opacity:0}}
 .touch-ui #lift{display:none}
+@media(min-width:721px) and (min-height:531px){#app.rc-visible:not(.touch-ui) #nudge{bottom:calc(min(440px,36vw,46vh)/1.22 + 26px + var(--sb))}} /* takes the place of the prompt above */
 
 #pipFrame{border:2px solid #ffffff5c;border-radius:14px;box-shadow:0 0 0 1px #0006}#pipFrame span{left:12px;top:9px;font:650 12.5px/1 var(--f-body);letter-spacing:0;padding:5px 8px;border-radius:7px;background:#08141fc9;text-shadow:none}
 #pipFrame.scope{width:min(236px,19vw);aspect-ratio:1.25}
@@ -4729,7 +4730,7 @@ $$('#modeSeg button').forEach(b => b.addEventListener('click', () => { initAudio
 function updateMotionUI() {
   const hs = Math.hypot(D.vel.x, D.vel.z);
   $('#speedVig').style.opacity = (smoothstep(8, 21, hs) * .85).toFixed(2);
-  const lift = !D.motors && !D.airborne && !D.crashed && !D.locked && !COACH.active && !L.cur && !RACE.active, e = $('#lift');
+  const lift = !D.motors && !D.airborne && !D.crashed && !D.locked && !COACH.active && !L.cur && !RACE.active && NUDGE.key !== 'motorsOff', e = $('#lift'); // one prompt at a time
   e.classList.toggle('off', !lift); if (lift) e.firstElementChild.style.setProperty('--p', HOLD.to.on ? Math.min(1, HOLD.to.t).toFixed(3) : 0);
   if (L.cur) updateStickCoach();
 }
