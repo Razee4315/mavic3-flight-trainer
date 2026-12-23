@@ -1,81 +1,106 @@
-// The first photo is the only one needed at startup.
-const cover = document.querySelector('#cover-photo');
-const directory = new URL('.', cover.src);
-const copy = document.querySelector('.flight-copy');
-const title = copy.querySelector('h1');
-const description = copy.querySelector('p');
-const startLink = new URL(copy.querySelector('a').href);
-const slides = [
-  ['mavic', title.innerHTML, description.textContent],
-  ['controller', 'Get to know<br>the RC-N1.', 'Watch the virtual sticks and switches respond as you practice with a keyboard, gamepad, or touch.'],
-  ['pilot', 'Fly at your<br>own pace.', 'Practice turns, change the wind, and frame a shot from the air in free flight.']
-];
-const images = [cover];
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const play = document.querySelector('#play-slides');
-let current = 0, timer, playing = !motion.matches, inView = true;
-function schedule() {
-  clearTimeout(timer);
-  if (playing && inView && !document.hidden) timer = setTimeout(() => changeSlide(1), 4200);
+// Home page: footage tabs, the interactive stick demo, simulator previews and scroll reveals.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+document.documentElement.classList.add('js');
+
+/* ---------- hero footage: each clip fills its own tab, then the next one starts ---------- */
+const reel = $('#reel'), tabs = $$('.reel-tabs [data-clip]'), play = $('#reel-play');
+const folder = new URL('.', reel.src);
+let clip = 'city', wanted = !calm.matches, seen = true;
+const mark = () => tabs.forEach(b => { b.setAttribute('aria-pressed', b.dataset.clip === clip); if (b.dataset.clip !== clip) b.style.setProperty('--p', 0); });
+function run() {
+  if (wanted && seen && !document.hidden) reel.play().catch(() => {}); else reel.pause();
+  play.setAttribute('aria-label', wanted ? 'Pause footage' : 'Play footage');
+  play.querySelector('path').setAttribute('d', wanted ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M6 4l13 8-13 8z');
 }
-function setPlayback(on) {
-  playing = on;
-  play.hidden = false;
-  play.setAttribute('aria-label', on ? 'Pause slideshow' : 'Play slideshow');
-  play.querySelector('path').setAttribute('d', on ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M6 4l13 8-13 8z');
-  copy.setAttribute('aria-live', on ? 'off' : 'polite');
-  schedule();
+function show(name) {
+  clip = name; mark(); reel.classList.add('swap');
+  setTimeout(() => {
+    reel.poster = new URL(name + '.webp', folder); reel.src = new URL(name + '.mp4', folder); reel.load(); run();
+    reel.addEventListener('loadeddata', () => reel.classList.remove('swap'), { once: true });
+  }, calm.matches ? 0 : 260);
 }
-// Decode the next photos in advance so the outgoing image never flashes blank.
-function prepare(index) {
-  if (!images[index]) {
-    const image = new Image();
-    image.src = new URL(slides[index][0] + '.webp', directory);
-    images[index] = image;
+tabs.forEach(b => b.onclick = () => show(b.dataset.clip));
+play.onclick = () => { wanted = !wanted; run(); };
+reel.onended = () => show(tabs[(tabs.findIndex(b => b.dataset.clip === clip) + 1) % tabs.length].dataset.clip);
+document.addEventListener('visibilitychange', run);
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(reel);
+(function fill() { if (reel.duration && !reel.paused) tabs.find(b => b.dataset.clip === clip)?.style.setProperty('--p', reel.currentTime / reel.duration); requestAnimationFrame(fill); })();
+clip = 'city'; mark(); run();
+
+/* ---------- two sticks and a line-drawn drone ---------- */
+{
+  const canvas = $('#stage'), c = canvas.getContext('2d'), pads = {}, keys = new Set(), stick = { L: [0, 0], R: [0, 0] };
+  const d = { x: 0, z: 0, y: 1.5, yaw: 0, vx: 0, vz: 0, vy: 0, vr: 0, pitch: 0, roll: 0, spin: 0 };
+  let idle = 9, script = 0, near = false, last = 0;
+  const moves = Object.fromEntries($$('#moves li').map(li => [li.dataset.m, li]));
+  // With nobody touching it, the demo works through the four movements one by one.
+  const demo = [[1.3, 'L', 0, .8], [.8], [1.2, 'L', 0, -.7], [.9], [1.6, 'L', .7, 0], [.8], [1.4, 'R', 0, .8], [1.2], [1.3, 'R', 0, -.8], [1.2], [1.2, 'R', .8, 0], [1.1], [1.2, 'R', -.8, 0], [1.4]];
+  const total = demo.reduce((s, m) => s + m[0], 0);
+  for (const el of $$('.pad')) {
+    const s = el.dataset.pad, knob = el.querySelector('i'); pads[s] = { el, knob, held: false };
+    const move = e => { const r = el.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * .62), y = -(e.clientY - r.top - R) / (R * .62); const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } stick[s] = [x, y]; idle = 0; };
+    el.onpointerdown = e => { el.setPointerCapture(e.pointerId); pads[s].held = true; move(e); };
+    el.onpointermove = e => pads[s].held && move(e);
+    el.onpointerup = el.onpointercancel = () => { pads[s].held = false; stick[s] = [0, 0]; };
+    el.onkeydown = e => { if (/^(Key[WASD]|Arrow)/.test(e.code)) { e.preventDefault(); keys.add(e.code); idle = 0; } };
+    el.onkeyup = e => keys.delete(e.code); el.onblur = () => keys.clear();
   }
-  return images[index];
+  const rotor = Array.from({ length: 28 }, (_, i) => [Math.cos(i / 28 * 6.2832), Math.sin(i / 28 * 6.2832)]);
+  const arms = [[-.92, -.72], [.92, -.72], [-.80, .78], [.80, .78]];
+  function draw(now) {
+    if (near) requestAnimationFrame(draw);
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; idle += dt;
+    const k = code => keys.has(code) ? 1 : 0;
+    if (keys.size) { stick.L = [k('KeyD') - k('KeyA'), k('KeyW') - k('KeyS')]; stick.R = [k('ArrowRight') - k('ArrowLeft'), k('ArrowUp') - k('ArrowDown')]; idle = 0; }
+    else { if (!pads.L.held) stick.L = [0, 0]; if (!pads.R.held) stick.R = [0, 0]; }
+    if (idle > 2.2 && !calm.matches) { script = (script + dt) % total; let t = script; for (const m of demo) { if (t < m[0]) { if (m[1]) { const e = Math.sin(Math.PI * Math.min(1, t / m[0])) ** .6; stick[m[1]] = [m[2] * e, m[3] * e]; } break; } t -= m[0]; } }
+    const [yaw, thr] = stick.L, [rol, pit] = stick.R, ease = (a, b, r) => a + (b - a) * (1 - Math.exp(-dt * r));
+    // The same idea as the simulator: lean first, accelerate because of the lean, level out to stop.
+    d.vr = ease(d.vr, yaw * 1.7, 7); d.yaw += d.vr * dt; d.vy = ease(d.vy, thr * 1.7, 5); d.y = Math.min(3.1, Math.max(.55, d.y + d.vy * dt));
+    const sy = Math.sin(d.yaw), cy = Math.cos(d.yaw), f = d.vx * sy + d.vz * cy, r = d.vx * cy - d.vz * sy;
+    d.pitch = ease(d.pitch, Math.max(-.5, Math.min(.5, (pit * 6 - f) * .16)), 7); d.roll = ease(d.roll, Math.max(-.5, Math.min(.5, (rol * 6 - r) * .16)), 7);
+    const af = d.pitch * 11, ar = d.roll * 11; d.vx += (sy * af + cy * ar) * dt; d.vz += (cy * af - sy * ar) * dt; d.x += d.vx * dt; d.z += d.vz * dt; d.spin += dt * 22;
+    if (idle > 1.2) d.y = ease(d.y, 1.5, .5);
+    moves.thr.classList.toggle('on', Math.abs(thr) > .2); moves.yaw.classList.toggle('on', Math.abs(yaw) > .2); moves.pit.classList.toggle('on', Math.abs(pit) > .2); moves.rol.classList.toggle('on', Math.abs(rol) > .2);
+    for (const s of ['L', 'R']) pads[s].knob.style.transform = `translate(${stick[s][0] * 82}%,${-stick[s][1] * 82}%)`;
+
+    const box = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(box.width * dpr), H = Math.round(box.height * dpr);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    // A camera behind and above. The ground slides underneath instead of the drone leaving the frame.
+    const tall = W < H, cam = { y: 3.4, z: -6.6 }, F = (tall ? .98 : 1.02) * Math.min(W, H * 1.25), tilt = .30, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const P = (x, y, z) => { const Y = y - cam.y, Z = z - cam.z, v = Y * ct + Z * st, w = Z * ct - Y * st; return w < .3 ? null : [W / 2 + x / w * F, H * (tall ? .40 : .43) - v / w * F, w]; };
+    c.clearRect(0, 0, W, H); c.lineCap = c.lineJoin = 'round';
+    const line = (a, b) => { const p = P(...a), q = P(...b); if (p && q) { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); } };
+    for (let i = -9; i <= 9; i++) { const gx = i * 1.5 - ((d.x % 1.5) + 1.5) % 1.5, gz = i * 1.5 + 6 - ((d.z % 1.5) + 1.5) % 1.5; c.lineWidth = 1.2 * dpr; c.strokeStyle = `rgba(150,196,226,${.20 * (1 - Math.abs(i) / 10)})`; line([gx, 0, -4.8], [gx, 0, 19]); c.strokeStyle = `rgba(150,196,226,${.22 * Math.max(0, 1 - Math.abs(gz - 2) / 17)})`; line([-13, 0, gz], [13, 0, gz]); }
+    { // landing pad, left behind as you fly
+      c.strokeStyle = '#ff913e'; c.lineWidth = 3 * dpr; c.beginPath(); let on = false; for (const [a, b] of [...rotor, rotor[0]]) { const p = P(a * 1.15 - d.x, 0, b * 1.15 - d.z); if (!p) { on = false; continue; } on ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); on = true; } c.stroke(); }
+    { const p = P(0, 0, 0), s = F / p[2]; c.fillStyle = `rgba(2,10,17,${.55 - d.y * .11})`; c.beginPath(); c.ellipse(p[0], p[1], s * (1.05 + d.y * .10), s * (.40 + d.y * .04), 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.24)'; c.setLineDash([4 * dpr, 7 * dpr]); c.lineWidth = 1.4 * dpr; line([0, 0, 0], [0, d.y - .25, 0]); c.setLineDash([]); }
+    const cp = Math.cos(d.pitch), sp = Math.sin(d.pitch), cr = Math.cos(d.roll), sr = Math.sin(d.roll);
+    const B = (x, y, z) => { let X = x * cr + y * sr, Y = -x * sr + y * cr, Z = z; const Y2 = Y * cp - Z * sp, Z2 = Y * sp + Z * cp; return P(X * cy + Z2 * sy, d.y + Y2, -X * sy + Z2 * cy); };
+    const poly = (pts, fill, stroke, w) => { const q = pts.map(p => B(...p)); if (q.some(v => !v)) return; c.beginPath(); q.forEach((v, i) => i ? c.lineTo(v[0], v[1]) : c.moveTo(v[0], v[1])); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = w * dpr; c.stroke(); } };
+    const bar = (a, b, w, col) => { const p = B(...a), q = B(...b); if (!p || !q) return; c.strokeStyle = col; c.lineWidth = w * F / p[2]; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); };
+    arms.forEach(([x, z], i) => { bar([Math.sign(x) * .2, .02, -z * .35], [x, .04, -z], .075, '#7d8890'); bar([x, .04, -z], [x * 1.02, i < 2 ? -.42 : -.26, -z], .06, '#59636b'); });
+    poly([[-.24, -.12, .55], [.24, -.12, .55], [.27, -.12, -.55], [-.27, -.12, -.55]], '#3b444b'); poly([[-.24, -.12, -.55], [.24, -.12, -.55], [.22, .15, -.55], [-.22, .15, -.55]], '#59646c');
+    for (const s of [-1, 1]) poly([[s * .26, -.12, .55], [s * .27, -.12, -.55], [s * .2, .15, -.55], [s * .18, .13, .5]], '#6d7880'); poly([[-.18, .13, .5], [.18, .13, .5], [.21, .16, -.55], [-.21, .16, -.55]], '#9aa5ac', '#c9d2d7', 1);
+    for (let i = 0; i < 4; i++) poly([[-.09 + i * .05, .165, -.42], [-.06 + i * .05, .165, -.42], [-.06 + i * .05, .165, -.38], [-.09 + i * .05, .165, -.38]], '#55ec92');
+    arms.forEach(([x, z], i) => { poly(rotor.map(([a, b]) => [x + a * .52, .15, -z + b * .52]), 'rgba(190,212,226,.13)', 'rgba(255,164,96,.75)', 1.6); const a = d.spin * (i % 3 ? 1 : -1) + i; bar([x - Math.cos(a) * .48, .15, -z - Math.sin(a) * .48], [x + Math.cos(a) * .48, .15, -z + Math.sin(a) * .48], .035, 'rgba(230,240,246,.5)'); const led = B(x * 1.02, i < 2 ? -.1 : -.05, -z); if (led) { const col = i < 2 ? '255,70,56' : '84,240,140', R = F / led[2] * .16, g = c.createRadialGradient(led[0], led[1], 0, led[0], led[1], R); g.addColorStop(0, `rgba(${col},.95)`); g.addColorStop(.25, `rgba(${col},.45)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(led[0] - R, led[1] - R, R * 2, R * 2); } });
+  }
+  new IntersectionObserver(([e]) => { const was = near; near = e.isIntersecting; if (near && !was) { last = performance.now(); requestAnimationFrame(draw); } }, { rootMargin: '80px' }).observe(canvas);
 }
-cover.decode().catch(() => {}).then(() => { prepare(1); prepare(2); });
-let visible = cover;
-async function changeSlide(delta) {
-  current = (current + delta + slides.length) % slides.length;
-  const index = current, image = prepare(index);
-  schedule();
-  try { await image.decode(); } catch { return; }
-  if (index !== current || image === visible) return;
-  const [, text, detail] = slides[index];
-  const old = visible;
-  visible = image;
-  old.removeAttribute('id');
-  image.id = 'cover-photo';
-  image.alt = '';
-  old.parentElement.append(image);
-  if (!motion.matches) {
-    const fade = image.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
-    fade.onfinish = () => { if (old !== visible) old.remove(); };
-  } else old.remove();
-  title.innerHTML = text;
-  description.textContent = detail;
-  const start = copy.querySelector('a');
-  startLink.searchParams.set('fly', index === 2 ? 'free' : 'coach');
-  start.href = startLink;
-  start.lastChild.textContent = index === 2 ? 'Free flight' : 'Start flying';
-  document.querySelector('#slide-num').textContent = '0' + (index + 1);
-  document.querySelector('.track i').style.transform = 'translateX(' + (100 * index) + '%)';
-}
-setPlayback(playing);
-play.onclick = () => setPlayback(!playing);
-motion.onchange = () => setPlayback(!motion.matches);
-document.addEventListener('visibilitychange',schedule);
-new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; schedule(); }).observe(cover.parentElement);
-document.querySelector('#previous').onclick = () => changeSlide(-1);
-document.querySelector('#next').onclick = () => changeSlide(1);
-const previews = document.querySelectorAll('.views button');
-for (const button of previews) {
-  button.onclick = () => {
-    for (const item of previews) item.setAttribute('aria-pressed', item === button);
-    const image = document.querySelector('#tour-image');
-    image.src = new URL(button.dataset.image + '.webp', directory);
-    image.alt = button.textContent + ' in the simulator';
-  };
-}
+
+/* ---------- simulator previews ---------- */
+const previews = $$('.views button'), shot = $('#tour-image');
+for (const button of previews) button.onclick = () => {
+  for (const item of previews) item.setAttribute('aria-pressed', item === button);
+  const url = new URL('../img/' + button.dataset.image + '.webp', folder);
+  shot.src = url; shot.alt = button.textContent + ' in the simulator';
+  if (!calm.matches) shot.animate([{ opacity: .2, transform: 'scale(1.015)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.75,.2,1)' });
+};
+
+/* ---------- reveals ---------- */
+const late = $$('.try-copy, .where h2, .places a, .course-head, .tour > *');
+$$('.places a').forEach((a, i) => a.style.setProperty('--d', i * .09 + 's'));
+const eye = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); eye.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+late.forEach(el => { el.classList.add('rise'); eye.observe(el); });
+if (calm.matches) $$('.mv').forEach(s => s.pauseAnimations?.());

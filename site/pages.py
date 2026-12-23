@@ -1,6 +1,7 @@
 # The Mavic 3 Flight Trainer website. build.py calls build(docs_dir).
 # Every page shares one layout; each one has its own title, description, canonical URL and structured data.
 import json, datetime, pathlib, html
+import maneuvers
 
 SITE = 'https://razee4315.github.io/mavic3-flight-trainer/'
 BASE = '/mavic3-flight-trainer/'
@@ -47,6 +48,19 @@ LESSONS = [
         ('Return to Home (RTH)', 'Fly across the training field, trigger automatic Return to Home, practice cancelling mid-flight, then let the Mavic 3 land itself.'),
         ('Cinematic gimbal & zoom shot', 'Switch to gentle Cine mode, tilt the stabilized gimbal, frame your subject with 1x–28x Explore Mode zoom, and capture the shot.'),
     ]),
+    ('City', '~10 min', [
+        ('Fly a street between towers', 'Follow the middle of a busy avenue, duck under a cable your sensors cannot see, and keep clear of people.'),
+        ('Follow a moving car', 'Track a car along the avenue at a steady distance, stopping when it stops at the lights.'),
+        ('Inspect a building', 'Hold a safe distance from a wall and photograph it at three heights, like a survey pilot.'),
+    ]),
+]
+# Same order as the lessons above; names match the drawings in maneuvers.py.
+DRAWN = ['remote', 'hover', 'yaw', 'box1', 'box2', 'box3', 'nosein', 'orbit', 'eight', 'roof', 'atti', 'rth', 'cine', 'street', 'follow', 'inspect']
+COUNT = sum(len(ls) for _, _, ls in LESSONS)
+PLACES = [
+    ('valley', 'Alpine airfield', 'Open grass, a village and mountains. The easiest place to start.'),
+    ('lake', 'Lakeside', 'Skim the water and follow the shore. Watch for the power line.'),
+    ('city', 'Downtown', 'Traffic that stops at red lights, people on every pavement, and gaps between towers.'),
 ]
 
 FAQ = [
@@ -54,6 +68,8 @@ FAQ = [
      "Just click Start flying. The simulator opens in Beginner HUD mode with plain-English labels (Height, Distance, Speed) and an interactive First-Flight Coach. Hold T (or hold the on-screen Takeoff button) to lift off automatically, and remember: anytime you let go of the keys or sticks, GPS automatically brakes and hovers the drone safely in mid-air."),
     ('Is the Mavic 3 Flight Trainer free?',
      'Yes. It is 100% free and open source, and runs directly in your browser with no download, account, or installation.'),
+    ('Can I download it and fly offline?',
+     'Yes. Use the Download button on the home page. It saves one HTML file of about 4 MB that holds the whole simulator. Open it in Chrome, Edge, Firefox or Safari and it works without an internet connection.'),
     ('Do I need a physical controller?',
      'No. Your keyboard (WASD + Arrow keys) and mouse work right away. Xbox, PlayStation, and USB RC transmitters work automatically via gamepad support, and phones or tablets display on-screen touch sticks.'),
     ('Which stick mode should I use?',
@@ -95,7 +111,12 @@ CSC_SVG = '''<svg viewBox="0 0 360 156" role="img" aria-label="Combination Stick
 def esc(s): return html.escape(s, quote=True)
 
 
-def layout(path, title, desc, body, schema=(), noindex=False, crumbs=None):
+# Pages that exist in more than one language point at each other.
+LANGS = [('en', ''), ('uk', 'uk/')]
+
+
+def layout(path, title, desc, body, schema=(), noindex=False, crumbs=None, lang='en', head=''):
+    alternates = ''.join(f'\n<link rel="alternate" hreflang="{code}" href="{SITE}{where}">' for code, where in [*LANGS, ('x-default', '')]) if path in dict(LANGS).values() else ''
     url = SITE + path
     nav = ''.join(f'<li><a href="{BASE}{p}"{" aria-current=page" if p == path else ""}>{n}</a></li>' for p, n in NAV)
     ld = list(schema)
@@ -107,31 +128,34 @@ def layout(path, title, desc, body, schema=(), noindex=False, crumbs=None):
     crumb_html = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="{BASE}">Home</a> / {esc(crumbs)}</nav>' if crumbs else ''
     year = datetime.date.today().year
     return f'''<!doctype html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-{'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'}
+{'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'}{alternates}{head}
 <meta name="theme-color" content="#0a0e12" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="{BASE}assets/logo.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{NAME}">
+<meta property="og:locale" content="{'uk_UA' if lang == 'uk' else 'en_US'}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Mavic 3 flying over a lake in the simulator">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{SITE}assets/img/og.jpg">
 <link rel="preload" href="{BASE}assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{BASE}assets/launch.css">
-<link rel="stylesheet" href="{BASE}assets/site.css">{ld_html}
+<link rel="stylesheet" href="{BASE}assets/site.css">
+<link rel="stylesheet" href="{BASE}assets/maneuvers.css">{ld_html}
 </head>
 <body class="{'landing' if not path else 'inside'}">
 <a class="skip" href="#main">Skip to content</a>
@@ -156,7 +180,7 @@ def layout(path, title, desc, body, schema=(), noindex=False, crumbs=None):
         <p>A free, beginner-friendly 3D browser simulator for learning the DJI Mavic 3 and RC-N1 remote risk-free. Built as a Final Year Project.</p>
       </div>
       <div><h3>Learn</h3><ul><li><a href="{BASE}lessons/">Lessons</a></li><li><a href="{BASE}controls/">Controls</a></li><li><a href="{BASE}features/">Features</a></li></ul></div>
-      <div><h3>Project</h3><ul><li><a href="{BASE}about/">About</a></li><li><a href="{BASE}faq/">FAQ</a></li><li><a href="{REPO}" rel="noopener">GitHub</a></li></ul></div>
+      <div><h3>Project</h3><ul><li><a href="{BASE}about/">About</a></li><li><a href="{BASE}faq/">FAQ</a></li><li><a href="{REPO}" rel="noopener">GitHub</a></li><li><a href="{BASE}uk/" lang="uk" hreflang="uk">Українською</a></li></ul></div>
     </div>
     <div class="legal"><span>© {year} {NAME}</span><span>Unofficial. Not affiliated with or endorsed by DJI.</span></div>
   </div>
@@ -172,64 +196,118 @@ document.addEventListener('keydown',e=>{{if(e.key==='Escape' && nav.classList.co
 
 
 def home():
+    tabs = ''.join(f'<button data-clip="{k}" aria-pressed="{"true" if i == 0 else "false"}"><i></i>{n}</button>' for i, (k, n, _) in enumerate(reversed(PLACES)))
+    places = ''.join(f'<a href="{APP}?fly=free&amp;place={k}"><img src="{BASE}assets/video/{k}.webp" width="1280" height="720" loading="lazy" alt=""><h3>{n} {ICON["arrow"]}</h3><p>{t}</p></a>' for k, n, t in PLACES)
+    wall, n = '', 0
+    for _, _, ls in LESSONS:
+        for title, _ in ls:
+            wall += f'<a href="{APP}?lesson={n + 1}">{maneuvers.svg(DRAWN[n])}<span>{esc(title)}</span></a>'; n += 1
     body = f'''
 <section class="flight-cover" aria-label="Flight trainer overview">
-  <div class="flight-art"><img id="cover-photo" src="{BASE}assets/img/mavic.webp" alt="" fetchpriority="high"></div>
+  <div class="flight-art"><video id="reel" muted playsinline preload="auto" poster="{BASE}assets/video/city.webp" src="{BASE}assets/video/city.mp4" aria-hidden="true" tabindex="-1"></video></div>
   <div class="flight-layout">
-    <div class="flight-copy" aria-live="polite">
-      <h1>Learn to fly<br>the Mavic 3.</h1>
-      <p>Practice real drone controls with 13 guided lessons and free flight, right in your browser.</p>
+    <div class="flight-copy">
+      <h1><span>Learn to fly</span><br><span>the Mavic 3.</span></h1>
+      <p>A free drone simulator in your browser. {COUNT} short lessons, a busy city, a lake and an alpine airfield. Nothing to install.</p>
       <div class="flight-actions">
         <a class="fly-button primary" href="{APP}?fly=coach">{ICON['play']}Start flying</a>
-        <a class="fly-button" href="{BASE}lessons/">{ICON['book']}Explore lessons</a>
+        <a class="fly-button" href="{BASE}lessons/">{ICON['book']}See the lessons</a>
       </div>
     </div>
     <div class="flight-base">
+      <div class="reel-tabs" role="group" aria-label="Footage from the simulator">{tabs}<button id="reel-play" aria-label="Pause footage"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button></div>
       <div class="devices" aria-label="Supported controls">
         <span>{ICON['keyboard']}Keyboard</span><span>{ICON['gamepad']}Gamepad</span><span>{ICON['touch']}Touch</span>
       </div>
-      <div class="gallery-controls" aria-label="Overview slides">
-        <span id="slide-num">01</span><div class="track"><i></i></div><span>03</span>
-        <button aria-label="Previous slide" id="previous">{ICON['arrow']}</button>
-        <button aria-label="Next slide" id="next">{ICON['arrow']}</button>
-        <button id="play-slides" aria-label="Pause slideshow" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
-      </div>
     </div>
   </div>
+</section>
+<section class="try wrap" aria-label="Try the sticks">
+  <div class="try-copy">
+    <h2>Two sticks,<br>four movements</h2>
+    <p class="lede">Drag them. Let go and the drone stops by itself, which is what the real one does when it has GPS.</p>
+    <ul id="moves"><li data-m="thr">Climb and descend</li><li data-m="yaw">Turn</li><li data-m="pit">Forward and back</li><li data-m="rol">Slide sideways</li></ul>
+  </div>
+  <div class="try-stage">
+    <canvas id="stage" width="1200" height="760" role="img" aria-label="A drone that responds to the two sticks below"></canvas>
+    <div class="pads"><div class="pad" data-pad="L" tabindex="0" role="application" aria-label="Left stick: up and down, turn. Use W A S D."><i></i><span>Left stick</span></div><div class="pad" data-pad="R" tabindex="0" role="application" aria-label="Right stick: forward and back, slide. Use the arrow keys."><i></i><span>Right stick</span></div></div>
+  </div>
+</section>
+<section class="where wrap">
+  <h2>Pick a place and take off</h2>
+  <div class="places">{places}</div>
+  <div class="offline"><div><h3>Take it offline</h3><p>The whole simulator fits in one file of about 4 MB. Save it, open it in your browser, and fly without internet.</p></div><a class="btn" href="{APP}index.html" download="Mavic 3 Flight Trainer.html">Download the simulator</a></div>
+</section>
+<section class="course wrap">
+  <div class="course-head"><h2>{COUNT} lessons, each a few minutes long</h2><a class="text-link" href="{BASE}lessons/">What each one teaches {ICON['arrow']}</a></div>
+  <div class="wall">{wall}</div>
 </section>
 <section class="tour wrap">
   <div>
-    <h2>Inside the simulator</h2>
-    <p class="lede">Follow the drone from behind, switch to the stabilized camera, or watch from the pilot’s position on the ground.</p>
+    <h2>Watch from anywhere</h2>
+    <p class="lede">Fly from behind the drone, look through its camera, or stand on the ground with the remote in your hands and look up at it.</p>
     <div class="views" aria-label="Simulator previews">
-      <button data-image="flight" aria-pressed="true">Chase view</button>
+      <button data-image="ground" aria-pressed="true">From the ground</button>
+      <button data-image="flight" aria-pressed="false">Chase view</button>
       <button data-image="camera" aria-pressed="false">Camera view</button>
-      <button data-image="lesson" aria-pressed="false">Guided lesson</button>
+      <button data-image="lesson" aria-pressed="false">In a lesson</button>
     </div>
-    <a class="text-link" href="{BASE}features/">Explore all features {ICON['arrow']}</a>
+    <a class="text-link" href="{BASE}features/">Everything it simulates {ICON['arrow']}</a>
   </div>
-  <img id="tour-image" src="{BASE}assets/img/flight.webp" width="1440" height="900" loading="lazy" alt="Chase view in the simulator">
-</section>
-<section class="course wrap">
-  <h2>Choose a starting point</h2>
-  <div class="tracks">
-    <a href="{APP}?lesson=1"><span>Lessons 1–4</span><h3>Flight basics {ICON['arrow']}</h3><p>Meet the RC-N1, lift off, and bring the drone to a steady hover.</p></a>
-    <a href="{APP}?lesson=5"><span>Lessons 5–8</span><h3>Orientation {ICON['arrow']}</h3><p>Fly a square, reverse your controls, and orbit the water tower.</p></a>
-    <a href="{APP}?lesson=9"><span>Lessons 9–13</span><h3>Advanced flying {ICON['arrow']}</h3><p>Practice rooftop landings, wind drift, and cinematic camera moves.</p></a>
-  </div>
-  <a class="text-link" href="{BASE}lessons/">View all 13 lessons {ICON['arrow']}</a>
+  <img id="tour-image" src="{BASE}assets/img/ground.webp" width="1440" height="900" loading="lazy" alt="From the ground in the simulator">
 </section>
 <script src="{BASE}assets/tour.js" defer></script>'''
     schema = [
         {'@context': 'https://schema.org', '@type': 'WebSite', 'name': NAME, 'url': SITE},
         {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': NAME, 'url': SITE + 'app/',
-         'applicationCategory': 'SimulationApplication', 'operatingSystem': 'Any (web browser)',
-         'description': 'Free beginner-friendly 3D browser flight simulator for learning the DJI Mavic 3 and RC-N1 remote controls.',
+         'applicationCategory': 'GameApplication', 'applicationSubCategory': 'Flight simulator', 'operatingSystem': 'Windows, macOS, Linux, Android, iOS',
+         'browserRequirements': 'Requires a browser with WebGL', 'isAccessibleForFree': True, 'inLanguage': 'en',
+         'description': 'Free 3D drone simulator for learning to fly the DJI Mavic 3 with the RC-N1 remote. Runs in the browser and offline.',
+         'featureList': [f'{COUNT} guided lessons', 'Downtown, lakeside and alpine airfield', 'Cine, Normal and Sport modes', 'Keyboard, gamepad and touch controls', 'Obstacle sensing and Return to Home'],
+         'downloadUrl': SITE + 'app/', 'screenshot': [SITE + f'assets/img/{n}.webp' for n in ('flight', 'ground', 'lesson', 'camera')],
          'image': SITE + 'assets/img/og.jpg', 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}},
     ]
-    return layout('', 'Mavic 3 Flight Trainer: Free Beginner-Friendly DJI Drone Simulator',
-                  'Never flown a drone? Learn the DJI Mavic 3 safely in your browser with our First-Flight Coach, Beginner & DJI Fly Pro HUDs, 3D RC-N1 remote, and 13 guided lessons.',
-                  body, schema)
+    return layout('', 'Mavic 3 Simulator: Free Online Drone Flight Trainer',
+                  f'Learn to fly the DJI Mavic 3 free in your browser or offline. {COUNT} guided lessons, a busy city, a lake and an alpine airfield. Keyboard, gamepad or touch.',
+                  body, schema, head=f'\n<link rel="preload" as="image" href="{BASE}assets/video/city.webp" fetchpriority="high">')
+
+
+def ukrainian():
+    names = {'valley': ('Альпійський аеродром', 'Відкрите поле, село та гори. Найлегше місце для початку.'),
+             'lake': ('Озеро', 'Літайте низько над водою вздовж берега. Стережіться лінії електропередач.'),
+             'city': ('Місто', 'Машини зупиняються на червоне, на тротуарах люди, а між вежами тісно.')}
+    places = ''.join(f'<a href="{APP}?fly=free&amp;place={k}"><img src="{BASE}assets/video/{k}.webp" width="1280" height="720" loading="lazy" alt=""><h3>{n} {ICON["arrow"]}</h3><p>{t}</p></a>' for k, (n, t) in names.items())
+    qs = [('Чи можна скачати симулятор?', 'Так. Натисніть «Скачати симулятор». Це один файл HTML розміром близько 4 МБ. Відкрийте його у браузері, і він працюватиме без інтернету.'),
+          ('Скільки це коштує?', 'Нічого. Симулятор безкоштовний, з відкритим кодом, без реєстрації.'),
+          ('Чим керувати?', 'Клавіатурою, геймпадом Xbox або PlayStation, а на телефоні двома стіками на екрані.'),
+          ('Якою мовою інтерфейс?', 'Поки що англійською. Клавіші та стіки підсвічуються на екрані, тож основне зрозуміло і без перекладу.')]
+    faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in qs)
+    body = f'''
+<div class="wrap page-body">
+  <div class="prose">
+    <h1>Симулятор DJI Mavic 3</h1>
+    <p class="lede">Безкоштовний симулятор дрона Мавік 3 у браузері. Навчіться злітати, зависати й повертати додому ще до першого справжнього польоту.</p>
+    <div class="cta-row"><a class="btn primary" href="{APP}?fly=coach">{ICON['play']}Почати політ</a><a class="btn" href="{APP}index.html" download="Mavic 3 Flight Trainer.html">Скачати симулятор</a></div>
+    <img class="figure" src="{BASE}assets/img/flight.webp" width="1440" height="900" alt="Mavic 3 у симуляторі над аеродромом">
+    <h2>Що ви навчитеся робити</h2>
+    <ul>
+      <li><strong>Базове керування.</strong> Пульт RC-N1, зліт, зависання, рух вперед, назад і вбік.</li>
+      <li><strong>Орієнтація.</strong> Політ, коли дрон повернутий до вас, і обліт навколо об'єкта.</li>
+      <li><strong>Складні умови.</strong> Вітер без GPS, посадка на дах, автоматичне повернення додому (RTH).</li>
+      <li><strong>Місто.</strong> Політ вулицею між вежами, супровід автомобіля, огляд будівлі.</li>
+    </ul>
+    <p>Усього {COUNT} коротких уроків. На екрані завжди видно, який стік і куди рухати.</p>
+    <h2>Де можна літати</h2>
+    <div class="places">{places}</div>
+    <h2>Режими польоту</h2>
+    <p>Cine (до 5 м/с), Normal (до 15 м/с) і Sport (до 21 м/с), як у справжнього Mavic 3. Датчики перешкод працюють у перших двох режимах і вимкнені в Sport.</p>
+    <h2>Запитання</h2>
+    {faq_html}
+    <div class="note">Неофіційний навчальний проєкт. Не пов'язаний з DJI. Перед справжнім польотом прочитайте інструкцію та дотримуйтеся місцевих правил.</div>
+  </div>
+</div>'''
+    schema = [{'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': 'uk', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qs]}]
+    return layout('uk/', 'Симулятор DJI Mavic 3: скачати або грати онлайн', f'Безкоштовний симулятор дрона Мавік 3: {COUNT} уроків, місто, озеро та аеродром. Літайте у браузері або скачайте файл і тренуйтеся без інтернету.', body, schema, crumbs='Українською', lang='uk')
 
 
 def features():
@@ -238,6 +316,7 @@ def features():
   <div class="prose">
     <h1>Features &amp; Mavic 3 specifications</h1>
     <p class="lede">Friendly enough for your very first flight, and tuned directly to the official DJI Mavic 3 User Manual.</p>
+    <img class="figure" src="{BASE}assets/img/mavic.webp" width="1817" height="866" loading="lazy" alt="A Mavic 3 above a mountain lake">
 
     <h2>Beginner HUD vs. DJI Fly Pro HUD</h2>
     <p>First-time pilots start in the <strong>Beginner HUD</strong>: plain-English readouts (<em>Height</em>, <em>Distance</em>, <em>Speed</em>), streamlined takeoff and return buttons, and an interactive <strong>First-Flight Visual Coach</strong> that highlights keys as you fly. Whenever you are ready for the real mobile app, switch to the <strong>DJI Fly Pro HUD</strong> for the full cockpit telemetry (<code>H</code>, <code>D</code>, <code>H.S</code>, <code>V.S</code>, live battery voltage, satellite count, proximity radar arcs, and camera rails).</p>
@@ -269,18 +348,28 @@ def features():
     <h2>Hasselblad dual-camera, 3-axis gimbal &amp; Explore Mode zoom</h2>
     <p>A <strong>gimbal</strong> is the motorized 3-axis stabilized mount beneath the nose that keeps your horizon level even while the aircraft pitches into wind or banks through turns. Tilt smoothly from <strong>−90°</strong> (straight down) to <strong>+35°</strong> (upward), tap <code>Fn</code> to toggle between horizon and straight-down views, capture photos or video, and step through authentic <strong>Explore Mode Zoom</strong>: <strong>1x, 2x, 4x</strong> on the 24 mm wide camera and <strong>7x, 14x, 28x</strong> on the <strong>162 mm tele</strong> camera.</p>
 
-    <h2>True-to-life 3D RC-N1 remote &amp; three camera views</h2>
-    <p>Watch the physical RC-N1 sticks tilt, mode switch slide, top gimbal dial roll, and clamped smartphone screen stream a live DJI Fly feed as you fly. Switch anytime between three camera views:</p>
+    <h2>Three places, three kinds of light</h2>
+    <p>Learn on the <strong>Alpine airfield</strong>, skim the water at the <strong>Lakeside</strong>, or fly <strong>Downtown</strong>, where cars queue at red lights, people wait to cross, and cables hang over the street. Each one can be flown by day, at golden hour or at dusk. Flying low over people triggers a warning, as it should.</p>
+
+    <h2>Flight that has weight</h2>
+    <p>The aircraft has inertia: the nose dips, builds, and flares back as it stops. From full Sport speed that takes about 30 m, close to the figure in DJI's manual. Fall too fast through your own rotor wash and it shakes. Each motor changes speed on its own, and you can hear it.</p>
+
+    <h2>Time trial</h2>
+    <p>Fifteen gates over the clubhouse and the water tower. Your best flight comes back as a ghost to race against.</p>
+
+    <h2>True-to-life 3D RC-N1 remote &amp; four camera views</h2>
+    <p>Watch the physical RC-N1 sticks tilt, mode switch slide, top gimbal dial roll, and clamped smartphone screen stream a live DJI Fly feed as you fly. Switch anytime between four camera views:</p>
     <ul>
       <li><strong>Chase view:</strong> Follows smoothly behind the Mavic 3, pulling back naturally as you accelerate.</li>
       <li><strong>Camera view:</strong> Full-screen stabilized gimbal view, matching what you see on your phone in DJI Fly.</li>
-      <li><strong>Pilot view:</strong> Line-of-sight perspective from beside the landing pad to practice real visual orientation.</li>
+      <li><strong>Pilot view:</strong> You stand by the pad with the remote in your hands. Look up and it drops out of view. A spotting scope and a heading marker help when the drone is far away.</li>
+      <li><strong>Cinema view:</strong> The camera directs itself, cutting between orbits, fly-bys and tracking shots.</li>
     </ul>
     <div class="cta-row"><a class="btn primary" href="{APP}?fly=coach">{ICON['play']}Start flying</a></div>
   </div>
 </div>'''
-    return layout('features/', 'Features: Official Mavic 3 Modes, APAS 5.0, GPS & Beginner HUD | Mavic 3 Flight Trainer',
-                  'Cine, Normal and Sport modes synced to the Mavic 3 manual, Beginner vs DJI Fly Pro HUD, APAS 5.0 Brake & Bypass, Smart RTH, 4S battery and 1x–28x Explore zoom.',
+    return layout('features/', 'Mavic 3 Simulator Features: Flight Modes, APAS, RTH',
+                  'What the free Mavic 3 simulator covers: Cine, Normal and Sport modes, obstacle sensing, Return to Home, battery, zoom, three places and four camera views.',
                   body, crumbs='Features')
 
 
@@ -290,20 +379,20 @@ def lessons():
         rows = ''
         for t, s in ls:
             n += 1; items.append({'@type': 'ListItem', 'position': n, 'name': t, 'description': s})
-            rows += f'<a href="{APP}?lesson={n}" class="lesson"><span class="n">{n:02d}</span><div><h3>{t}</h3><p>{s}</p></div></a>'
-        groups += f'<div class="lesson-group"><div class="group-head"><h2>{g}</h2><span class="time-badge">{esc(dur)}</span></div>{rows}</div>'
+            rows += f'<a href="{APP}?lesson={n}" class="lesson">{maneuvers.svg(DRAWN[n - 1])}<div><h3>{esc(t)}</h3><p>{esc(s)}</p><span class="n">Lesson {n}</span></div></a>'
+        groups += f'<div class="lesson-group"><div class="group-head"><h2>{g}</h2><span class="time-badge">{esc(dur)}</span></div><div class="lesson-grid">{rows}</div></div>'
     body = f'''
 <div class="wrap page-body">
   <div class="prose">
-    <h1>13 guided drone lessons</h1>
-    <p class="lede">Bite-sized, jargon-free lessons that take you from holding a remote for the first time to flying in gusty wind without GPS. Follow them in order at your own pace.</p>
+    <h1>{COUNT} guided drone lessons</h1>
+    <p class="lede">They start with holding a remote for the first time and end with following a car through a city. A stick coach on screen always shows the next movement. Each lesson has three stars: finish it, beat the time, and fly it cleanly.</p>
     {groups}
     <div class="cta-row"><a class="btn primary" href="{APP}?lesson=1">{ICON['play']}Start lesson 1</a></div>
   </div>
 </div>'''
     schema = [{'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Mavic 3 training lessons', 'itemListElement': items}]
-    return layout('lessons/', '13 Beginner Drone Training Lessons for the DJI Mavic 3 | Mavic 3 Flight Trainer',
-                  'Learn takeoff, steady hover, altitude & yaw, reversed nose-in steering, orbits, rooftop landing, no-GPS ATTI wind drift, and Return to Home in 13 guided lessons.',
+    return layout('lessons/', f'Learn to Fly a Drone: {COUNT} Free Mavic 3 Lessons',
+                  f'{COUNT} free drone flying lessons for beginners: takeoff, hover, nose-in, orbits, no-GPS wind drift, Return to Home and flying a city street. Practise in your browser.',
                   body, schema, crumbs='Lessons')
 
 
@@ -313,6 +402,7 @@ def controls():
   <div class="prose">
     <h1>RC-N1 controls &amp; plain-English stick guide</h1>
     <p class="lede">Never touched a drone controller? Here is what the four stick directions mean in everyday English, plus every keyboard and gamepad shortcut.</p>
+    <img class="figure" src="{BASE}assets/img/controller.webp" width="1817" height="866" loading="lazy" alt="Hands holding a drone remote with a phone">
 
     <h2>Plain-English stick glossary</h2>
     <p>Drone manuals use four aviation words for stick movements. In the standard <strong>Mode 2</strong> layout, here is all they mean:</p>
@@ -361,7 +451,8 @@ def controls():
       <tr><td>Explore Mode Zoom (1x–28x)</td><td><kbd>Z</kbd> (cycle) or Hold <kbd>F</kbd> + <kbd>Q</kbd>/<kbd>E</kbd></td><td>RB</td></tr>
       <tr><td>Take photo / start-stop video</td><td><kbd>P</kbd> (<kbd>V</kbd> switches Photo/Video)</td><td>A (X switches Photo/Video)</td></tr>
       <tr><td>Camera only · tap the picture to return</td><td><kbd>B</kbd></td><td>—</td></tr>
-      <tr><td>Change camera view (Chase / Camera / Pilot)</td><td><kbd>C</kbd></td><td>Y</td></tr>
+      <tr><td>Change camera view (Chase / Camera / Pilot / Cinema)</td><td><kbd>C</kbd></td><td>Y</td></tr>
+      <tr><td>Time of day (Day / Golden hour / Dusk)</td><td><kbd>N</kbd></td><td>—</td></tr>
       <tr><td>Show / hide 3D RC-N1 remote</td><td><kbd>M</kbd></td><td>On-screen toggle</td></tr>
       <tr><td>Gentle precision input (35% rate)</td><td>Hold <kbd>Shift</kbd></td><td>Fine stick deflection</td></tr>
       <tr><td>Menu, lessons &amp; settings</td><td><kbd>Esc</kbd> (<kbd>R</kbd> resets drone)</td><td>Back / Select</td></tr>
@@ -378,8 +469,8 @@ def controls():
     <div class="cta-row"><a class="btn primary" href="{APP}">{ICON['play']}Practice the controls</a></div>
   </div>
 </div>'''
-    return layout('controls/', 'DJI RC-N1 Controls, Plain-English Stick Guide & Shortcuts | Mavic 3 Flight Trainer',
-                  'Plain-English drone stick glossary (Throttle, Yaw, Pitch, Roll), 2-stick CSC diagram, Auto Takeoff tip, and full keyboard & gamepad controls for the DJI RC-N1.',
+    return layout('controls/', 'DJI RC-N1 Controls Explained: Sticks, Modes and Keys',
+                  'What each DJI RC-N1 stick does in plain English, how to start the motors, stick modes 1, 2 and 3, and every keyboard and gamepad key in the simulator.',
                   body, crumbs='Controls')
 
 
@@ -396,8 +487,8 @@ def faq():
 </div>'''
     schema = [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
         {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}]
-    return layout('faq/', 'FAQ: Free Beginner DJI Mavic 3 Drone Simulator | Mavic 3 Flight Trainer',
-                  'Never flown a drone before? Learn where to start, whether you need a controller, which stick mode to pick, and how closely it matches the real DJI Mavic 3.',
+    return layout('faq/', 'Mavic 3 Simulator FAQ: Controllers, Phones, Realism',
+                  'Is the Mavic 3 simulator free? Does it work offline, on a phone or with an Xbox controller? How close is it to the real drone? Short answers for beginners.',
                   body, schema, crumbs='FAQ')
 
 
@@ -407,6 +498,7 @@ def about():
   <div class="prose">
     <h1>About the project</h1>
     <p class="lede">Why we built a beginner-first DJI Mavic 3 flight simulator.</p>
+    <img class="figure" src="{BASE}assets/img/pilot.webp" width="1817" height="866" loading="lazy" alt="A pilot flying a drone in a mountain valley">
     <h2>A Final Year Project built for first-time pilots</h2>
     <p>Mavic 3 Flight Trainer began as our Final Year Project. Learning to fly a camera drone outdoors for the first time can be intimidating — unfamiliar aviation terms, reversed controls when the aircraft turns toward you, gusty wind, and the fear of crashing expensive hardware. We wanted a welcoming, zero-risk place in the browser where complete beginners can build calm stick habits before taking a real Mavic 3 into the sky.</p>
     <h2>How it is built</h2>
@@ -414,8 +506,8 @@ def about():
     <div class="note">Unofficial educational training tool. Not affiliated with, sponsored, or endorsed by DJI. Before flying a real aircraft, always read the official DJI Mavic 3 User Manual, check your surroundings, and follow local aviation regulations.</div>
   </div>
 </div>'''
-    return layout('about/', 'About: A Beginner-First DJI Mavic 3 Simulator | Mavic 3 Flight Trainer',
-                  'Why we built the Mavic 3 Flight Trainer: an open-source Final Year Project helping beginners learn DJI Mavic 3 and RC-N1 controls safely in the browser.',
+    return layout('about/', 'About the Free Mavic 3 Flight Trainer',
+                  'Why we built a free, open-source DJI Mavic 3 simulator as our Final Year Project, and how the whole thing runs in a single web page.',
                   body, crumbs='About')
 
 
@@ -429,7 +521,7 @@ def not_found():
     return layout('404.html', 'Page not found | Mavic 3 Flight Trainer', 'This page does not exist.', body, noindex=True)
 
 
-PAGES = {'': home, 'features/': features, 'lessons/': lessons, 'controls/': controls, 'faq/': faq, 'about/': about}
+PAGES = {'': home, 'uk/': ukrainian, 'features/': features, 'lessons/': lessons, 'controls/': controls, 'faq/': faq, 'about/': about}
 
 
 def build(out: pathlib.Path):
@@ -442,5 +534,6 @@ def build(out: pathlib.Path):
     sm = ''.join(f'  <url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pri.get(p, "0.7")}</priority></url>\n' for p in urls)
     (out / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n', encoding='utf-8')
     (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
+    (out / 'assets/maneuvers.css').write_text('/* Generated from site/maneuvers.py */\n' + maneuvers.CSS, encoding='utf-8')
     (out / '.nojekyll').write_text('', encoding='utf-8')
     print('wrote website:', len(PAGES), 'pages, 404, sitemap.xml, robots.txt')

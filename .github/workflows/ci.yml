@@ -41,9 +41,11 @@ jobs:
               'docs/controls/index.html',
               'docs/faq/index.html',
               'docs/about/index.html',
+              'docs/uk/index.html',
               'docs/404.html',
               'docs/sitemap.xml',
               'docs/robots.txt',
+              'docs/assets/maneuvers.css',
               'docs/.nojekyll',
           ]
           snap = {}
@@ -70,6 +72,7 @@ jobs:
               'docs/controls/index.html',
               'docs/faq/index.html',
               'docs/about/index.html',
+              'docs/uk/index.html',
               'docs/404.html',
               'docs/sitemap.xml',
               'docs/robots.txt',
@@ -236,6 +239,7 @@ jobs:
               ('docs/controls/index.html', SITE + 'controls/'),
               ('docs/faq/index.html', SITE + 'faq/'),
               ('docs/about/index.html', SITE + 'about/'),
+              ('docs/uk/index.html', SITE + 'uk/'),
               ('docs/app/index.html', SITE + 'app/'),
               ('docs/404.html', None),
           ]

@@ -1,4 +1,8 @@
-"""Run the built trainer offline in Chrome. See README for prerequisites."""
+"""Run the built trainer offline in Chrome. See README for prerequisites.
+
+Run everything, or name the parts you want: python tests/smoke.py desktop places coach touch
+"""
+import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -72,8 +76,8 @@ def desktop_flight(page):
       __T.update(1/60, 0);
       return __T.L.cur?.id === id && !__T.APP.paused && !__T.D.crashed;
     })""")
-    assert result == [True] * 13, result
-    print("Passed guided first flight, help, motor unlock and all 13 lesson starts.")
+    assert result == [True] * 16, result
+    print("Passed guided first flight, help, motor unlock and all 16 lesson starts.")
 
 
 def control_response(page):
@@ -116,6 +120,76 @@ def control_response(page):
         assert abs(movements["cine"]["coast"]) < 1.2, movements
         assert abs(movements["sport"]["coast"]) < 3.6, movements
     print("Passed camera mode, tree clearance and GPS release at 30, 60 and 120 Hz.")
+
+
+def places(page):
+    # The picker opens, downtown builds behind the loader, and its traffic and people move.
+    page.click("#btnFree")
+    page.click('#placeList [data-place="city"]')
+    page.wait_for_function("document.querySelector('#loader').hidden && __T.WORLD.key === 'city'")
+    city = page.evaluate("""() => {
+      const t = __T, c = t.CITY, before = c.cars.map(v => v.s), walk = c.people.map(p => [p.x, p.z]);
+      for (let i = 0; i < 60 * 40; i++) c.update(1/60);
+      // Same-lane cars must never overlap, even after a full signal cycle.
+      const near = c.cars.some((a, i) => c.cars.some((b, j) => j > i && Math.abs(Math.cos(a.yaw - b.yaw)) > .99 &&
+        Math.hypot(a.x - b.x, a.z - b.z) < (a.len + b.len) / 2 - 1.2 && Math.abs((a.x - b.x) * Math.cos(a.yaw) - (a.z - b.z) * Math.sin(a.yaw)) < 1));
+      return {cars: c.cars.length, driven: c.cars.filter((v, i) => v.s !== before[i]).length, near,
+              walked: c.people.filter((p, i) => Math.hypot(p.x - walk[i][0], p.z - walk[i][1]) > 1).length,
+              ground: [t.terrainH(0, 0), t.terrainH(0, -80)], pad: t.D.pos.y < .4};
+    }""")
+    assert city["cars"] > 100 and city["driven"] > 100 and city["walked"] > 100, city
+    assert not city["near"] and city["pad"] and city["ground"] == [.14, 0], city
+    # Every place can be entered, and the time of day changes without errors.
+    for place, world in [("lake", "valley"), ("valley", "valley"), ("city", "city")]:
+        page.evaluate("p => { __T.S.place = p; __T.startFree(); __T.tick(1/60, 1); }", place)
+        assert page.evaluate("__T.WORLD.key") == world and not page.evaluate("__T.D.crashed")
+    for light in ("golden", "dusk", "day"):
+        page.evaluate("k => { __T.chooseTod(k, true); __T.tick(1/60, 2); }", light)
+    for view in ("fpv", "pilot", "cine", "chase"):
+        page.evaluate("v => { __T.setView(v); for (let i = 0; i < 8; i++) __T.tick(1/60, 3 + i/60); }", view)
+        assert page.evaluate("Number.isFinite(__T.cam.position.x) && Number.isFinite(__T.cam.quaternion.w)")
+    print("Passed place picker, city traffic and crowd, lighting and every camera view.")
+
+
+def coach_completes(page):
+    # A pilot who only does what the stick coach says must be able to finish these lessons.
+    results = page.evaluate("""() => {
+      const pad = {axes: [0,0,0,0], buttons: Array.from({length: 17}, () => ({pressed: false, value: 0})), connected: true, id: 'test pad', index: 0};
+      navigator.getGamepads = () => [pad];
+      const t = __T, d = t.D, L = t.L, A = pad.axes, key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, {code}));
+      const hold = code => { key('keydown', code); for (let i = 0; i < 66; i++) t.update(1/60, i/60); key('keyup', code); };
+      return ['yaw', 'box1', 'box2', 'nosein', 'roof', 'street', 'inspect'].map(id => {
+        t.startLesson(id); let i = 0;
+        for (; i < 60 * 120 && L.cur && !d.crashed; i++) {
+          A.fill(0); const s = L.cur.steps[L.step];
+          if (/Take off|Lift off from/.test(s.title) && !d.airborne && !d.auto) { hold('KeyT'); continue; }
+          if (/Bring it home/.test(s.title) && d.airborne && !d.auto) { hold('KeyH'); continue; }
+          const hints = t.coachHint();
+          if (/^Photo/.test(s.title) && !hints.length && Math.hypot(d.vel.x, d.vel.z) < .4) L.cur.onPhoto();
+          for (const h of hints) { const o = h.s === 'L' ? 0 : 2; if (h.x) A[o] = h.x * .7; if (h.y) A[o + 1] = -h.y * .7; }
+          t.update(1/60, i/60);
+        }
+        return [id, !L.cur && !d.crashed, d.crashed ? d.crashReason : Math.round(i / 60) + ' s'];
+      });
+    }""")
+    assert all(done for _, done, _ in results), results
+    print("Passed coach-only flights:", ", ".join(f"{name} {note}" for name, _, note in results) + ".")
+
+
+def braking(page):
+    # Published stopping distance in Sport is about 30 m; climbs and descents must not feel like a lift cable or a stone.
+    m = page.evaluate("""() => {
+      const t = __T, d = t.D, go = mode => { t.S.wind = 0; t.S.avoid = 'off'; t.startFree(); d.mode = mode; d.pos.y = 90; d.airborne = d.motors = true; d.spool = 1; run(1); };
+      const run = (s, f) => { for (let i = 0; i < s * 120; i++) { t.update(1/120, i/120); f?.(); } }, out = {};
+      for (const mode of ['C', 'N', 'S']) {
+        go(mode); t.keys.add('ArrowUp'); run(9); const top = -d.vel.z, z = d.pos.z; t.keys.clear(); run(7); out[mode] = {top, stop: z - d.pos.z};
+        go(mode); let v = 0, worst = 0; t.keys.add('KeyS'); run(3, () => { worst = Math.min(worst, (d.vel.y - v) * 120); v = d.vel.y; }); t.keys.clear(); out[mode].sink = worst;
+      }
+      return out;
+    }""")
+    for mode, top, low, high in (("C", 5, 3, 6), ("N", 15, 15, 23), ("S", 21, 27, 35)):
+        assert abs(m[mode]["top"] - top) < .3 and low < m[mode]["stop"] < high and m[mode]["sink"] > -5.5, m
+    print("Passed top speed, stopping distance and descent limits.")
 
 
 def touch_flight(page):
@@ -171,11 +245,12 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         errors = []
         browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
-        for check in [desktop_flight, touch_flight]:
-            page = open_trainer(browser, errors, mobile=check is touch_flight)
-            check(page)
-            if check is desktop_flight:
-                control_response(page)
+        parts = {"desktop": [desktop_flight, control_response, braking], "places": [places],
+                 "coach": [coach_completes], "touch": [touch_flight]}
+        for name in sys.argv[1:] or parts:
+            page = open_trainer(browser, errors, mobile=name == "touch")
+            for check in parts[name]:
+                check(page)
+                assert not errors, errors[:2]
             page.close()
-            assert not errors, errors[:2]
         browser.close()
