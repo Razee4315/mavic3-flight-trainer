@@ -259,9 +259,13 @@ b{font-weight:600;color:#fff}
 .rl.stick-hdr{font:700 11.5px/1.15 var(--f-display);letter-spacing:.03em;color:#f3f6f8;background:rgba(8,12,16,.78);border:1px solid rgba(255,255,255,.16);padding:4px 8px;border-radius:7px}
 .rl.stick-hdr b{color:var(--amber);font-weight:700}
 .rl.dir{font-size:10.5px;color:#d3dae0;background:rgba(7,10,13,.66);border:1px solid rgba(255,255,255,.1);padding:2px 5px}
+.rl .to{display:none}
+.rl.side .to{display:block;position:absolute;top:50%;height:1px;width:var(--w);background:rgba(255,255,255,.5);transform:rotate(var(--a));pointer-events:none}
+.rl.side.l .to{left:100%;transform-origin:left}.rl.side.r .to{right:100%;transform-origin:right}
 .rl.hl{color:#fff;border-color:var(--amber);background:rgba(36,24,6,.92);box-shadow:0 0 0 2px rgba(245,165,36,.28),0 4px 12px rgba(0,0,0,.5)}
 .rl.hov{color:#fff;border-color:rgba(63,208,255,.75);background:rgba(8,22,30,.92)}
 #rcWrap.lbl-off #rcLabels{display:none}
+@media(max-width:980px){#rcWrap.lbl-all .rl.btn-chip:not(.hl):not(.hov){display:none}} /* no room beside the remote */
 #rcWrap.lbl-clean .rl.btn-chip:not(.hl):not(.hov),
 #rcWrap.lbl-clean .rl.dir:not(.hl){opacity:0;pointer-events:none}
 #rcLabBtn{position:absolute;right:92px;bottom:6px;font:600 11px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);padding:4px 8px;border-radius:6px;background:rgba(6,10,14,.62);border:1px solid var(--line)}
@@ -426,6 +430,9 @@ b{font-weight:600;color:#fff}
 .btn{padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);font:600 15px var(--f-display);letter-spacing:.04em}
 .btn:hover{background:rgba(255,255,255,.12)}
 .btn.primary{background:var(--amber);border-color:var(--amber);color:#1a1205}
+.touch-ui .key-tip{display:none}
+.btn.danger{border-color:rgba(255,82,87,.8);color:#ffb3b5}.btn:disabled{opacity:.45;cursor:default}
+#s-resetRow p{flex:0 0 100%;max-width:none;margin:0;color:var(--ink-2)}#pBody:focus{outline:none}
 .btn.primary:hover{background:#ffb944}
 
 #inputStatus{display:flex;gap:16px}
@@ -518,6 +525,8 @@ input[type=range]{accent-color:var(--amber)}
 #photoCount{bottom:68px}
 #coach{width:min(438px,calc(100vw - 132px));border:1px solid #ffffff30;box-shadow:0 8px 24px #0003;background:#08141feb}
 #coach .ch-desc{color:#e1e7eb}
+/* Dock the coach where the lesson card goes. In the middle it hid the ring it asks you to fly through. */
+@media(min-width:901px) and (min-height:531px){#coach,#app.rth-open #coach{left:var(--sl);top:calc(58px + var(--st));transform:none;width:336px}#app.coach-open #toasts{top:calc(58px + var(--st))}}
 #coach .ch-badge{background:none;color:var(--amber);letter-spacing:.08em;padding:0}
 #coach .ch-body{gap:10px}
 #coach .ch-steps{max-width:120px}
@@ -708,7 +717,7 @@ input[type=range]{accent-color:var(--amber)}
 /* instruments */
 #navmap{width:158px!important;height:158px!important}
 #tele{grid-template-columns:repeat(2,auto);gap:8px 20px;padding:12px 16px 11px;border-radius:14px}
-#tele div{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:3px}
+#tele div{display:grid;grid-template-columns:max-content 1fr;justify-content:start;column-gap:3px}
 #app #tele small{grid-column:1/3;min-width:0;font:600 11.5px/1.2 var(--f-body);letter-spacing:0;color:#b9c5cf}
 #tele b{font-size:23px;line-height:1.1;font-weight:750;letter-spacing:-.03em;text-align:left;min-width:0}
 #tele u{font:600 12px var(--f-body)}
@@ -830,9 +839,33 @@ input[type=range]{accent-color:var(--amber)}
 @keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.94)}}
 .rb{transition:background .15s,transform .25s var(--spring),border-color .2s}.rb:hover{transform:scale(1.06)}.rb:active{transform:scale(.94)}
 @media(max-width:1240px){#navmap{width:128px!important;height:128px!important}#tele b{font-size:19px}}
+/* Small windows: the lesson card must never cover the Takeoff, Return and Hover buttons below it. */
+@media(min-width:721px) and (min-height:531px){
+  #app:not(.touch-ui) #lesson{max-height:min(62vh - 70px,100vh - 322px)}
+}
+@media(min-width:721px) and (max-width:1240px) and (min-height:531px){
+  #app:not(.touch-ui) #nav{bottom:calc(14px + var(--sb))}
+  #app:not(.touch-ui) #leftrail{bottom:calc(272px + var(--sb))}
+  #app:not(.touch-ui) #lesson{max-height:min(62vh - 70px,100vh - 400px)}
+}
+@media(min-width:721px) and (max-width:1240px) and (min-height:531px) and (max-height:720px){
+  #app:not(.touch-ui) #nav{flex-direction:row;align-items:flex-end}
+  #app:not(.touch-ui) #leftrail{bottom:calc(160px + var(--sb))}
+  #app:not(.touch-ui) #lesson{max-height:calc(100vh - 290px)}
+}
+@media(min-width:721px) and (max-width:980px) and (min-height:531px) and (max-height:720px){
+  #app:not(.touch-ui) #navmap{display:none}
+  #app:not(.touch-ui) #leftrail{bottom:calc(134px + var(--sb))}
+  #app:not(.touch-ui) #lesson{max-height:calc(100vh - 262px)}
+}
+@media(min-width:721px) and (min-height:531px) and (max-height:720px){#lesson{padding:11px 15px 12px}#lesson h2{font-size:18px;margin:2px 0 9px}}
+@media(min-width:721px) and (max-width:980px){#lesson{width:300px}}
+@media(max-width:720px) and (max-height:740px){.touch-ui .rail{top:52%}}
+@media(min-width:721px) and (max-width:1100px){#app:has(#lesson:not([hidden])) #toasts,#app.coach-open #toasts{left:auto;right:var(--sr);transform:none;width:calc(100vw - 336px - 2*var(--sl) - 12px)}}
 @media(max-width:980px){#navmap{width:104px!important;height:104px!important}#tele{gap:6px 13px;padding:9px 11px}#tele b{font-size:17px}#todPick button span{display:none}}
 @media(max-width:720px),(max-height:530px){
   #navmap{width:66px!important;height:66px!important}#tele{grid-template-columns:repeat(3,auto);gap:14px;padding:8px 13px}#tele b{font-size:16px}#tele>div{white-space:nowrap}
+  #nav{width:max-content;max-width:calc(100vw - 16px)}
   #lesson{width:calc(100vw - 24px);max-height:31vh;padding:9px 13px 11px;border-radius:14px}#lStep .stt{font-size:15.5px}#lStep p{font-size:13.5px}
   #lSticks{grid-template-columns:1fr;gap:0;margin-top:7px;padding-top:7px}#lSticks svg{display:none}#lSay small{display:inline;margin-left:9px}
   #raceHud{white-space:nowrap;gap:14px;padding:8px 8px 8px 14px;top:calc(50px + var(--st));max-width:calc(100vw - 20px)}#raceHud .clock{font-size:25px;min-width:86px}#raceHud div b{font-size:14px}
@@ -884,7 +917,7 @@ input[type=range]{accent-color:var(--amber)}
     <div class="rb-msg"><i class="rb-dot"></i><span id="rthMsg">Low Battery — Returning Home in 10s</span></div>
     <div class="rb-acts">
       <button id="btnRthNow" class="btn primary">Return Home Now</button>
-      <button id="btnRthCancel" class="btn">Cancel (Space)</button>
+      <button id="btnRthCancel" class="btn">Cancel<span class="key-tip"> (Space)</span></button>
     </div>
   </div>
 
@@ -1047,19 +1080,23 @@ input[type=range]{accent-color:var(--amber)}
   </div>
 
   <canvas id="fx" hidden></canvas>
-  <div id="modal" class="overlay" hidden>
+  <div id="modal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mBody" hidden>
     <div class="card"><p class="eyebrow" id="mEyebrow"></p><h2 id="mTitle"></h2><div id="mBody"></div><div class="row-btns" id="mBtns"></div></div>
   </div>
 
-  <div id="panel" class="overlay" hidden>
-    <div class="sheet"><header><h2 id="pTitle"></h2><button id="pClose" class="btn">Close</button></header><div id="pBody" class="scroll"></div></div>
+  <div id="panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
+    <div class="sheet"><header><h2 id="pTitle"></h2><button id="pClose" class="btn">Close</button></header><div id="pBody" class="scroll" tabindex="0" role="region" aria-labelledby="pTitle"></div></div>
   </div>
 </div>
 
 <script>
 function showBootError() {
   const status = document.getElementById('bootStatus');
-  if (!status.hidden) status.textContent = 'Unable to load the simulator. Enable hardware acceleration and WebGL, then reload this page.';
+  if (status.hidden) return;
+  let graphics = false;
+  try { graphics = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { }
+  status.textContent = graphics ? 'The simulator could not start. Reload this page to try again.'
+    : 'Unable to load the simulator. Enable hardware acceleration and WebGL, then reload this page.';
 }
 window.addEventListener('error', showBootError);
 window.addEventListener('unhandledrejection', showBootError);
@@ -1087,19 +1124,32 @@ function fbm(x, y, o = 5) { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++
 const SKEY = 'mavic3-trainer-v1';
 const DEF = { tod: 'day', place: 'valley', trail: true, guide: true, stars: {}, race: {}, stickMode: 2, units: 'm', avoid: 'bypass', cscStop: 'emergency', hudMode: 'beginner', rcLabels: true, rcLabelMode: 'clean', wind: 2, quality: 'auto', volume: 0.7, voice: true, showRC: true, hints: true, expo: 0.3, sensitivity: 75, rthAlt: 50, maxAlt: 120, pip: true, battery: 'real', touch: 'auto', gp: { lx: [0, 0], ly: [1, 1], rx: [2, 0], ry: [3, 1] }, done: {}, best: {} };
 const stillMenu = matchMedia('(prefers-reduced-motion: reduce)');
-let S = JSON.parse(JSON.stringify(DEF));
-try {
-  const j = JSON.parse(localStorage.getItem(SKEY) || 'null');
-  if (j) {
-    S = Object.assign(S, j, { gp: Object.assign({}, DEF.gp, j.gp || {}) });
-    if (typeof S.avoid === 'boolean') S.avoid = S.avoid ? 'bypass' : 'off';
-    if (!['bypass', 'brake', 'off'].includes(S.avoid)) S.avoid = DEF.avoid;
-    if (!['emergency', 'anytime'].includes(S.cscStop)) S.cscStop = DEF.cscStop;
-    if (!['beginner', 'pro'].includes(S.hudMode)) S.hudMode = DEF.hudMode;
-    if (!['clean', 'all', 'off'].includes(S.rcLabelMode)) S.rcLabelMode = S.rcLabels === false ? 'off' : 'clean';
-    S.rcLabels = S.rcLabelMode !== 'off';
+const CHOICES = { tod: ['day', 'golden', 'dusk'], place: ['valley', 'lake', 'city'], stickMode: [1, 2, 3], units: ['m', 'ft'], avoid: ['bypass', 'brake', 'off'], cscStop: ['emergency', 'anytime'], hudMode: ['beginner', 'pro'], rcLabelMode: ['clean', 'all', 'off'], quality: ['auto', 'high', 'medium', 'low'], battery: ['real', 'fast', 'off'], touch: ['auto', 'on', 'off'] };
+const RANGES = { wind: [0, 12], volume: [0, 1], expo: [0, .6], sensitivity: [45, 100], rthAlt: [20, 120], maxAlt: [30, 500] };
+// What was saved can be older than this version, half written or damaged. Keep every value that is still
+// usable and fall back for the rest, so a bad one can never stop the simulator from opening.
+function readSettings(j) {
+  const plain = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, num = v => typeof v === 'number' && Number.isFinite(v);
+  j = plain(j); const s = { ...j, ...JSON.parse(JSON.stringify(DEF)) };
+  if (typeof j.avoid === 'boolean') j.avoid = j.avoid ? 'bypass' : 'off';
+  if (!CHOICES.rcLabelMode.includes(j.rcLabelMode) && j.rcLabels === false) j.rcLabelMode = 'off';
+  for (const k in DEF) {
+    const v = j[k];
+    if (CHOICES[k]) { if (CHOICES[k].includes(v)) s[k] = v; }
+    else if (RANGES[k]) { if (num(v)) s[k] = clamp(v, ...RANGES[k]); }
+    else if (typeof DEF[k] === 'boolean' && typeof v === 'boolean') s[k] = v;
   }
-} catch (e) { }
+  s.rcLabels = s.rcLabelMode !== 'off';
+  for (const a in DEF.gp) { const m = plain(j.gp)[a]; if (Array.isArray(m) && Number.isInteger(m[0]) && m[0] >= 0) s.gp[a] = [m[0], m[1] ? 1 : 0]; }
+  for (const [id, v] of Object.entries(plain(j.done))) if (v) s.done[id] = true;
+  for (const [id, v] of Object.entries(plain(j.best))) if (num(v) && v > 0) s.best[id] = v;
+  for (const [id, v] of Object.entries(plain(j.stars))) if (num(v)) s.stars[id] = clamp(Math.round(v), 0, 3);
+  const r = plain(j.race), list = v => Array.isArray(v) && v.every(num) ? v : [];
+  if (num(r.best) && r.best > 0) s.race = { best: r.best, splits: list(r.splits), ghost: list(r.ghost) };
+  return s;
+}
+let S = readSettings(null);
+try { S = readSettings(JSON.parse(localStorage.getItem(SKEY) || 'null')); } catch (e) { }
 function saveS() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { } }
 const U = {
   d: m => S.units === 'ft' ? m * 3.28084 : m, ud: () => S.units === 'ft' ? 'ft' : 'm',
@@ -4157,16 +4207,17 @@ function scanRadar() {
 }
 
 /* ---------- autonomous modes: takeoff, landing, RTH, forced landing ---------- */
+const cancelTip = () => touchSticksOn() ? 'tap Hover to cancel' : 'Space to cancel';
 function startAuto(type) {
   if (D.crashed) return;
   if (type === 'takeoff') { if (D.airborne) return; if (D.locked) { toast('Motors are locked in this lesson', 'warn'); return; } D.auto = { type, t: 0 }; if (!D.motors) startMotors(); say('Taking off'); toast('Auto takeoff', 'ok'); }
-  else if (type === 'land') { if (!D.airborne) return; D.auto = { type, t: 0 }; say('Landing'); toast('Auto landing · Space to cancel'); }
+  else if (type === 'land') { if (!D.airborne) return; D.auto = { type, t: 0 }; say('Landing'); toast(`Auto landing · ${cancelTip()}`); }
   else if (type === 'rth') {
     if (!D.gps) { toast('Cannot Return Home — no GPS signal', 'crit'); return; }
     if (!D.airborne) { toast('Already on the ground'); return; }
     D.lowBatT = -1; D.rthPrompt = null;
     D.auto = { type, t: 0, phase: 'init' };
-    say('Returning to home'); toast('Returning home · Space to cancel', 'warn');
+    say('Returning to home'); toast(`Returning home · ${cancelTip()}`, 'warn');
   }
   else if (type === 'force') { D.lowBatT = -1; D.rthPrompt = null; D.auto = { type, t: 0 }; say('Battery critically low. Landing'); toast('Critical battery — forced landing', 'crit'); }
 }
@@ -4191,7 +4242,8 @@ function autoUpdate(h, inp) {
     inp.thr = inp.pit = inp.rol = inp.yaw = 0;
     const rthAlt = L.cur?.rthAlt ?? S.rthAlt;
     if (A.phase === 'init') {
-      A.alt = dist > 50 ? Math.max(D.pos.y, D.home.y + rthAlt) : Math.max(D.pos.y, D.home.y + 2.0);
+      // Never aim above the altitude limit: the climb would stop there and the way home would never begin.
+      A.alt = dist > 50 ? Math.max(D.pos.y, D.home.y + Math.min(rthAlt, S.maxAlt - .5)) : Math.max(D.pos.y, D.home.y + 2.0);
       A.phase = dist < 5 ? 'land' : 'climb';
     }
     if (A.phase === 'climb') {
@@ -4393,7 +4445,7 @@ function crash(reason) {
   D.impact = 2.2; UI.pulse('bad'); UI.rumble(1, 1, 420); FX.burst(D.pos, D.yaw, .1, 0xffa050, 40); for (let i = 0; i < 30; i++) FX.puff(D.pos.x, D.pos.y - .05, D.pos.z, 1, false);
   sfx.crash(); say('Aircraft crashed');
   if (L.cur) L.crashes++;
-  setTimeout(showCrash, 1700);
+  clearTimeout(crash.timer); crash.timer = setTimeout(showCrash, 1700);
 }
 function crashStep(h, gnd) {
   D.crashT += h; D.rpm = Math.max(0, D.rpm - h * 1.5); D.mot.fill(D.rpm);
@@ -4435,7 +4487,7 @@ function updateBattery(dt) {
     D.lowBatPrompt = 1; D.lowBatT = 10;
     D.rthPrompt = { t: 10, max: 10, reason: 'Low battery' };
     say('Low battery. Returning home');
-    toast('Low battery · returning home in 10 s (Space to cancel)', 'crit');
+    toast(`Low battery · returning home in 10 s (${cancelTip()})`, 'crit');
   }
   if (D.battery <= 0 && D.airborne) { D.motors = false; }
 }
@@ -4639,7 +4691,7 @@ function updateMotionUI() {
 let lastToast = '', lastToastT = 0;
 function toast(msg, cls = '', ms = 2600) {
   const now = performance.now(); if (msg === lastToast && now - lastToastT < 1500) return; lastToast = msg; lastToastT = now;
-  const box = $('#toasts'), t = document.createElement('div'); t.className = 'toast ' + cls; t.innerHTML = msg; box.appendChild(t);
+  const box = $('#toasts'), t = document.createElement('div'); t.className = 'toast ' + cls; t.textContent = msg; box.appendChild(t);
   while (box.children.length > 3) box.firstChild.remove();
   setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.remove(), 400); }, ms);
 }
@@ -4705,12 +4757,12 @@ function pausePress() {
   if (D.lowBatT > 0 || D.rthPrompt) APP.cancelRth();
   if (D.auto && D.auto.type !== 'force') endAuto(D.auto.type === 'rth' ? 'RTH cancelled — hovering' : 'Cancelled — hovering');
   if (D.airborne) { D.pauseT = 2.5; D.pauseAge = 0; D.pauseNeutral = false; D.hold = null; D.altHold = null; toast('Flight Pause — braking & holding'); }
-  else toast('Space: Flight Pause · Hold H: Return to Home');
+  else toast(touchSticksOn() ? 'In the air, this brakes and hovers' : 'Space: Flight Pause · Hold H: Return to Home');
   sfx.beep(700);
 }
 const HOLD = { rth: { t: 0, on: false, fired: false, btn: '#btnRth' }, to: { t: 0, on: false, fired: false, btn: '#btnTakeoff' } };
 function holdStart(k) { initAudio(); const H = HOLD[k]; if (H.on) return; H.on = true; H.t = 0; H.fired = false; }
-function holdEnd(k) { const H = HOLD[k]; if (!H.on) return; H.on = false; if (!H.fired) { if (k === 'rth') pausePress(); else toast(D.airborne ? 'Hold for 1 s to auto-land' : 'Hold for 1 s to auto-takeoff'); } H.t = 0; }
+function holdEnd(k, screen) { const H = HOLD[k]; if (!H.on) return; H.on = false; if (!H.fired) { if (k === 'rth' && screen && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? 'Hold for 1 s to return home' : 'Take off first, then hold to return home'); else if (k === 'rth') pausePress(); else toast(D.airborne ? 'Hold for 1 s to auto-land' : 'Hold for 1 s to auto-takeoff'); } H.t = 0; }
 function updateHolds(dt) {
   for (const k in HOLD) {
     const H = HOLD[k];
@@ -5110,7 +5162,7 @@ function updateHUD(dt) {
   $('#app').classList.toggle('rth-open', showRth);
   if (showRth) $('#rthMsg').textContent = `Low Battery — Returning Home in ${rthRem}s`;
   const [wt, wc] = warningOf(); const wEl = $('#warnText'); wEl.textContent = wt; wEl.className = wc;
-  D.sats = D.gps ? clamp(D.sats + (rnd() < 0.05 ? (rnd() < .5 ? -1 : 1) : 0), WORLD.city ? 10 + Math.min(8, D.agl / 8) : 17, WORLD.city ? 13 + Math.min(9, D.agl / 7) : 23) : 0; // towers hide part of the sky
+  D.sats = D.gps ? clamp(D.sats + (rnd() < 0.05 ? (rnd() < .5 ? -1 : 1) : 0), WORLD.city ? 10 + Math.round(clamp(D.agl / 8, 0, 8)) : 17, WORLD.city ? 13 + Math.round(clamp(D.agl / 7, 0, 9)) : 23) : 0; // towers hide part of the sky
   $('#satN').textContent = D.sats; const gb = Math.round(D.sats / 6);
   $$('#gpsBars i').forEach((b, i) => b.classList.toggle('on', i < gb)); $('#gpsBars').classList.toggle('bad', !D.gps);
   const dist = Math.hypot(D.pos.x - PILOT.x, D.pos.z - PILOT.z), rcb = dist < 600 ? 4 : dist < 1200 ? 3 : 2;
@@ -5911,7 +5963,7 @@ function drawPhoneUI() {
 /* labels: clean collision-free HTML chips projected onto the 3D RC-N1 */
 const rcLab = $('#rcLabels');
 function buildRC() {
-  const lab = rcLabels(), mk = (id, html, cls = '') => `<span class="rl ${cls}" data-a="${id}">${html}</span>`;
+  const lab = rcLabels(), mk = (id, html, cls = '') => `<span class="rl ${cls}" data-a="${id}">${html}<i class="to"></i></span>`;
   const keys2 = { L: ['W', 'S', 'A', 'D'], R: ['↑', '↓', '←', '→'] };
   let h = '';
   for (const s of ['L', 'R']) {
@@ -5955,11 +6007,31 @@ function actToRcId(a) {
 }
 function placeLabels(w, h) {
   if (!RC.labEls) return;
-  const hov = RC.hoverId;
+  const hov = RC.hoverId, at = {};
   for (const e of RC.labEls) {
     const id = e.dataset.a;
     labelAnchor(id).project(rcCam);
-    e.style.transform = `translate(${((_la.x + 1) / 2 * w).toFixed(1)}px, ${((1 - _la.y) / 2 * h).toFixed(1)}px) translate(-50%, -50%)`;
+    at[id] = { x: (_la.x + 1) / 2 * w, y: (1 - _la.y) / 2 * h, half: (e.half ||= e.offsetWidth / 2) };
+  }
+  // On a small remote the turn and slide labels meet in the middle. Keep each pair on its own half.
+  at.rtL.x = Math.min(at.rtL.x, w / 2 - at.rtL.half - 2); at.ltL.x = Math.min(at.ltL.x, at.rtL.x - at.rtL.half - at.ltL.half - 3);
+  at.ltR.x = Math.max(at.ltR.x, w / 2 + at.ltR.half + 2); at.rtR.x = Math.max(at.rtR.x, at.ltR.x + at.ltR.half + at.rtR.half + 3);
+  // With every label on, the button names would pile up over the sticks. Stack them beside the remote instead.
+  const beside = S.rcLabelMode === 'all';
+  for (const [side, ids] of [['l', ['rcDial', 'rcRth', 'rcMode', 'rcFn']], ['r', ['rcShutter', 'rcPower', 'rcPV']]]) {
+    const step = Math.min(30, h * .11);
+    ids.forEach((id, i) => {
+      const e = RC.labEls.find(x => x.dataset.a === id), L = side === 'l'; e.classList.toggle('side', beside); e.classList.toggle(side, beside); if (!beside) return;
+      _la.copy(RC.anchors[id]).project(rcCam);
+      const x = L ? -at[id].half - 2 : w + at[id].half + 2, y = h * .07 + i * step, // above the readouts, clear of the sticks
+        edge = L ? -2 : w + 2, dx = (_la.x + 1) / 2 * w - edge, dy = (1 - _la.y) / 2 * h - y;
+      at[id].x = x; at[id].y = y;
+      e.style.setProperty('--w', Math.hypot(dx, dy).toFixed(1) + 'px'); e.style.setProperty('--a', (L ? Math.atan2(dy, dx) : Math.atan2(-dy, -dx)).toFixed(3) + 'rad');
+    });
+  }
+  for (const e of RC.labEls) {
+    const id = e.dataset.a;
+    e.style.transform = `translate(${at[id].x.toFixed(1)}px, ${at[id].y.toFixed(1)}px) translate(-50%, -50%)`;
     const isHl = rcHl.includes(id) || (id.endsWith('L') && rcHl.includes('wellL') && !id.startsWith('rc')) || (id.endsWith('R') && rcHl.includes('wellR') && !id.startsWith('rc'));
     const isHov = hov && (hov === id || (id === 'capL' && hov === 'wellL') || (id === 'capR' && hov === 'wellR'));
     e.classList.toggle('hl', isHl);
@@ -6152,7 +6224,9 @@ $('#rcShowFloat').addEventListener('click', () => toggleRC(true));
 /* ---------- HUD buttons ---------- */
 for (const [id, k] of [['#btnTakeoff', 'to'], ['#btnRth', 'rth']]) {
   const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); holdStart(k); });
-  b.addEventListener('pointerup', () => holdEnd(k)); b.addEventListener('pointerleave', () => holdEnd(k)); b.addEventListener('pointercancel', () => holdEnd(k));
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(type, () => holdEnd(k, true));
+  // Enter on the focused button, or a screen reader, cannot hold it down. Those send a click without a pointer.
+  b.addEventListener('click', e => { if (e.detail === 0) { initAudio(); startAuto(k === 'rth' ? 'rth' : D.airborne ? 'land' : 'takeoff'); } });
 }
 $('#btnPause').addEventListener('click', pausePress);
 $('#btnShutter').addEventListener('click', () => { initAudio(); shutter(); });
@@ -6187,6 +6261,8 @@ document.addEventListener('click', e => {
 /* ---------- keyboard ---------- */
 addEventListener('keydown', e => {
   if (e.code !== 'Escape' && e.target.closest?.('input,select,textarea')) return;
+  // Browser shortcuts are not stick input. macOS also never reports the release of a key held with Command.
+  if (e.ctrlKey || e.metaKey || e.altKey) { if (e.metaKey) clearFlightInputs(); return; }
   const c = e.code;
   if ($('#training').open || $('#places').open) return;
   if (!APP.paused && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
@@ -6277,7 +6353,8 @@ const ringStep = (n, title, text, tip) => ({ title, text, tip, check: () => COUR
 const TAKEOFF = {
   title: 'Take off',
   text: () => `Hold <kbd>T</kbd> for one second. The drone lifts off and hovers by itself.`,
-  tip: () => `Prefer to do it by hand? Hold <kbd>X</kbd> to start the motors, let go, then push ${kb('thr', 1)} to climb.`,
+  tip: () => touchSticksOn() ? `Prefer to do it by hand? Pull both sticks down and inward until the motors start, let go, then push ${kb('thr', 1)} to climb.`
+    : `Prefer to do it by hand? Hold <kbd>X</kbd> to start the motors, let go, then push ${kb('thr', 1)} to climb.`,
   check: () => D.airborne && D.agl > 0.8
 };
 const LAND_PAD = (r = 1.5) => ({
@@ -6545,7 +6622,7 @@ function updateNudge(dt) {
   }
   if (APP.paused || !APP.started || D.crashed) { if (!$('#nudge').hidden) hideNudge(); return; }
   if (D.motors && !D.airborne && D.needCenter) {
-    showNudge('needCenter', `Release the keys to center the sticks, then press ${kb('thr', 1)} to climb.`);
+    showNudge('needCenter', touchSticksOn() ? `Let go of both sticks, then push ${kb('thr', 1)} to climb.` : `Release the keys to center the sticks, then press ${kb('thr', 1)} to climb.`);
     return;
   }
   if (NUDGE.key === 'needCenter') hideNudge();
@@ -6553,7 +6630,8 @@ function updateNudge(dt) {
     const trying = Math.hypot(STK.lx, STK.ly, STK.rx, STK.ry) > 0.22;
     if (trying) {
       showNudge('motorsOff',
-        `<b>Motors are off!</b> Hold <kbd>T</kbd> for Auto Takeoff — or hold <kbd>X</kbd> (or <kbd>S</kbd>+<kbd>D</kbd> &amp; <kbd>↓</kbd>+<kbd>←</kbd>) to start manually.`,
+        touchSticksOn() ? '<b>Motors are off.</b> Hold <b>Takeoff</b>, or pull both sticks down and inward to start them by hand.'
+          : `<b>Motors are off!</b> Hold <kbd>T</kbd> for Auto Takeoff — or hold <kbd>X</kbd> (or <kbd>S</kbd>+<kbd>D</kbd> &amp; <kbd>↓</kbd>+<kbd>←</kbd>) to start manually.`,
         'Take Off', () => startAuto('takeoff'));
     }
   } else if (NUDGE.key === 'motorsOff') {
@@ -6731,7 +6809,7 @@ function startLesson(id) {
   $('#toasts').replaceChildren();
 }
 function restartLesson() { if (L.cur) startLesson(L.cur.id); }
-function exitLesson() { if (L.cur?.locked) D.locked = false; L.cur = null; $('#lesson').hidden = true; $('#lCscWrap').hidden = true; $('#lHintWrap').hidden = true; setCourse([]); rcHl = []; rcGhost = []; updateCamRail(); }
+function exitLesson() { if (L.cur?.locked) D.locked = false; if (L.cur?.gps === false) { D.gps = true; D.hold = null; } L.cur = null; $('#lesson').hidden = true; $('#lCscWrap').hidden = true; $('#lHintWrap').hidden = true; setCourse([]); rcHl = []; rcGhost = []; updateCamRail(); }
 function enterStep() { const s = L.cur.steps[L.step]; L.st.stepT = 0; L.st.hintShown = false; s.enter?.(); renderLesson(); }
 function renderLesson() {
   const n = L.cur.steps.length, s = L.cur.steps[L.step];
@@ -6863,14 +6941,15 @@ function friendlyCrashTitle(r) {
   return r || 'Bumped into something';
 }
 function showCrash() {
-  if (!D.crashed) return;
+  // The menu offers new flights itself, and an open panel shows this once it closes.
+  if (!D.crashed || APP.panel || !$('#menu').hidden) return;
   APP.paused = true;
-  const btnPrimary = L.cur
-    ? { label: 'Retry lesson (R)', cls: 'primary', fn: () => { L.retry = true; restartLesson(); } }
-    : RACE.active ? { label: 'Restart time trial (R)', cls: 'primary', fn: startRace }
+  const key = touchSticksOn() ? '' : ' (R)', btnPrimary = L.cur
+    ? { label: 'Retry lesson' + key, cls: 'primary', fn: () => { L.retry = true; restartLesson(); } }
+    : RACE.active ? { label: 'Restart time trial' + key, cls: 'primary', fn: startRace }
     : COACH.active
-      ? { label: 'Restart First Flight (R)', cls: 'primary', fn: startCoach }
-      : { label: 'Reset on Pad (R)', cls: 'primary', fn: () => { resetDrone(); APP.paused = false; } };
+      ? { label: 'Restart First Flight' + key, cls: 'primary', fn: startCoach }
+      : { label: 'Reset on Pad' + key, cls: 'primary', fn: () => { resetDrone(); APP.paused = false; } };
   showModal({
     eyebrow: 'No worries — that\'s what practice is for', title: friendlyCrashTitle(D.crashReason),
     body: `<p>${crashTip(D.crashReason)}</p>`,
@@ -6917,7 +6996,7 @@ function toggleMenu(force) {
     nextMenuDraw = 0;
     pauseFlight();
     modalClose(); $('#menu').hidden = false; $('#app').classList.add('menu-open'); refreshMenu(); }
-  else closeMenu();
+  else { closeMenu(); showCrash(); }
 }
 function closeMenu() {
   const menu = $('#menu'), was = !menu.hidden, app = $('#app');
@@ -6934,6 +7013,8 @@ function closeMenu() {
 function withPlace(key, fn) {
   const P = PLACES[key] || PLACES.valley; if (WORLD.groups[P.world] && WORLD.warm?.[P.world]) { fn(); return; }
   const L2 = $('#loader'); L2.querySelector('img').src = $(`#placeList [data-place="${key}"] img`)?.src || ''; L2.querySelector('b').textContent = P.name; L2.className = ''; L2.hidden = false;
+  // Dialogs sit in the browser's top layer and would cover this picture.
+  $('#places').close(); $('#training').close();
   setTimeout(async () => {
     try { goPlace(key); await renderer.compileAsync(scene, cam); } catch (e) { console.warn(e); }
     (WORLD.warm ||= { valley: true })[P.world] = true; fn(); setTimeout(() => { L2.className = 'out'; setTimeout(() => { L2.hidden = true; }, 600); }, 350);
@@ -6983,7 +7064,7 @@ function refreshMenu() {
     LESSONS.slice(a, b).forEach((l, k) => {
       const i = a + k, li = document.createElement('li'); li.className = S.done[l.id] ? 'done' : l === nx ? 'next' : '';
       const won = S.done[l.id] ? Math.max(1, S.stars?.[l.id] || 1) : 0;
-      li.innerHTML = `<button id="les-${l.id}" title="${l.sum.replace(/"/g, '&quot;')}">${MANEUVERS[l.id]}<span class="t">${l.title}</span><span class="n">Lesson ${i + 1}${won ? `, ${fmtT(S.best[l.id])}` : ''}</span><span class="ok" ${won ? `aria-label="${won} of 3 stars"` : ''}>${won ? '★'.repeat(won) + '☆'.repeat(3 - won) : l === nx ? 'Next' : ''}</span></button>`;
+      li.innerHTML = `<button id="les-${l.id}" title="${l.sum.replace(/"/g, '&quot;')}">${MANEUVERS[l.id]}<span class="t">${l.title}</span><span class="n">Lesson ${i + 1}${won && S.best[l.id] ? `, ${fmtT(S.best[l.id])}` : ''}</span><span class="ok" ${won ? `aria-label="${won} of 3 stars"` : ''}>${won ? '★'.repeat(won) + '☆'.repeat(3 - won) : l === nx ? 'Next' : ''}</span></button>`;
       li.querySelector('button').onclick = () => { initAudio(); withPlace(l.place || 'valley', () => startLesson(l.id)); }; ol.appendChild(li);
     });
   }
@@ -7019,7 +7100,7 @@ $('#btnStart').addEventListener('click', () => {
 });
 $('#btnResume').addEventListener('click', () => { initAudio(); closeMenu(); });
 $('#lRestart').addEventListener('click', restartLesson);
-$('#lExit').addEventListener('click', () => { exitLesson(); toast('Free flight'); });
+$('#lExit').addEventListener('click', () => { const noGps = !D.gps; exitLesson(); toast(noGps ? 'Free flight, GPS is back on' : 'Free flight'); });
 addEventListener('resize', () => { hud.segW = 0; UI.slide($('#todPick'), b => b.dataset.tod === S.tod); });
 $('#pClose').addEventListener('click', closePanel);
 $('#panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); });
@@ -7094,7 +7175,7 @@ const PANELS = {
     <label class="chk"><input type="checkbox" id="s-hints" ${S.hints ? 'checked' : ''}><span>Stick hints in lessons and on the remote</span></label>
     <label class="chk"><input type="checkbox" id="s-showRC" ${S.showRC ? 'checked' : ''}><span>Show the 3D remote on screen</span></label>
   </div>
-  <div class="row-btns"><button class="btn" id="s-reset">Reset lesson progress</button></div>`,
+  <div class="row-btns" id="s-resetRow"><button class="btn" id="s-reset">Reset lesson progress</button></div>`,
   guide: () => `
   <h3>Before every flight</h3>
   <ol><li>Check the propellers for chips or cracks and make sure each one is locked on its correct motor (marked and unmarked props).</li>
@@ -7165,14 +7246,26 @@ const PANELS_BIND = {
     }
     for (const k of ['wind', 'rthAlt', 'maxAlt', 'sensitivity', 'expo', 'volume']) {
       const e = $('#s-' + k); if (!e) continue;
-      e.oninput = () => { set(k, +e.value); const v = $('#v-' + k); if (v) v.textContent = fmtVal(k, +e.value); };
+      e.oninput = () => {
+        set(k, +e.value);
+        // Like DJI Fly: the Return Home altitude cannot be above the altitude limit.
+        if ((k === 'rthAlt' || k === 'maxAlt') && S.rthAlt > S.maxAlt) { set('rthAlt', S.maxAlt); $('#s-rthAlt').value = S.rthAlt; refreshSliders(); }
+        const v = $('#v-' + k); if (v) v.textContent = fmtVal(k, S[k]);
+      };
     }
     $('#s-tod').value = S.tod; $('#s-tod').onchange = e => chooseTod(e.target.value);
     for (const k of ['pip', 'voice', 'hints', 'showRC', 'trail', 'guide']) {
       const e = $('#s-' + k); if (!e) continue;
       e.onchange = () => { set(k, e.checked); if (k === 'showRC') applyLayout(); };
     }
-    $('#s-reset').onclick = () => { S.done = {}; S.best = {}; S.stars = {}; S.race = {}; saveS(); refreshMenu(); toast('Lesson progress cleared'); };
+    const row = $('#s-resetRow'), first = $('#s-reset');
+    first.disabled = !Object.keys(S.done).length && !S.race.best;
+    first.onclick = () => {
+      row.innerHTML = '<p>Clear all lesson stars, best times and the time trial record? This cannot be undone.</p><button class="btn" id="s-keep">Keep my progress</button><button class="btn danger" id="s-clear">Clear everything</button>';
+      $('#s-clear').onclick = () => { S.done = {}; S.best = {}; S.stars = {}; S.race = {}; saveS(); refreshMenu(); row.innerHTML = '<p role="status">Lesson progress cleared.</p>'; };
+      $('#s-keep').onclick = () => { row.replaceChildren(first); first.focus(); };
+      $('#s-keep').focus(); row.scrollIntoView({ block: 'nearest' });
+    };
   },
   controls() {
     $('#btnLaunchCoach')?.addEventListener('click', () => { closePanel(); initAudio(); startCoach(); });
@@ -7181,6 +7274,7 @@ const PANELS_BIND = {
   },
   photos() {
     $('#pTitle').textContent = 'Gallery';
+    $$('.gallery a[download]').forEach(a => a.addEventListener('click', () => { const m = [...clips, ...APP.photos].find(x => x.name === a.download); if (m) m.kept = true; }));
     $$('.gallery img').forEach(img => img.onclick = () => { $('#bigPhoto').innerHTML = `<img src="${img.src}" alt="Enlarged photo">`; $('#bigPhoto').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     const observer = new MutationObserver(() => {
       if (!$('#panel').hidden) return;
@@ -7190,17 +7284,29 @@ const PANELS_BIND = {
     observer.observe($('#panel'), { attributes: true, attributeFilter: ['hidden'] });
   }
 };
-let resumeAfterPanel = false;
+let resumeAfterPanel = false, panelOpener = null;
+// Keep Tab inside the dialog on top.
+addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const box = !$('#modal').hidden ? $('#modal') : !$('#panel').hidden ? $('#panel') : null; if (!box) return;
+  const stops = [...box.querySelectorAll('button,a[href],input,select,video,[tabindex="0"]')].filter(x => !x.disabled && x.offsetParent), first = stops[0], end = stops.at(-1);
+  if (!box.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : end)) { e.preventDefault(); (e.shiftKey ? end : first)?.focus(); }
+});
 function openPanel(k) {
+  const was = APP.panel;
   if (!APP.panel) {
+    panelOpener = document.activeElement;
     resumeAfterPanel = !APP.paused;
     if (resumeAfterPanel) pauseFlight();
   }
-  $('#pTitle').textContent = { controls: 'Controls', settings: 'Settings', guide: 'Field guide', photos: 'Gallery', about: 'About' }[k]; $('#pBody').innerHTML = PANELS[k](); PANELS_BIND[k]?.(); $('#panel').hidden = false; APP.panel = k; $('#pBody').scrollTop = 0; }
+  $('#pTitle').textContent = { controls: 'Controls', settings: 'Settings', guide: 'Field guide', photos: 'Gallery', about: 'About' }[k]; $('#pBody').innerHTML = PANELS[k](); PANELS_BIND[k]?.(); $('#panel').hidden = false; APP.panel = k; $('#pBody').scrollTop = 0; if (was !== k) $('#pBody').focus({ preventScroll: true }); }
 function closePanel() {
+  if ($('#panel').hidden) return;
   $('#panel').hidden = true; APP.panel = null;
   if (resumeAfterPanel && $('#menu').hidden && $('#modal').hidden) APP.paused = false;
-  resumeAfterPanel = false;
+  if (APP.lost) graphicsLost(); else if (resumeAfterPanel && D.crashed) showCrash();
+  if (resumeAfterPanel) document.activeElement?.blur(); else if (panelOpener?.isConnected) panelOpener.focus();
+  resumeAfterPanel = false; panelOpener = null;
 }
 function updateAxesLive() {
   const box = $('#axesLive'); if (!box) return;
@@ -7279,15 +7385,29 @@ function resize() {
 }
 addEventListener('resize', resize);
 
+/* ---------- the graphics driver can reset under any page: say so instead of showing a black screen ---------- */
+function graphicsLost() {
+  APP.lost = true; APP.paused = true;
+  const media = APP.photos.length + clips.length;
+  showModal({
+    eyebrow: 'Your progress is saved', title: 'The graphics card stopped responding',
+    body: `<p>The browser lost its connection to the graphics card, often after sleep or a driver update. Reload to keep flying.${media ? ' Download anything you want from the gallery first.' : ''}</p>`,
+    buttons: [{ label: 'Reload', cls: 'primary', fn: () => location.reload() }, ...(media ? [{ label: 'Open gallery', fn: () => openPanel('photos') }] : [])]
+  });
+}
+glCanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (VIEW.clean) setCleanView(false); pauseFlight(); if (!APP.panel) graphicsLost(); else APP.lost = true; });
+
 /* ---------- photos ---------- */
 const clips = [];
 let recording = null;
 document.addEventListener('visibilitychange', () => { if (document.hidden && recording) stopRec(); });
 function saveMedia(list, blob, ext, limit) {
-  list.unshift({ url: URL.createObjectURL(blob), name: `mavic-${Date.now()}.${ext}` });
+  list.unshift({ url: URL.createObjectURL(blob), name: `mavic-${Date.now()}.${ext}`, kept: !!L.cur }); // lesson shots are practice
   if (list.length > limit) URL.revokeObjectURL(list.pop().url);
   if (APP.panel === 'photos') openPanel('photos');
 }
+// Photos and clips live in this tab only, so ask before a free-flight shot is lost.
+addEventListener('beforeunload', e => { if (!APP.lost && [...clips, ...APP.photos].some(m => !m.kept)) e.preventDefault(); });
 function captureGimbal(ctx) {
   // Render only the pixels needed, then copy before the main view overwrites the framebuffer.
   const { width, height } = ctx.canvas;

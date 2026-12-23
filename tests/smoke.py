@@ -1,7 +1,8 @@
 """Run the built trainer offline in Chrome. See README for prerequisites.
 
-Run everything, or name the parts you want: python tests/smoke.py desktop places coach touch
+Run everything, or name the parts you want: python tests/smoke.py desktop places coach touch saved recovery layout
 """
+import json
 import sys
 from pathlib import Path
 
@@ -241,13 +242,116 @@ def touch_flight(page):
     print("Passed mobile lesson progression, takeoff and landscape stick input.")
 
 
+def saved_settings(browser, errors):
+    # Whatever is in storage, the simulator opens, flies, and keeps the progress that is still readable.
+    cases = {
+        "damaged": {"done": None, "stars": 5, "best": [], "race": None, "gp": {"lx": None}, "stickMode": "9", "sensitivity": "abc", "expo": None, "place": "mars", "units": "km"},
+        "first release": {"avoid": False, "stickMode": 1, "units": "ft", "done": {"remote": True}, "best": {"remote": 41.5}},
+        "race record": {"race": {"best": 44.1, "splits": [1.5, 3], "ghost": [0, 1, 2, 3]}, "stars": {"hover": 3}, "done": {"hover": 1}},
+        "not json": "{oops",
+    }
+    seen = {}
+    for name, saved in cases.items():
+        page = browser.new_page(viewport={"width": 800, "height": 600}, offline=True)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(f"localStorage.setItem('mavic3-trainer-v1', {json.dumps(saved if isinstance(saved, str) else json.dumps(saved))})")
+        page.goto(URL + "?debug")
+        page.wait_for_function("window.__T && !document.querySelector('#btnFree').disabled", timeout=60000)
+        seen[name] = page.evaluate("""() => {
+          const t = __T; t.startFree(); Object.assign(t.D, {airborne: true, motors: true, spool: 1}); t.D.pos.y = 9; t.keys.add('ArrowUp');
+          for (let i = 0; i < 60; i++) t.update(1/60, i/60);
+          const S = t.S; return {flies: Number.isFinite(t.D.pos.z), mode: S.stickMode, avoid: S.avoid, units: S.units, done: S.done, best: S.best, race: S.race.best, text: document.querySelector('#lessonList').textContent.includes('NaN')};
+        }""")
+        page.close()
+    assert all(s["flies"] and not s["text"] for s in seen.values()), seen
+    assert seen["damaged"]["mode"] == 2 and seen["damaged"]["done"] == {} and seen["damaged"]["units"] == "m", seen
+    old = seen["first release"]
+    assert old["mode"] == 1 and old["avoid"] == "off" and old["units"] == "ft" and old["best"] == {"remote": 41.5}, old
+    assert seen["race record"]["race"] == 44.1 and seen["race record"]["done"] == {"hover": True}, seen
+    print("Passed damaged, old and unreadable saved settings.")
+
+
+def recovery(page):
+    visible = """() => ({menu: !document.querySelector('#menu').hidden, panel: !document.querySelector('#panel').hidden,
+      modal: !document.querySelector('#modal').hidden, paused: __T.APP.paused})"""
+    fly = """() => { const t = __T; t.S.wind = 0; t.startFree(); Object.assign(t.D, {airborne: true, motors: true, spool: 1, homeSet: true}); t.D.pos.y = 4; }"""
+    crash = """() => { __T.D.vel.y = -9; for (let i = 0; i < 90 && !__T.D.crashed; i++) __T.update(1/60, i/60); return __T.D.crashed; }"""
+    # Browser shortcuts never leave a stick pushed.
+    page.evaluate(fly)
+    assert page.evaluate("""() => { __T.keys.add('KeyW');
+      for (const m of ['metaKey', 'ctrlKey', 'altKey']) dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyD', [m]: true}));
+      return [...__T.keys]; }""") == []
+    # Return Home still comes home when its altitude is set above the altitude limit.
+    home = page.evaluate("""() => { const t = __T, D = t.D; t.S.rthAlt = 100; t.S.maxAlt = 30; D.pos.set(80, 20, -40);
+      dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyH'})); for (let i = 0; i < 70; i++) t.update(1/60, i/60); dispatchEvent(new KeyboardEvent('keyup', {code: 'KeyH'}));
+      let top = 0; for (let i = 0; i < 60 * 90 && D.airborne; i++) { t.update(1/60, i/60); top = Math.max(top, D.pos.y); }
+      t.S.rthAlt = 50; t.S.maxAlt = 120; return [D.airborne, D.crashed, top < 31, Math.hypot(D.pos.x, D.pos.z) < 1]; }""")
+    assert home == [False, False, True, True], home
+    # Leaving the no-GPS lesson gives GPS back.
+    page.evaluate("() => { __T.startLesson('atti'); }")
+    assert not page.evaluate("__T.D.gps")
+    page.click("#lExit")
+    assert page.evaluate("__T.D.gps")
+    # A crash waits its turn behind the menu and behind Help, then offers a retry that works.
+    page.evaluate(fly)
+    assert page.evaluate(crash)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(2000)
+    assert page.evaluate(visible) == {"menu": True, "panel": False, "modal": False, "paused": True}
+    page.keyboard.press("Escape")
+    assert page.evaluate(visible) == {"menu": False, "panel": False, "modal": True, "paused": True}
+    page.keyboard.press("r")
+    assert page.evaluate(visible)["paused"] is False and not page.evaluate("__T.D.crashed")
+    page.evaluate(fly)
+    page.evaluate(crash)
+    page.click("#btnHelp")
+    page.wait_for_timeout(2000)
+    assert page.evaluate(visible)["modal"] is False
+    page.click("#pClose")
+    assert page.evaluate(visible)["modal"] is True
+    for _ in range(5):
+        page.keyboard.press("Tab")
+        assert page.evaluate("!!document.activeElement.closest('#modal')"), "focus left the dialog"
+    page.click("#mBtns .primary")
+    # Progress is cleared only after a second, explicit click.
+    page.evaluate("() => { __T.S.done = {remote: true}; }")
+    page.click("#btnMenu")
+    page.click('[data-panel="settings"]')
+    page.click("#s-reset")
+    assert page.evaluate("__T.S.done.remote") is True
+    page.click("#s-clear")
+    assert page.evaluate("Object.keys(__T.S.done).length") == 0
+    page.click("#pClose")
+    print("Passed shortcuts, Return Home limit, GPS recovery, crash dialogs and the reset question.")
+
+
+def layout(page):
+    # The flight buttons and readouts stay visible and separate at every common window size.
+    page.evaluate("() => { __T.startLesson('box1'); }")
+    for width, height in ((1920, 1080), (1366, 650), (1280, 720), (1024, 768), (1024, 600), (800, 600), (740, 900)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(400)
+        hits = page.evaluate("""() => {
+          const box = s => { const e = document.querySelector(s); if (!e || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return {s, l: r.left, t: r.top, r: r.right, b: r.bottom}; };
+          const all = ['#lesson', '#btnTakeoff', '#btnRth', '#btnPause', '#navmap', '#tele'].map(box).filter(Boolean), bad = [];
+          all.forEach((a, i) => { if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) bad.push(a.s + ' is off screen');
+            all.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) bad.push(a.s + ' covers ' + b.s); }); });
+          return bad; }""")
+        assert not hits, (width, height, hits)
+    print("Passed flight button and readout layout at seven window sizes.")
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         errors = []
         browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
         parts = {"desktop": [desktop_flight, control_response, braking], "places": [places],
-                 "coach": [coach_completes], "touch": [touch_flight]}
+                 "coach": [coach_completes], "touch": [touch_flight], "recovery": [recovery], "layout": [layout], "saved": []}
         for name in sys.argv[1:] or parts:
+            if name == "saved":
+                saved_settings(browser, errors)
+                assert not errors, errors[:2]
+                continue
             page = open_trainer(browser, errors, mobile=name == "touch")
             for check in parts[name]:
                 check(page)

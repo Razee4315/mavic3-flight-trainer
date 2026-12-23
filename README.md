@@ -90,7 +90,8 @@ Choose **Start first flight** for a guided takeoff, hover, ring and landing, or 
 | `site/pages.py` | Marketing website pages, structured data, `sitemap.xml`, and `robots.txt` |
 | `site/maneuvers.py` | Animated lesson diagrams shared by the simulator and the website |
 | `docs/` | Generated GitHub Pages site (`docs/app/` simulator + website + `docs/assets/`) |
-| `.github/workflows/ci.yml` | GitHub Actions CI (build, JS module syntax, HTML/SEO/asset & drift checks) |
+| `tests/smoke.py` | Browser tests that fly the built trainer offline in Chrome |
+| `.github/workflows/ci.yml` | GitHub Actions CI (build, JS module syntax, HTML/SEO/asset & drift checks, browser tests). Each run keeps the standalone trainer as an artifact |
 
 After editing `src/app.html` or `site/pages.py`, rebuild all generated outputs:
 
@@ -98,14 +99,14 @@ After editing `src/app.html` or `site/pages.py`, rebuild all generated outputs:
 python build.py
 ```
 
-For the optional offline browser test, install Chrome and the Python Playwright package, then run the following commands.
+GitHub Actions runs the browser tests on every pull request. To run them yourself, install Chrome and the Python Playwright package, then run the following commands.
 
 ```bash
 python -m pip install playwright
 python tests/smoke.py
 ```
 
-The test runs the first guided flight with keyboard input, starts all 16 lessons, checks speeds and stopping distances, and completes the remote tutorial with touch events in mobile emulation. It also loads downtown, checks that its traffic never overlaps, and flies seven lessons by doing only what the stick coach says. Name parts to run them separately, for example `python tests/smoke.py desktop places`.
+The test runs the first guided flight with keyboard input, starts all 16 lessons, checks speeds and stopping distances, and completes the remote tutorial with touch events in mobile emulation. It also loads downtown, checks that its traffic never overlaps, and flies seven lessons by doing only what the stick coach says. The remaining parts cover damaged or old saved settings, crash and Return Home recovery, and the layout at seven window sizes. Name parts to run them separately, for example `python tests/smoke.py desktop places`.
 
 ## About
 
