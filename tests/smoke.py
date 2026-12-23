@@ -373,18 +373,37 @@ def recovery(page):
     print("Passed shortcuts, Return Home limit, GPS recovery, crash dialogs, the reset question and gamepad menus.")
 
 
+# The instruments slide in from the edges when a flight starts.
+SETTLED = "!document.querySelector('#app').classList.contains('hud-in')"
+OVERLAPS = """() => {
+  const box = s => { const e = document.querySelector(s); if (!e || !e.offsetParent || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return {s, l: r.left, t: r.top, r: r.right, b: r.bottom}; };
+  const all = ['#lesson', '#btnTakeoff', '#btnRth', '#btnPause', '#navmap', '#tele', '#touchL', '#touchR', '#touchTilt', '#btnCamToggle', '#btnShutter', '#btnView'].map(box).filter(Boolean), bad = [];
+  all.forEach((a, i) => { if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) bad.push(a.s + ' is off screen');
+    all.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) bad.push(a.s + ' covers ' + b.s); }); });
+  return bad; }"""
+
+
+def touch_layout(page):
+    # On phones and tablets the sticks, buttons, readouts and lesson card never cover each other, in flight or in Camera view.
+    for lesson, view in (("box1", "chase"), ("cine", "fpv")):
+        page.evaluate("([id, view]) => { __T.startLesson(id); Object.assign(__T.D, {airborne: true, motors: true, spool: 1}); __T.D.pos.y = 4; __T.setView(view); }", [lesson, view])
+        for width, height in ((320, 568), (568, 320), (360, 640), (412, 915), (844, 390), (768, 1024), (1024, 768), (1366, 1024)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_timeout(400)
+            page.wait_for_function(SETTLED)
+            hits = page.evaluate(OVERLAPS)
+            assert not hits, (lesson, width, height, hits)
+    print("Passed touch layout on phones and tablets.")
+
+
 def layout(page):
     # The flight buttons and readouts stay visible and separate at every common window size.
     page.evaluate("() => { __T.startLesson('box1'); }")
     for width, height in ((1920, 1080), (1366, 650), (1280, 720), (1024, 768), (1024, 600), (800, 600), (740, 900), (640, 360)):
         page.set_viewport_size({"width": width, "height": height})
         page.wait_for_timeout(400)
-        hits = page.evaluate("""() => {
-          const box = s => { const e = document.querySelector(s); if (!e || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return {s, l: r.left, t: r.top, r: r.right, b: r.bottom}; };
-          const all = ['#lesson', '#btnTakeoff', '#btnRth', '#btnPause', '#navmap', '#tele'].map(box).filter(Boolean), bad = [];
-          all.forEach((a, i) => { if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) bad.push(a.s + ' is off screen');
-            all.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) bad.push(a.s + ' covers ' + b.s); }); });
-          return bad; }""")
+        page.wait_for_function(SETTLED)
+        hits = page.evaluate(OVERLAPS)
         assert not hits, (width, height, hits)
     print("Passed flight button and readout layout at eight window sizes.")
 
@@ -394,7 +413,7 @@ if __name__ == "__main__":
         errors = []
         browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
         parts = {"desktop": [desktop_flight, control_response, braking], "places": [places],
-                 "coach": [coach_completes], "touch": [touch_flight], "recovery": [recovery], "layout": [layout], "saved": []}
+                 "coach": [coach_completes], "touch": [touch_flight, touch_layout], "recovery": [recovery], "layout": [layout], "saved": []}
         for name in sys.argv[1:] or parts:
             if name == "saved":
                 saved_settings(browser, errors)

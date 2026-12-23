@@ -107,7 +107,7 @@ python -m pip install playwright
 python tests/smoke.py
 ```
 
-The test runs the first guided flight with keyboard input, starts all 16 lessons, checks speeds and stopping distances, and completes the remote tutorial with touch events in mobile emulation. It also loads downtown, checks that its traffic never overlaps, and flies eleven lessons by doing only what the stick coach says. The remaining parts cover damaged or old saved settings, crash and Return Home recovery, and the layout at eight window sizes. Name parts to run them separately, for example `python tests/smoke.py desktop places`.
+The test runs the first guided flight with keyboard input, starts all 16 lessons, checks speeds and stopping distances, and completes the remote tutorial with touch events in mobile emulation. It also loads downtown, checks that its traffic never overlaps, and flies eleven lessons by doing only what the stick coach says. The remaining parts cover damaged or old saved settings, crash and Return Home recovery, and the layout at eight window sizes and on eight phones and tablets. Name parts to run them separately, for example `python tests/smoke.py desktop places`.
 
 ## About
 

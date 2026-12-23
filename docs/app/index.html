@@ -264,6 +264,7 @@ b{font-weight:600;color:#fff}
 #app:has(#rec:not([hidden])) #toasts{margin-top:24px}
 .rl .to{display:none}
 .rl.side .to{display:block;position:absolute;top:50%;height:1px;width:var(--w);background:rgba(255,255,255,.5);transform:rotate(var(--a));pointer-events:none}
+.rl.side.hl .to{height:2px;margin-top:-1px;background:var(--amber)}
 .rl.side.l .to{left:100%;transform-origin:left}.rl.side.r .to{right:100%;transform-origin:right}
 .rl.hl{color:#fff;border-color:var(--amber);background:rgba(36,24,6,.92);box-shadow:0 0 0 2px rgba(245,165,36,.28),0 4px 12px rgba(0,0,0,.5)}
 .rl.hov{color:#fff;border-color:rgba(63,208,255,.75);background:rgba(8,22,30,.92)}
@@ -863,9 +864,22 @@ input[type=range]{accent-color:var(--amber)}
   #app:not(.touch-ui) #leftrail{bottom:calc(134px + var(--sb))}
   #app:not(.touch-ui) #lesson{max-height:calc(100vh - 262px)}
 }
+/* Tablets: the touch sticks own the lower corners, so the readouts, tilt slider and flight buttons move clear of them. */
+@media(min-width:721px) and (min-height:531px){
+  #app.touch-ui #leftrail{top:auto;bottom:calc(212px + var(--sb));transform:none;flex-direction:row;gap:18px}
+  #app.touch-ui #lesson{max-height:calc(100vh - 356px)}
+  #app.touch-ui #nav{left:calc(var(--sl) + 162px);bottom:calc(14px + var(--sb));flex-direction:row;align-items:flex-end}
+  #app.touch-ui #touchTilt{left:auto;right:calc(var(--sr) + 160px);transform:none}
+  #app.touch-ui #tiltSlider{width:74px}
+  #app.touch-ui #rcShowFloat{left:auto;right:calc(var(--sr) + 160px);bottom:calc(66px + var(--sb));transform:none}
+  #app.touch-ui.rc-visible #navmap{display:none}
+}
+@media(min-width:721px) and (max-width:899px) and (min-height:531px){#app.touch-ui #navmap{display:none}}
+@media(max-width:720px) and (max-height:600px) and (orientation:portrait){#app.touch-ui .rail{top:58%}}
+@media(max-height:350px){.tstick span{display:none}}
 @media(min-width:721px) and (min-height:531px) and (max-height:720px){#lesson{padding:11px 15px 12px}#lesson h2{font-size:18px;margin:2px 0 9px}}
 @media(min-width:721px) and (max-width:980px){#lesson{width:300px}}
-@media(max-width:720px) and (max-height:740px){.touch-ui .rail{top:52%}}
+@media(max-width:720px) and (max-height:740px) and (orientation:portrait){.touch-ui .rail{top:52%}}
 @media(min-width:721px) and (max-width:1100px){#app:has(#lesson:not([hidden])) #toasts,#app.coach-open #toasts{left:auto;right:var(--sr);transform:none;width:calc(100vw - 336px - 2*var(--sl) - 12px)}}
 @media(max-width:980px){#navmap{width:104px!important;height:104px!important}#tele{gap:6px 13px;padding:9px 11px}#tele b{font-size:17px}#todPick button span{display:none}}
 @media(max-width:720px),(max-height:530px){
@@ -1015,7 +1029,7 @@ input[type=range]{accent-color:var(--amber)}
   <div id="rec" hidden>● REC 00:00</div>
   <div id="photoCount" class="glass" hidden></div>
 
-  <div id="rcWrap" class="lbl-clean" aria-label="DJI RC-N1 remote controller, 3D. Drag the sticks, click the buttons."><div id="rcLabels"></div><button id="rcLabBtn" title="Cycle remote labels: Clean → All Labels → Off">All Labels</button><button id="rcToggle" title="Hide remote (M)">Hide [M]</button></div>
+  <div id="rcWrap" class="lbl-clean" aria-label="DJI RC-N1 remote controller, 3D. Drag the sticks, click the buttons."><div id="rcLabels"></div><button id="rcLabBtn" title="Cycle remote labels: Clean → All Labels → Off">All Labels</button><button id="rcToggle" title="Hide remote (M)">Hide<span class="key-tip"> [M]</span></button></div>
   <div id="keybar" class="glass" hidden>
     <div class="kb-grp"><span class="lbl" id="kbLblL">Up/Down · Turn</span><i class="kcap" data-k="KeyW">W</i><i class="kcap" data-k="KeyA">A</i><i class="kcap" data-k="KeyS">S</i><i class="kcap" data-k="KeyD">D</i></div>
     <div class="kb-sep"></div>
@@ -1024,7 +1038,7 @@ input[type=range]{accent-color:var(--amber)}
     <div class="kb-grp"><i class="kcap" data-k="Space">Space</i><span class="lbl">Hover</span></div>
     <button id="rcShow" title="Show 3D remote (M)">Show Remote [M]</button>
   </div>
-  <button id="rcShowFloat" class="btn glass" hidden>Show Remote [M]</button>
+  <button id="rcShowFloat" class="btn glass" hidden>Show Remote<span class="key-tip"> [M]</span></button>
   <div id="touchL" class="tstick" hidden><span id="tLlbl"></span><i></i></div>
   <div id="touchR" class="tstick" hidden><span id="tRlbl"></span><i></i></div>
   <div id="flash"></div>
@@ -5100,6 +5114,7 @@ let gimbalShown = 0, dialDrag = 0;
 
 /* ---------- HUD ---------- */
 const hud = { t: 0 };
+const fix1 = v => (Math.abs(v) < .05 ? 0 : v).toFixed(1); // never "-0.0"
 const MODE_BEG = { C: 'Cine · Slow ▾', N: 'Normal · Balanced ▾', S: 'Sport · Fast (No Sensors) ▾' };
 function statusOf() {
   if (D.crashed) return ['Aircraft crashed', 'crit'];
@@ -5202,8 +5217,8 @@ function updateHUD(dt) {
   const ftMins = ftStr === '∞' ? '∞' : (parseInt(ftStr.split(':')[0], 10) >= 1 ? `${parseInt(ftStr.split(':')[0], 10)}m` : '<1m');
   $('#flyTimeBeg').textContent = ftMins;
   const hh = D.pos.y - D.home.y, dd = Math.hypot(D.pos.x - D.home.x, D.pos.z - D.home.z);
-  $('#tH').textContent = U.d(hh).toFixed(1); $('#tD').textContent = U.d(dd).toFixed(dd < 100 ? 1 : 0);
-  $('#tHS').textContent = U.s(Math.hypot(D.vel.x, D.vel.z)).toFixed(1); $('#tVS').textContent = U.s(D.vel.y).toFixed(1);
+  $('#tH').textContent = fix1(U.d(hh)); $('#tD').textContent = U.d(dd).toFixed(dd < 100 ? 1 : 0);
+  $('#tHS').textContent = U.s(Math.hypot(D.vel.x, D.vel.z)).toFixed(1); $('#tVS').textContent = fix1(U.s(D.vel.y));
   $('#teleVS').hidden = beg && Math.abs(D.vel.y) <= 0.2;
   $$('.ud').forEach(e => e.textContent = U.ud()); $$('.us').forEach(e => e.textContent = U.us());
   $('#toLbl').textContent = D.airborne ? 'Land' : 'Takeoff';
@@ -5951,10 +5966,10 @@ function drawPhoneUI() {
   const hSp = Math.hypot(D.vel.x, D.vel.z);
   c.textAlign = 'left';
   const tItems = [
-    ['H', `${U.d(hh).toFixed(1)}${U.ud()}`],
+    ['H', `${fix1(U.d(hh))}${U.ud()}`],
     ['D', `${U.d(dd).toFixed(dd < 100 ? 1 : 0)}${U.ud()}`],
     ['H.S', `${U.s(hSp).toFixed(1)}`],
-    ['V.S', `${U.s(D.vel.y).toFixed(1)}`]
+    ['V.S', fix1(U.s(D.vel.y))]
   ];
   tItems.forEach(([k, v], i) => {
     const tx = 166 + (i % 2) * 130, ty = i < 2 ? h - 54 : h - 24;
@@ -6042,13 +6057,14 @@ function placeLabels(w, h) {
   }
   // On a small remote the turn and slide labels meet in the middle. Keep each pair on its own half.
   at.rtL.x = Math.min(at.rtL.x, w / 2 - at.rtL.half - 2); at.ltL.x = Math.min(at.ltL.x, at.rtL.x - at.rtL.half - at.ltL.half - 3);
+  at.capL.x = Math.min(at.capL.x, w / 2 - at.capL.half - 2); at.capR.x = Math.max(at.capR.x, w / 2 + at.capR.half + 2); // long names in modes 1 and 3
   at.ltR.x = Math.max(at.ltR.x, w / 2 + at.ltR.half + 2); at.rtR.x = Math.max(at.rtR.x, at.ltR.x + at.ltR.half + at.rtR.half + 3);
-  // With every label on, the button names would pile up over the sticks. Stack them beside the remote instead.
-  const beside = S.rcLabelMode === 'all';
+  // Button names would cover the very buttons they point at. Stack them beside the remote, each with a line.
+  const roomy = innerWidth > 980;
   for (const [side, ids] of [['l', ['rcDial', 'rcRth', 'rcMode', 'rcFn']], ['r', ['rcShutter', 'rcPower', 'rcPV']]]) {
     const step = Math.min(30, h * .11);
     ids.forEach((id, i) => {
-      const e = RC.labEls.find(x => x.dataset.a === id), L = side === 'l'; e.classList.toggle('side', beside); e.classList.toggle(side, beside); if (!beside) return;
+      const e = RC.labEls.find(x => x.dataset.a === id), L = side === 'l', beside = roomy && (S.rcLabelMode === 'all' || rcHl.includes(id)); e.classList.toggle('side', beside); e.classList.toggle(side, beside); if (!beside) return;
       _la.copy(RC.anchors[id]).project(rcCam);
       const x = L ? -at[id].half - 2 : w + at[id].half + 2, y = h * .07 + i * step, // above the readouts, clear of the sticks
         edge = L ? -2 : w + 2, dx = (_la.x + 1) / 2 * w - edge, dy = (1 - _la.y) / 2 * h - y;
