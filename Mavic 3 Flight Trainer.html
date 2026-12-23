@@ -7164,6 +7164,11 @@ function refreshMenu() {
   $('#hudChoice').value = S.hudMode; $('#stickChoice').value = S.stickMode;
   inputStatus();
 }
+// Another tab saved: take over its progress, or the next save here would erase it.
+addEventListener('storage', e => {
+  if (e.key !== SKEY || !e.newValue) return;
+  try { const other = readSettings(JSON.parse(e.newValue)); for (const k of ['done', 'best', 'stars', 'race']) S[k] = other[k]; refreshMenu(); } catch (err) { }
+});
 function inputStatus() { $('#inputStatus').innerHTML = `<span><i class="on"></i>Keyboard</span><span title="${GP.connected ? GP.id.replace(/"/g, '') : 'Press any button on a gamepad to connect it'}"><i class="${GP.connected ? 'on' : ''}"></i>Gamepad</span>${touchSticksOn() ? '<span><i class="on"></i>Touch</span>' : ''}`; }
 function setStickMode(m) { S.stickMode = m; saveS(); buildRC(); refreshMenu(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
 $('#stickChoice').onchange = e => setStickMode(+e.target.value);

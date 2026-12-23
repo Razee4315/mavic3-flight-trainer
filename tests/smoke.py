@@ -286,6 +286,24 @@ def saved_settings(browser, errors):
     print("Passed damaged, old and unreadable saved settings.")
 
 
+def two_tabs(browser):
+    # Lessons finished in one tab survive a setting changed in another, older tab.
+    context = browser.new_context(offline=True)
+    tabs = [context.new_page() for _ in range(2)]
+    for tab in tabs:
+        tab.route("**/*", lambda route: route.fulfill(path=str(Path(__file__).resolve().parents[1] / "Mavic 3 Flight Trainer.html"), content_type="text/html"))
+        tab.goto("http://trainer.test/app/?debug")
+        tab.wait_for_function("window.__T && !document.querySelector('#btnFree').disabled", timeout=60000)
+    change = "v => { const e = document.querySelector('#hudChoice'); e.value = v; e.dispatchEvent(new Event('change')); }"
+    tabs[1].evaluate("() => { __T.S.done.hover = true; __T.S.best.hover = 33; }")
+    tabs[1].evaluate(change, "pro")
+    tabs[0].wait_for_function("__T.S.done.hover === true")
+    tabs[0].evaluate(change, "beginner")
+    assert "33" in tabs[0].evaluate("JSON.stringify(JSON.parse(localStorage.getItem('mavic3-trainer-v1')).best)")
+    context.close()
+    print("Passed progress shared between two tabs.")
+
+
 def interrupted_download(browser, errors):
     # A connection that drops part way says so instead of loading forever.
     html = (Path(__file__).resolve().parents[1] / "Mavic 3 Flight Trainer.html").read_bytes()
@@ -418,6 +436,7 @@ if __name__ == "__main__":
             if name == "saved":
                 saved_settings(browser, errors)
                 interrupted_download(browser, errors)
+                two_tabs(browser)
                 assert not errors, errors[:2]
                 continue
             page = open_trainer(browser, errors, mobile=name == "touch")
