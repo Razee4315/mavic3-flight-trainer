@@ -491,6 +491,7 @@ b{font-weight:600;color:#fff}
 .tbl th{font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 .tbl td{color:var(--ink-2);font-variant-numeric:tabular-nums}
 .tbl td:first-child{color:var(--ink);font-weight:600}
+@media(max-width:600px){.tbl table{min-width:0;font-size:12.5px}.tbl th,.tbl td{padding:7px 5px;overflow-wrap:anywhere}.tbl th{font-size:11px;letter-spacing:0;text-transform:none;overflow-wrap:normal}}
 .form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 26px}
 .form label{display:flex;flex-direction:column;gap:6px;font:600 13px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .form label small{font:400 12.5px var(--f-body);letter-spacing:0;text-transform:none;color:var(--ink-3)}
@@ -873,6 +874,10 @@ input[type=range]{accent-color:var(--amber)}
   #app.touch-ui #tiltSlider{width:74px}
   #app.touch-ui #rcShowFloat{left:auto;right:calc(var(--sr) + 160px);bottom:calc(66px + var(--sb));transform:none}
   #app.touch-ui.rc-visible #navmap{display:none}
+}
+@media(min-width:721px) and (min-height:531px) and (max-height:800px){ /* one zoom button instead of the list, so the rail ends above the right stick */
+  #app.touch-ui #zoom{display:none}
+  #app.touch-ui #zoomCycle{display:grid;place-items:center;height:40px;width:40px;border:1px solid #ffffff63;border-radius:50%;color:#fff;font-weight:700}
 }
 @media(min-width:721px) and (max-width:899px) and (min-height:531px){#app.touch-ui #navmap{display:none}}
 @media(max-width:720px) and (max-height:600px) and (orientation:portrait){#app.touch-ui .rail{top:58%}}
@@ -7197,6 +7202,17 @@ const PANELS = {
     <div><b>CSC = Two-Stick Motor Start</b>Hold both sticks down-and-in (or hold X) to spin up motors manually.</div>
     <div><b>Gimbal = Stabilized Camera</b>Motorized mount that keeps video level and tilts up/down (Q / E).</div>
   </div>
+  ${touchSticksOn() ? `<h3>On this screen</h3>
+  <div class="tbl"><table><tbody>
+  <tr><td>Left stick</td><td>Drag up or down to ${axOf('thr') === 'ly' ? 'climb or descend' : 'fly forward or back'}, sideways to ${axOf('yaw') === 'lx' ? 'turn' : 'slide'}</td></tr>
+  <tr><td>Right stick</td><td>Drag up or down to ${axOf('thr') === 'ry' ? 'climb or descend' : 'fly forward or back'}, sideways to ${axOf('yaw') === 'rx' ? 'turn' : 'slide'}</td></tr>
+  <tr><td>Takeoff / Land</td><td>Hold for one second</td></tr>
+  <tr><td>Return</td><td>Hold for one second to fly home and land</td></tr>
+  <tr><td>Hover</td><td>Tap to stop at once, or to cancel Return and Land</td></tr>
+  <tr><td>Mode list at the top</td><td>Cine, Normal or Sport</td></tr>
+  <tr><td>Camera</td><td>Opens zoom, photo or video, the shutter and the tilt slider</td></tr>
+  <tr><td>Eye button</td><td>Next view: Chase, Camera, Pilot, Cinema</td></tr>
+  </tbody></table></div>` : ''}
   <h3>Keyboard, gamepad and mouse</h3>
   <div class="tbl"><table><thead><tr><th>On the real remote</th><th>Keyboard</th><th>Gamepad</th></tr></thead><tbody>
   <tr><td>Left stick (Up/Down &amp; Turn)</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Left stick</td></tr>

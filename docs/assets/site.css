@@ -142,6 +142,7 @@ tr:last-child td{border-bottom:0}
 th{font-size:13px;font-weight:600;color:var(--ink-3);background:var(--surface-2);white-space:nowrap}
 td{color:var(--ink-2)}
 td:first-child{color:var(--ink);font-weight:500}
+@media(max-width:600px){table{font-size:13px}th,td{padding:10px 5px}th{white-space:normal;font-size:11.5px}th:first-child,td:first-child{padding-left:10px}}
 .table-note{font-size:13.5px;color:var(--ink-3);margin-top:-4px}
 kbd{font:600 12.5px var(--mono);padding:2px 7px;border-radius:6px;border:1px solid var(--line);border-bottom-width:2px;background:var(--surface-2);color:var(--ink);white-space:nowrap}
 
