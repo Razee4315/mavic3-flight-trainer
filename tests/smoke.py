@@ -231,6 +231,14 @@ def touch_flight(page):
     hold("#btnTakeoff", 75)
     page.evaluate(STEP, 240)
     assert page.evaluate("__T.D.airborne && __T.D.agl > .8")
+    # The phone's Back button closes Help, then opens the menu. It never leaves a running flight.
+    page.tap("#btnHelp")
+    page.go_back()
+    page.wait_for_function("document.querySelector('#panel').hidden && !__T.APP.paused")
+    page.go_back()
+    page.wait_for_function("!document.querySelector('#menu').hidden && __T.APP.paused")
+    page.tap("#btnResume")
+    page.wait_for_function("!__T.APP.paused")
     page.set_viewport_size({"width": 844, "height": 390})
     page.tap("#btnClean")
     assert page.evaluate("__T.VIEW.clean && __T.VIEW.mode === 'fpv'")
@@ -269,6 +277,19 @@ def saved_settings(browser, errors):
     assert old["mode"] == 1 and old["avoid"] == "off" and old["units"] == "ft" and old["best"] == {"remote": 41.5}, old
     assert seen["race record"]["race"] == 44.1 and seen["race record"]["done"] == {"hover": True}, seen
     print("Passed damaged, old and unreadable saved settings.")
+
+
+def interrupted_download(browser, errors):
+    # A connection that drops part way says so instead of loading forever.
+    html = (Path(__file__).resolve().parents[1] / "Mavic 3 Flight Trainer.html").read_bytes()
+    for cut in (len(html) // 2, len(html) - 60000):
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.fulfill(body=html[:cut], content_type="text/html"))
+        page.goto("http://trainer.test/app/")
+        page.wait_for_function("document.querySelector('#bootStatus').textContent.includes('download stopped')", timeout=15000)
+        assert page.evaluate("[...document.querySelectorAll('.launch-nav button, .flight-actions button')].filter(b => !b.hidden).every(b => b.disabled)")
+        page.close()
+    print("Passed interrupted downloads.")
 
 
 def recovery(page):
@@ -370,6 +391,7 @@ if __name__ == "__main__":
         for name in sys.argv[1:] or parts:
             if name == "saved":
                 saved_settings(browser, errors)
+                interrupted_download(browser, errors)
                 assert not errors, errors[:2]
                 continue
             page = open_trainer(browser, errors, mobile=name == "touch")
