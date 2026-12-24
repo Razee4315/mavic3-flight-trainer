@@ -154,7 +154,7 @@ def layout(path, title, desc, body, schema=(), noindex=False, crumbs=None, lang=
 <meta name="twitter:image" content="{SITE}assets/img/og.jpg">
 <link rel="preload" href="{BASE}assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{BASE}assets/launch.css">
-<link rel="stylesheet" href="{BASE}assets/site.css">
+<link rel="stylesheet" href="{BASE}assets/site.css?v=2">
 <link rel="stylesheet" href="{BASE}assets/maneuvers.css">{ld_html}
 </head>
 <body class="{'landing' if not path else 'inside'}">
@@ -196,7 +196,7 @@ document.addEventListener('keydown',e=>{{if(e.key==='Escape' && nav.classList.co
 
 
 def home():
-    tabs = ''.join(f'<button data-clip="{k}" aria-pressed="{"true" if i == 0 else "false"}"><i></i>{n}</button>' for i, (k, n, _) in enumerate(reversed(PLACES)))
+    tabs = ''.join(f'<button data-clip="{k}" aria-pressed="{str(i == 0).lower()}"><img src="{BASE}assets/img/cover-{k}.webp" alt="" width="72" height="44">{n}</button>' for i, (k, n, _) in enumerate(PLACES))
     places = ''.join(f'<a href="{APP}?fly=free&amp;place={k}"><img src="{BASE}assets/video/{k}.webp" width="1280" height="720" loading="lazy" alt=""><h3>{n} {ICON["arrow"]}</h3><p>{t}</p></a>' for k, n, t in PLACES)
     wall, n = '', 0
     for _, _, ls in LESSONS:
@@ -204,18 +204,23 @@ def home():
             wall += f'<a href="{APP}?lesson={n + 1}">{maneuvers.svg(DRAWN[n])}<span>{esc(title)}</span></a>'; n += 1
     body = f'''
 <section class="flight-cover" aria-label="Flight trainer overview">
-  <div class="flight-art"><video id="reel" muted playsinline preload="auto" poster="{BASE}assets/video/city.webp" src="{BASE}assets/video/city.mp4" aria-hidden="true" tabindex="-1"></video></div>
+  <div class="flight-art" aria-hidden="true">
+    <img id="scene" src="{BASE}assets/img/cover-valley.webp" fetchpriority="high" width="1920" height="1080" alt="">
+    <video id="reel" muted playsinline preload="none" tabindex="-1"></video>
+  </div>
   <div class="flight-layout">
     <div class="flight-copy">
       <h1><span>Learn to fly</span><br><span>the Mavic 3.</span></h1>
-      <p>A free drone simulator in your browser. {COUNT} short lessons, a busy city, a lake and an alpine airfield. Nothing to install.</p>
+      <p>Practice your first takeoff, fly through gates and land on a rooftop. Get {COUNT} guided lessons free in your browser.</p>
       <div class="flight-actions">
         <a class="fly-button primary" href="{APP}?fly=coach">{ICON['play']}Start flying</a>
-        <a class="fly-button" href="{BASE}lessons/">{ICON['book']}See the lessons</a>
+        <a class="fly-button" id="free-flight" href="{APP}?fly=free&amp;place=valley" aria-label="Free flight at Alpine airfield">{ICON['launch']}Free flight</a>
       </div>
     </div>
     <div class="flight-base">
-      <div class="reel-tabs" role="group" aria-label="Footage from the simulator">{tabs}<button id="reel-play" aria-label="Pause footage"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button></div>
+      <div class="reel-tabs" role="group" aria-label="Choose a location for free flight" hidden>{tabs}
+        <button id="reel-play" aria-label="Play flight preview" title="Play flight preview">{ICON['play']}</button>
+      </div>
       <div class="devices" aria-label="Supported controls">
         <span>{ICON['keyboard']}Keyboard</span><span>{ICON['gamepad']}Gamepad</span><span>{ICON['touch']}Touch</span>
       </div>
@@ -224,9 +229,10 @@ def home():
 </section>
 <section class="try wrap" aria-label="Try the sticks">
   <div class="try-copy">
-    <h2>Two sticks,<br>four movements</h2>
-    <p class="lede">Drag them. Let go and the drone stops by itself, which is what the real one does when it has GPS.</p>
-    <ul id="moves"><li data-m="thr">Climb and descend</li><li data-m="yaw">Turn</li><li data-m="pit">Forward and back</li><li data-m="rol">Slide sideways</li></ul>
+    <h2>Try the controls</h2>
+    <p class="lede">Drag either stick or select one and use the keys below. Let go to watch the drone brake and hover.</p>
+    <ul id="moves"><li data-m="thr">Climb and descend <kbd>W / S</kbd></li><li data-m="yaw">Turn <kbd>A / D</kbd></li><li data-m="pit">Forward and back <kbd>↑ / ↓</kbd></li><li data-m="rol">Slide sideways <kbd>← / →</kbd></li></ul>
+    <a class="text-link" href="{APP}?lesson=1">Explore the RC-N1 remote {ICON['arrow']}</a>
   </div>
   <div class="try-stage">
     <canvas id="stage" width="1200" height="760" role="img" aria-label="A drone that responds to the two sticks below"></canvas>
@@ -239,24 +245,24 @@ def home():
   <div class="offline"><div><h3>Take it offline</h3><p>The whole simulator fits in one file of about 4 MB. Save it, open it in your browser, and fly without internet.</p></div><a class="btn" href="{APP}index.html" download="Mavic 3 Flight Trainer.html">Download the simulator</a></div>
 </section>
 <section class="course wrap">
-  <div class="course-head"><h2>{COUNT} lessons, each a few minutes long</h2><a class="text-link" href="{BASE}lessons/">What each one teaches {ICON['arrow']}</a></div>
+  <div class="course-head"><h2>{COUNT} guided flight lessons</h2><a class="text-link" href="{BASE}lessons/">What each one teaches {ICON['arrow']}</a></div>
   <div class="wall">{wall}</div>
 </section>
 <section class="tour wrap">
   <div>
-    <h2>Watch from anywhere</h2>
-    <p class="lede">Fly from behind the drone, look through its camera, or stand on the ground with the remote in your hands and look up at it.</p>
+    <h2>Inside the simulator</h2>
+    <p class="lede">Follow the coach on the 3D remote, fly behind the drone or frame a shot through its camera.</p>
     <div class="views" aria-label="Simulator previews">
-      <button data-image="ground" aria-pressed="true">From the ground</button>
+      <button data-image="remote" aria-pressed="true">Remote</button>
       <button data-image="flight" aria-pressed="false">Chase view</button>
       <button data-image="camera" aria-pressed="false">Camera view</button>
       <button data-image="lesson" aria-pressed="false">In a lesson</button>
     </div>
     <a class="text-link" href="{BASE}features/">Everything it simulates {ICON['arrow']}</a>
   </div>
-  <img id="tour-image" src="{BASE}assets/img/ground.webp" width="1440" height="900" loading="lazy" alt="From the ground in the simulator">
+  <img id="tour-image" src="{BASE}assets/img/remote.webp" width="1440" height="900" loading="lazy" alt="The RC-N1 remote with the flight mode switch highlighted">
 </section>
-<script src="{BASE}assets/tour.js" defer></script>'''
+<script src="{BASE}assets/tour.js?v=2" defer></script>'''
     schema = [
         {'@context': 'https://schema.org', '@type': 'WebSite', 'name': NAME, 'url': SITE},
         {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': NAME, 'url': SITE + 'app/',
@@ -269,7 +275,7 @@ def home():
     ]
     return layout('', 'Mavic 3 Simulator: Free Online Drone Flight Trainer',
                   f'Learn to fly the DJI Mavic 3 free in your browser or offline. {COUNT} guided lessons, a busy city, a lake and an alpine airfield. Keyboard, gamepad or touch.',
-                  body, schema, head=f'\n<link rel="preload" as="image" href="{BASE}assets/video/city.webp" fetchpriority="high">')
+                  body, schema, head=f'\n<link rel="preload" as="image" href="{BASE}assets/img/cover-valley.webp" fetchpriority="high">')
 
 
 def ukrainian():
