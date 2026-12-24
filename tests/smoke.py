@@ -1,7 +1,8 @@
 """Run the built trainer offline in Chrome. See README for prerequisites.
 
-Run everything, or name the parts you want: python tests/smoke.py desktop places coach touch
+Run everything, or name the parts you want: python tests/smoke.py desktop places coach touch saved recovery layout
 """
+import json
 import sys
 from pathlib import Path
 
@@ -80,6 +81,35 @@ def desktop_flight(page):
     print("Passed guided first flight, help, motor unlock and all 16 lesson starts.")
 
 
+def remote_and_sound(page):
+    # Test the real controls and decoders in the standalone page, including file://.
+    page.evaluate("__T.startLesson('remote')")
+    page.wait_for_function(SETTLED)
+    widths = []
+    for size in ("Auto", "Large", "Small"):
+        assert page.inner_text("#rcSize span") == size
+        widths.append(page.locator("#rcWrap").bounding_box()["width"])
+        page.click("#rcSize")
+    assert widths[1] > widths[0] > widths[2], widths
+    page.keyboard.down("w")
+    page.wait_for_function("__T.RC.movement.L.visible")
+    page.keyboard.up("w")
+    page.wait_for_function("!__T.RC.movement.L.visible")
+    for place in ("valley", "lake", "city"):
+        page.evaluate("place => { __T.S.place = place; __T.startFree(); }", place)
+        page.wait_for_function("place => __T.audio()?.loops[place]?.source.buffer.duration > 7", arg=place)
+        assert page.evaluate("!__T.APP.lost && !__T.renderer.getContext().isContextLost()")
+    assert page.evaluate("__T.audio().loops.rotor.source.buffer.duration > 2")
+    page.evaluate("""() => {
+      __T.S.place = 'valley'; __T.startFree();
+      __T.S.quality = 'low'; __T.applyQuality(); __T.tick(1/60,1);
+    }""")
+    assert not page.evaluate("__T.apron.mesh.visible")
+    page.evaluate("__T.S.quality = 'medium'; __T.applyQuality()")
+    page.wait_for_function("__T.apron.mesh.visible && __T.apron.mesh.count > 0")
+    print("Passed remote sizing, stick feedback, offline sound decoding and grass quality switching.")
+
+
 def control_response(page):
     # Compare equal real-time inputs at different rendering rates, in still air.
     results = page.evaluate("""() => {
@@ -153,25 +183,32 @@ def places(page):
 
 def coach_completes(page):
     # A pilot who only does what the stick coach says must be able to finish these lessons.
-    results = page.evaluate("""() => {
+    lessons = ["yaw", "box1", "box2", "nosein", "orbit", "eight", "roof", "rth", "cine", "street", "inspect"]
+    results = page.evaluate("""(ids) => {
       const pad = {axes: [0,0,0,0], buttons: Array.from({length: 17}, () => ({pressed: false, value: 0})), connected: true, id: 'test pad', index: 0};
       navigator.getGamepads = () => [pad];
       const t = __T, d = t.D, L = t.L, A = pad.axes, key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, {code}));
       const hold = code => { key('keydown', code); for (let i = 0; i < 66; i++) t.update(1/60, i/60); key('keyup', code); };
-      return ['yaw', 'box1', 'box2', 'nosein', 'roof', 'street', 'inspect'].map(id => {
+      return ids.map(id => {
         t.startLesson(id); let i = 0;
-        for (; i < 60 * 120 && L.cur && !d.crashed; i++) {
+        for (; i < 60 * 200 && L.cur && !d.crashed; i++) {
           A.fill(0); const s = L.cur.steps[L.step];
           if (/Take off|Lift off from/.test(s.title) && !d.airborne && !d.auto) { hold('KeyT'); continue; }
           if (/Bring it home/.test(s.title) && d.airborne && !d.auto) { hold('KeyH'); continue; }
           const hints = t.coachHint();
-          if (/^Photo/.test(s.title) && !hints.length && Math.hypot(d.vel.x, d.vel.z) < .4) L.cur.onPhoto();
+          // No stick to move: press the button the coach names, if it names one.
+          const named = !hints.length && !d.auto && d.airborne && Math.hypot(d.vel.x, d.vel.z) < .4 && t.coachSay().match(/(Press|Hold) <kbd>([A-Z])</);
+          if (/Cancel RTH/.test(s.title)) { key('keydown', 'Space'); key('keyup', 'Space'); t.update(1/60, 0); continue; }
+          if (/Switch to Cine/.test(s.title)) { key('keydown', 'Digit1'); key('keyup', 'Digit1'); t.update(1/60, 0); continue; }
+          if (named && named[2] === 'P') { t.tick(1/60, i/60); L.cur.onPhoto(); t.update(1/60, 0); continue; }
+          if (named && named[2] === 'H') { hold('KeyH'); continue; }
+          if (named) { key('keydown', 'Key' + named[2]); for (let k = 0; k < 6; k++) t.update(1/60, k/60); key('keyup', 'Key' + named[2]); continue; }
           for (const h of hints) { const o = h.s === 'L' ? 0 : 2; if (h.x) A[o] = h.x * .7; if (h.y) A[o + 1] = -h.y * .7; }
           t.update(1/60, i/60);
         }
         return [id, !L.cur && !d.crashed, d.crashed ? d.crashReason : Math.round(i / 60) + ' s'];
       });
-    }""")
+    }""", lessons)
     assert all(done for _, done, _ in results), results
     print("Passed coach-only flights:", ", ".join(f"{name} {note}" for name, _, note in results) + ".")
 
@@ -230,6 +267,14 @@ def touch_flight(page):
     hold("#btnTakeoff", 75)
     page.evaluate(STEP, 240)
     assert page.evaluate("__T.D.airborne && __T.D.agl > .8")
+    # The phone's Back button closes Help, then opens the menu. It never leaves a running flight.
+    page.tap("#btnHelp")
+    page.go_back()
+    page.wait_for_function("document.querySelector('#panel').hidden && !__T.APP.paused")
+    page.go_back()
+    page.wait_for_function("!document.querySelector('#menu').hidden && __T.APP.paused")
+    page.tap("#btnResume")
+    page.wait_for_function("!__T.APP.paused")
     page.set_viewport_size({"width": 844, "height": 390})
     page.tap("#btnClean")
     assert page.evaluate("__T.VIEW.clean && __T.VIEW.mode === 'fpv'")
@@ -241,13 +286,189 @@ def touch_flight(page):
     print("Passed mobile lesson progression, takeoff and landscape stick input.")
 
 
+def saved_settings(browser, errors):
+    # Whatever is in storage, the simulator opens, flies, and keeps the progress that is still readable.
+    cases = {
+        "damaged": {"done": None, "stars": 5, "best": [], "race": None, "gp": {"lx": None}, "stickMode": "9", "sensitivity": "abc", "expo": None, "place": "mars", "units": "km"},
+        "first release": {"avoid": False, "stickMode": 1, "units": "ft", "done": {"remote": True}, "best": {"remote": 41.5}},
+        "race record": {"race": {"best": 44.1, "splits": [1.5, 3], "ghost": [0, 1, 2, 3]}, "stars": {"hover": 3}, "done": {"hover": 1}},
+        "not json": "{oops",
+    }
+    seen = {}
+    for name, saved in cases.items():
+        page = browser.new_page(viewport={"width": 800, "height": 600}, offline=True)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(f"localStorage.setItem('mavic3-trainer-v1', {json.dumps(saved if isinstance(saved, str) else json.dumps(saved))})")
+        page.goto(URL + "?debug")
+        page.wait_for_function("window.__T && !document.querySelector('#btnFree').disabled", timeout=60000)
+        seen[name] = page.evaluate("""() => {
+          const t = __T; t.startFree(); Object.assign(t.D, {airborne: true, motors: true, spool: 1}); t.D.pos.y = 9; t.keys.add('ArrowUp');
+          for (let i = 0; i < 60; i++) t.update(1/60, i/60);
+          const S = t.S; return {flies: Number.isFinite(t.D.pos.z), mode: S.stickMode, avoid: S.avoid, units: S.units, done: S.done, best: S.best, race: S.race.best, text: document.querySelector('#lessonList').textContent.includes('NaN')};
+        }""")
+        page.close()
+    assert all(s["flies"] and not s["text"] for s in seen.values()), seen
+    assert seen["damaged"]["mode"] == 2 and seen["damaged"]["done"] == {} and seen["damaged"]["units"] == "m", seen
+    old = seen["first release"]
+    assert old["mode"] == 1 and old["avoid"] == "off" and old["units"] == "ft" and old["best"] == {"remote": 41.5}, old
+    assert seen["race record"]["race"] == 44.1 and seen["race record"]["done"] == {"hover": True}, seen
+    print("Passed damaged, old and unreadable saved settings.")
+
+
+def two_tabs(browser):
+    # Lessons finished in one tab survive a setting changed in another, older tab.
+    context = browser.new_context(offline=True)
+    tabs = [context.new_page() for _ in range(2)]
+    for tab in tabs:
+        tab.route("**/*", lambda route: route.fulfill(path=str(Path(__file__).resolve().parents[1] / "Mavic 3 Flight Trainer.html"), content_type="text/html"))
+        tab.goto("http://trainer.test/app/?debug")
+        tab.wait_for_function("window.__T && !document.querySelector('#btnFree').disabled", timeout=60000)
+    change = "v => { const e = document.querySelector('#hudChoice'); e.value = v; e.dispatchEvent(new Event('change')); }"
+    tabs[1].evaluate("() => { __T.S.done.hover = true; __T.S.best.hover = 33; }")
+    tabs[1].evaluate(change, "pro")
+    tabs[0].wait_for_function("__T.S.done.hover === true")
+    tabs[0].evaluate(change, "beginner")
+    assert "33" in tabs[0].evaluate("JSON.stringify(JSON.parse(localStorage.getItem('mavic3-trainer-v1')).best)")
+    context.close()
+    print("Passed progress shared between two tabs.")
+
+
+def interrupted_download(browser, errors):
+    # A connection that drops part way says so instead of loading forever.
+    html = (Path(__file__).resolve().parents[1] / "Mavic 3 Flight Trainer.html").read_bytes()
+    for cut in (len(html) // 2, len(html) - 60000):
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.fulfill(body=html[:cut], content_type="text/html"))
+        page.goto("http://trainer.test/app/")
+        page.wait_for_function("document.querySelector('#bootStatus').textContent.includes('download stopped')", timeout=15000)
+        assert page.evaluate("[...document.querySelectorAll('.launch-nav button, .flight-actions button')].filter(b => !b.hidden).every(b => b.disabled)")
+        page.close()
+    print("Passed interrupted downloads.")
+
+
+def recovery(page):
+    visible = """() => ({menu: !document.querySelector('#menu').hidden, panel: !document.querySelector('#panel').hidden,
+      modal: !document.querySelector('#modal').hidden, paused: __T.APP.paused})"""
+    fly = """() => { const t = __T; t.S.wind = 0; t.startFree(); Object.assign(t.D, {airborne: true, motors: true, spool: 1, homeSet: true}); t.D.pos.y = 4; }"""
+    crash = """() => { __T.D.vel.y = -9; for (let i = 0; i < 90 && !__T.D.crashed; i++) __T.update(1/60, i/60); return __T.D.crashed; }"""
+    # Browser shortcuts never leave a stick pushed.
+    page.evaluate(fly)
+    assert page.evaluate("""() => { __T.keys.add('KeyW');
+      for (const m of ['metaKey', 'ctrlKey', 'altKey']) dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyD', [m]: true}));
+      return [...__T.keys]; }""") == []
+    # Return Home still comes home when its altitude is set above the altitude limit.
+    home = page.evaluate("""() => { const t = __T, D = t.D; t.S.rthAlt = 100; t.S.maxAlt = 30; D.pos.set(80, 20, -40);
+      dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyH'})); for (let i = 0; i < 70; i++) t.update(1/60, i/60); dispatchEvent(new KeyboardEvent('keyup', {code: 'KeyH'}));
+      let top = 0; for (let i = 0; i < 60 * 90 && D.airborne; i++) { t.update(1/60, i/60); top = Math.max(top, D.pos.y); }
+      t.S.rthAlt = 50; t.S.maxAlt = 120; return [D.airborne, D.crashed, top < 31, Math.hypot(D.pos.x, D.pos.z) < 1]; }""")
+    assert home == [False, False, True, True], home
+    # Leaving the no-GPS lesson gives GPS back.
+    page.evaluate("() => { __T.startLesson('atti'); }")
+    assert not page.evaluate("__T.D.gps")
+    page.click("#lExit")
+    assert page.evaluate("__T.D.gps")
+    # A crash waits its turn behind the menu and behind Help, then offers a retry that works.
+    page.evaluate(fly)
+    # Same moment as the crash: on a slow machine the dialog could otherwise open first.
+    assert page.evaluate(f"() => {{ const hit = ({crash})(); dispatchEvent(new KeyboardEvent('keydown', {{code: 'Escape'}})); return hit; }}")
+    page.wait_for_timeout(2000)
+    assert page.evaluate(visible) == {"menu": True, "panel": False, "modal": False, "paused": True}
+    page.keyboard.press("Escape")
+    assert page.evaluate(visible) == {"menu": False, "panel": False, "modal": True, "paused": True}
+    page.keyboard.press("r")
+    assert page.evaluate(visible)["paused"] is False and not page.evaluate("__T.D.crashed")
+    page.evaluate(fly)
+    page.evaluate(f"() => {{ ({crash})(); document.querySelector('#btnHelp').click(); }}")
+    page.wait_for_timeout(2000)
+    assert page.evaluate(visible)["modal"] is False
+    page.click("#pClose")
+    assert page.evaluate(visible)["modal"] is True
+    for _ in range(5):
+        page.keyboard.press("Tab")
+        assert page.evaluate("!!document.activeElement.closest('#modal')"), "focus left the dialog"
+    page.click("#mBtns .primary")
+    # Progress is cleared only after a second, explicit click.
+    page.evaluate("() => { __T.S.done = {remote: true}; }")
+    page.click("#btnMenu")
+    page.click('[data-panel="settings"]')
+    page.click("#s-reset")
+    assert page.evaluate("__T.S.done.remote") is True
+    page.click("#s-clear")
+    assert page.evaluate("Object.keys(__T.S.done).length") == 0
+    page.click("#pClose")
+    # A gamepad alone can open flight school, change a setting and start a flight.
+    page.evaluate("""() => {
+      const pad = {axes: [0,0,0,0], buttons: Array.from({length: 17}, () => ({pressed: false, value: 0})), connected: true, id: 'test pad', index: 0}; navigator.getGamepads = () => [pad];
+      window.press = async i => { for (const on of [true, false]) { pad.buttons[i] = {pressed: on, value: +on}; await new Promise(r => setTimeout(r, 260)); } };
+      window.goTo = async id => { for (let i = 0; i < 60 && document.activeElement.id !== id; i++) await press(13); return document.activeElement.id === id; };
+    }""")
+    page.wait_for_function("document.querySelector('#inputStatus').innerHTML.includes('test pad')")
+    assert page.evaluate("goTo('btnShowLessons')")
+    page.evaluate("press(0)")
+    assert page.evaluate("document.querySelector('#training').open")
+    page.evaluate("press(1)")
+    assert not page.evaluate("document.querySelector('#training').open")
+    page.evaluate("document.querySelector('[data-panel=settings]').click()")
+    assert page.evaluate("goTo('s-wind')")
+    before = page.evaluate("__T.S.wind")
+    page.evaluate("press(15)")
+    assert page.evaluate("__T.S.wind") == before + 1
+    page.evaluate("press(1)")
+    assert page.evaluate("goTo('btnStart')")
+    page.evaluate("press(0)")
+    assert page.evaluate("__T.COACH.active && !__T.APP.paused")
+    print("Passed shortcuts, Return Home limit, GPS recovery, crash dialogs, the reset question and gamepad menus.")
+
+
+# The instruments slide in from the edges when a flight starts.
+SETTLED = "!document.querySelector('#app').classList.contains('hud-in')"
+OVERLAPS = """() => {
+  const box = s => { const e = document.querySelector(s); if (!e || !e.offsetParent || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return {s, l: r.left, t: r.top, r: r.right, b: r.bottom}; };
+  const all = ['#lesson', '#btnTakeoff', '#btnRth', '#btnPause', '#navmap', '#tele', '#touchL', '#touchR', '#touchTilt', '#btnCamToggle', '#btnShutter', '#btnView'].map(box).filter(Boolean), bad = [];
+  all.forEach((a, i) => { if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) bad.push(a.s + ' is off screen');
+    all.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) bad.push(a.s + ' covers ' + b.s); }); });
+  return bad; }"""
+
+
+def touch_layout(page):
+    # On phones and tablets the sticks, buttons, readouts and lesson card never cover each other, in flight or in Camera view.
+    for lesson, view in (("box1", "chase"), ("cine", "fpv")):
+        page.evaluate("([id, view]) => { __T.startLesson(id); Object.assign(__T.D, {airborne: true, motors: true, spool: 1}); __T.D.pos.y = 4; __T.setView(view); }", [lesson, view])
+        for width, height in ((320, 568), (568, 320), (360, 640), (412, 915), (844, 390), (768, 1024), (1024, 768), (1366, 1024)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_timeout(400)
+            page.wait_for_function(SETTLED)
+            assert not page.is_visible("#rcLabels kbd >> nth=0")
+            hits = page.evaluate(OVERLAPS)
+            assert not hits, (lesson, width, height, hits)
+    print("Passed touch layout on phones and tablets.")
+
+
+def layout(page):
+    # The flight buttons and readouts stay visible and separate at every common window size.
+    page.evaluate("() => { __T.startLesson('box1'); }")
+    for width, height in ((1920, 1080), (1366, 650), (1280, 720), (1024, 768), (1024, 600), (800, 600), (740, 900), (640, 360)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(400)
+        page.wait_for_function(SETTLED)
+        hits = page.evaluate(OVERLAPS)
+        assert not hits, (width, height, hits)
+    print("Passed flight button and readout layout at eight window sizes.")
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         errors = []
         browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
-        parts = {"desktop": [desktop_flight, control_response, braking], "places": [places],
-                 "coach": [coach_completes], "touch": [touch_flight]}
+        parts = {"desktop": [desktop_flight, control_response, braking], "places": [places, remote_and_sound],
+                 "coach": [coach_completes], "touch": [touch_flight, touch_layout], "recovery": [recovery], "layout": [layout], "saved": []}
         for name in sys.argv[1:] or parts:
+            if name == "saved":
+                saved_settings(browser, errors)
+                interrupted_download(browser, errors)
+                two_tabs(browser)
+                assert not errors, errors[:2]
+                continue
             page = open_trainer(browser, errors, mobile=name == "touch")
             for check in parts[name]:
                 check(page)

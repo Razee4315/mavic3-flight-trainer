@@ -342,6 +342,13 @@ jobs:
           print(f'Validated {len(pages)} HTML pages, SEO tags, JSON-LD, local assets, sitemap.xml, and robots.txt.')
           PY
 
+      - name: Keep the standalone trainer
+        uses: actions/upload-artifact@v4
+        with:
+          name: mavic3-flight-trainer
+          path: Mavic 3 Flight Trainer.html
+          if-no-files-found: error
+
       - name: Check committed build outputs are up-to-date
         run: |
           python - <<'PY'
@@ -383,3 +390,29 @@ jobs:
 
           print('All committed outputs in docs/ and Mavic 3 Flight Trainer.html are up-to-date.')
           PY
+
+  browser:
+    name: Browser tests (${{ matrix.parts }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        parts: ['desktop', 'coach', 'places', 'touch', 'saved', 'recovery layout']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (uses the Chrome already on the runner)
+        run: python -m pip install playwright==1.64.0
+
+      - name: Build
+        run: python build.py
+
+      - name: Fly the trainer offline in Chrome
+        run: python tests/smoke.py ${{ matrix.parts }}

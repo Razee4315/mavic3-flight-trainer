@@ -3,30 +3,43 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 document.documentElement.classList.add('js');
 
-/* ---------- hero footage: each clip fills its own tab, then the next one starts ---------- */
+/* Keep preview video off the network until the visitor asks to watch it. */
 const reel = $('#reel'), tabs = $$('.reel-tabs [data-clip]'), play = $('#reel-play');
-const folder = new URL('.', reel.src);
-let clip = 'city', wanted = !calm.matches, seen = true;
-const mark = () => tabs.forEach(b => { b.setAttribute('aria-pressed', b.dataset.clip === clip); if (b.dataset.clip !== clip) b.style.setProperty('--p', 0); });
-function run() {
-  if (wanted && seen && !document.hidden) reel.play().catch(() => {}); else reel.pause();
-  play.setAttribute('aria-label', wanted ? 'Pause footage' : 'Play footage');
-  play.querySelector('path').setAttribute('d', wanted ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M6 4l13 8-13 8z');
+const scene = $('#scene'), free = $('#free-flight'), folder = new URL('../video/', scene.src);
+const playShape = play.querySelector('path').getAttribute('d');
+let clip = tabs[0].dataset.clip;
+function playback(active) {
+  play.title = active ? 'Pause flight preview' : 'Play flight preview';
+  play.setAttribute('aria-label', play.title);
+  play.querySelector('path').setAttribute('d', active ? 'M6 5h4v14H6zm8 0h4v14h-4z' : playShape);
 }
-function show(name) {
-  clip = name; mark(); reel.classList.add('swap');
-  setTimeout(() => {
-    reel.poster = new URL(name + '.webp', folder); reel.src = new URL(name + '.mp4', folder); reel.load(); run();
-    reel.addEventListener('loadeddata', () => reel.classList.remove('swap'), { once: true });
-  }, calm.matches ? 0 : 260);
+function stopPreview() {
+  reel.pause();
+  reel.classList.remove('show');
+  playback(false);
 }
-tabs.forEach(b => b.onclick = () => show(b.dataset.clip));
-play.onclick = () => { wanted = !wanted; run(); };
-reel.onended = () => show(tabs[(tabs.findIndex(b => b.dataset.clip === clip) + 1) % tabs.length].dataset.clip);
-document.addEventListener('visibilitychange', run);
-new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(reel);
-(function fill() { if (reel.duration && !reel.paused) tabs.find(b => b.dataset.clip === clip)?.style.setProperty('--p', reel.currentTime / reel.duration); requestAnimationFrame(fill); })();
-clip = 'city'; mark(); run();
+tabs.forEach(button => button.onclick = () => {
+  stopPreview();
+  clip = button.dataset.clip;
+  for (const item of tabs) item.setAttribute('aria-pressed', item === button);
+  scene.src = button.querySelector('img').src;
+  const url = new URL(free.href);
+  url.searchParams.set('place', clip);
+  free.href = url.href;
+  free.setAttribute('aria-label', 'Free flight at ' + button.textContent);
+});
+play.onclick = () => {
+  if (!reel.paused) { reel.pause(); return; }
+  const src = new URL(clip + '.mp4', folder).href;
+  if (reel.src !== src || reel.error) reel.src = src;
+  reel.play().catch(error => { if (error.name !== 'AbortError') stopPreview(); });
+};
+reel.onplaying = () => { if (!reel.paused) { reel.classList.add('show'); playback(true); } };
+reel.onpause = () => playback(false);
+reel.onended = reel.onerror = stopPreview;
+document.addEventListener('visibilitychange', () => { if (document.hidden) reel.pause(); });
+new IntersectionObserver(([e]) => { if (!e.isIntersecting) reel.pause(); }).observe(reel);
+$('.reel-tabs').hidden = false;
 
 /* ---------- two sticks and a line-drawn drone ---------- */
 {
@@ -54,7 +67,7 @@ clip = 'city'; mark(); run();
     const k = code => keys.has(code) ? 1 : 0;
     if (keys.size) { stick.L = [k('KeyD') - k('KeyA'), k('KeyW') - k('KeyS')]; stick.R = [k('ArrowRight') - k('ArrowLeft'), k('ArrowUp') - k('ArrowDown')]; idle = 0; }
     else { if (!pads.L.held) stick.L = [0, 0]; if (!pads.R.held) stick.R = [0, 0]; }
-    if (idle > 2.2 && !calm.matches) { script = (script + dt) % total; let t = script; for (const m of demo) { if (t < m[0]) { if (m[1]) { const e = Math.sin(Math.PI * Math.min(1, t / m[0])) ** .6; stick[m[1]] = [m[2] * e, m[3] * e]; } break; } t -= m[0]; } }
+    if (idle > 2.2 && !calm.matches && !pads.L.held && !pads.R.held && !canvas.parentNode.contains(document.activeElement)) { script = (script + dt) % total; let t = script; for (const m of demo) { if (t < m[0]) { if (m[1]) { const e = Math.sin(Math.PI * Math.min(1, t / m[0])) ** .6; stick[m[1]] = [m[2] * e, m[3] * e]; } break; } t -= m[0]; } }
     const [yaw, thr] = stick.L, [rol, pit] = stick.R, ease = (a, b, r) => a + (b - a) * (1 - Math.exp(-dt * r));
     // The same idea as the simulator: lean first, accelerate because of the lean, level out to stop.
     d.vr = ease(d.vr, yaw * 1.7, 7); d.yaw += d.vr * dt; d.vy = ease(d.vy, thr * 1.7, 5); d.y = Math.min(3.1, Math.max(.55, d.y + d.vy * dt));
