@@ -81,6 +81,35 @@ def desktop_flight(page):
     print("Passed guided first flight, help, motor unlock and all 16 lesson starts.")
 
 
+def remote_and_sound(page):
+    # Test the real controls and decoders in the standalone page, including file://.
+    page.evaluate("__T.startLesson('remote')")
+    page.wait_for_function(SETTLED)
+    widths = []
+    for size in ("Auto", "Large", "Small"):
+        assert page.inner_text("#rcSize span") == size
+        widths.append(page.locator("#rcWrap").bounding_box()["width"])
+        page.click("#rcSize")
+    assert widths[1] > widths[0] > widths[2], widths
+    page.keyboard.down("w")
+    page.wait_for_function("__T.RC.movement.L.visible")
+    page.keyboard.up("w")
+    page.wait_for_function("!__T.RC.movement.L.visible")
+    for place in ("valley", "lake", "city"):
+        page.evaluate("place => { __T.S.place = place; __T.startFree(); }", place)
+        page.wait_for_function("place => __T.audio()?.loops[place]?.source.buffer.duration > 7", arg=place)
+        assert page.evaluate("!__T.APP.lost && !__T.renderer.getContext().isContextLost()")
+    assert page.evaluate("__T.audio().loops.rotor.source.buffer.duration > 2")
+    page.evaluate("""() => {
+      __T.S.place = 'valley'; __T.startFree();
+      __T.S.quality = 'low'; __T.applyQuality(); __T.tick(1/60,1);
+    }""")
+    assert not page.evaluate("__T.apron.mesh.visible")
+    page.evaluate("__T.S.quality = 'medium'; __T.applyQuality()")
+    page.wait_for_function("__T.apron.mesh.visible && __T.apron.mesh.count > 0")
+    print("Passed remote sizing, stick feedback, offline sound decoding and grass quality switching.")
+
+
 def control_response(page):
     # Compare equal real-time inputs at different rendering rates, in still air.
     results = page.evaluate("""() => {
@@ -409,6 +438,7 @@ def touch_layout(page):
             page.set_viewport_size({"width": width, "height": height})
             page.wait_for_timeout(400)
             page.wait_for_function(SETTLED)
+            assert not page.is_visible("#rcLabels kbd >> nth=0")
             hits = page.evaluate(OVERLAPS)
             assert not hits, (lesson, width, height, hits)
     print("Passed touch layout on phones and tablets.")
@@ -430,7 +460,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         errors = []
         browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
-        parts = {"desktop": [desktop_flight, control_response, braking], "places": [places],
+        parts = {"desktop": [desktop_flight, control_response, braking], "places": [places, remote_and_sound],
                  "coach": [coach_completes], "touch": [touch_flight, touch_layout], "recovery": [recovery], "layout": [layout], "saved": []}
         for name in sys.argv[1:] or parts:
             if name == "saved":

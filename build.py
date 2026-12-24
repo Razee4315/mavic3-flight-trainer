@@ -10,7 +10,7 @@ body = (ROOT / 'src' / 'app.html').read_text(encoding='utf-8')
 assets = ROOT / 'docs' / 'assets'
 def embed(file, mime):
     data = file.read_bytes()
-    if mime in ('text/javascript', 'image/svg+xml'):
+    if mime == 'image/svg+xml':
         data = data.replace(b'\r\n', b'\n')
     return 'data:' + mime + ';base64,' + base64.b64encode(data).decode('ascii')
 
@@ -23,12 +23,27 @@ for token, text in [('/* shared launch styles */', (assets / 'launch.css').read_
 for token, file, mime in [
     ('fonts/manrope.woff2', assets / 'fonts/manrope.woff2', 'font/woff2'),
     ('../docs/assets/logo.svg', assets / 'logo.svg', 'image/svg+xml'),
+    *((f'./sound/{name}.mp3', ROOT / f'src/sound/{name}.mp3', 'audio/mpeg') for name in ('rotor', 'valley', 'lake', 'city')),
     *((f'./textures/{name}.webp', ROOT / f'src/textures/{name}.webp', 'image/webp') for name in ('alpine', 'trees', 'grass', 'place-valley', 'place-lake', 'place-city')),
-    ('./vendor/three.module.min.js', ROOT / 'src/vendor/three.module.min.js', 'text/javascript'),
 ]:
     if token not in body:
         raise ValueError(f'Missing asset reference {token}')
     body = body.replace(token, embed(file, mime))
+
+# Keep the vendor module verbatim (including its license). HTML raw text
+# avoids base64 overhead and lets the server compress JavaScript normally.
+vendor = (ROOT / 'src/vendor/three.module.min.js').read_text(encoding='utf-8')
+if '</script' in vendor.lower() or '<!--' in vendor:
+    raise ValueError('Unsafe raw text in the bundled Three.js module')
+import_map = '<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>'
+if import_map not in body or "import * as THREE from 'three';" not in body:
+    raise ValueError('Missing Three.js import')
+body = body.replace(import_map, '<script type="text/plain" id="threeSource">' + vendor + '</script>')
+body = body.replace("import * as THREE from 'three';", """window.trainerLoaded = true;
+const threeSource = document.getElementById('threeSource');
+const moduleUrl = URL.createObjectURL(new Blob([threeSource.textContent], {type:'text/javascript'}));
+threeSource.remove();
+const THREE = await import(moduleUrl).finally(() => URL.revokeObjectURL(moduleUrl));""")
 head_end = body.index('</style>') + len('</style>')
 page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'

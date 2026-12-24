@@ -18,15 +18,17 @@
 
 ![Live launch view of the Mavic 3 on its pad](docs/assets/img/start.webp)
 
-| Downtown lesson | In flight | Camera view |
+| Remote tutorial | Downtown at dusk | Lakeside at golden hour |
 |---|---|---|
-| ![Flying a city street with the stick coach on screen](docs/assets/img/lesson-960.webp) | ![Chase view over the alpine airfield at golden hour](docs/assets/img/flight-960.webp) | ![Gimbal camera view over the lake](docs/assets/img/camera-960.webp) |
+| ![Learning the flight mode switch on the RC-N1](docs/assets/img/remote.webp) | ![Flying a city street with the stick coach on screen](docs/assets/img/lesson.webp) | ![Hovering over the shoreline beside the pier](docs/assets/img/lakeview.webp) |
 
 ## Features
 
 - **Three places to fly.** An **Alpine airfield** with a village, a **Lakeside** with a jetty and power line, and a busy **Downtown** where traffic obeys the signals, about 170 people walk the pavements, and cables hang across the street. Each can be flown by **day**, at **golden hour** or at **dusk** (`N`).
 - **Flight with weight.** The airframe leans, accelerates and flares with inertia. Full-speed Sport stops in about 30 m, fast vertical descents shake in their own rotor wash, and every motor has its own speed and sound.
 - **Four views.** Chase, Camera, **Pilot** (you stand on the ground with the remote in your hands, plus a spotting scope for a distant drone) and **Cinema**, which directs itself.
+- **Ground detail.** Grass bends in the prop wash. Ripples break up reflections at the lake. Downtown, watch the lights change and headlights sweep over the asphalt.
+- **Flight audio.** Motor sound follows thrust and distance. The soundscape changes from birds to water as you approach the lake. Use **Settings → Scenery sounds** to adjust the surroundings without turning down the motors or alerts.
 - **Time trial.** Fifteen gates, three medals and a ghost of your best flight.
 - **Beginner & DJI Fly Pro HUDs.** Start with plain-English readouts (*Height, Distance, Speed*) and an interactive **First-Flight Visual Coach**, then switch anytime to the **DJI Fly Pro** display (`H`, `D`, `H.S`, `V.S`, live voltage, satellite lock, and radar arcs).
 - **Simulated Mavic 3 flight modes.** **Cine** (`5 m/s`, `25°` max tilt), **Normal** (`15 m/s`, `30°` max tilt), and **Sport** (`21 m/s`, `35°` max tilt; `19 m/s` EU C1) with published climb (`1 / 6 / 8 m/s`) and descent (`1 / 6 / 6 m/s`) limits.
@@ -74,9 +76,11 @@ An on-screen stick coach always shows the next useful movement. Each lesson awar
 
 You can also drag the sticks directly on the 3D RC-N1 remote with a mouse, or use on-screen dual touch sticks on phones and tablets.
 
+On desktop, click **Auto** beneath the controller to cycle through **Large**, **Small** and **Auto**. Auto enlarges the controller during the remote tutorial. A turquoise arc follows each stick you move. The amber highlight shows which control the lesson is teaching.
+
 ## Run locally
 
-Open `Mavic 3 Flight Trainer.html` in Chrome, Edge, Safari, or Firefox. The standalone file includes Three.js, the font and the scenery textures. It works offline with WebGL enabled.
+Open `Mavic 3 Flight Trainer.html` in Chrome, Edge, Safari, or Firefox. The standalone file includes Three.js, the font, scenery textures and sound loops. It works offline with WebGL enabled.
 
 Choose **Start first flight** for a guided takeoff, hover, ring and landing, or **Free flight** to pick a place, the light and the wind. On a phone, use the two touch sticks and hold **Takeoff** for a second. **Help** pauses flight. Adjust **Control sensitivity** in Settings for a gentler or quicker response. In GPS mode, releasing the sticks commands braking. In the no-GPS lesson the drone still drifts with the wind. Use **Camera only** or `B` to hide the overlays. The two lower corners still respond to touch. Tap the picture or press `B` again to return. Graphics default to **Auto**, with manual overrides in Settings. Save any photos and clips you want to keep from the Gallery before closing or reloading the page.
 
@@ -86,6 +90,7 @@ Choose **Start first flight** for a guided takeoff, hover, ring and landing, or 
 |---|---|
 | `src/app.html` | Simulator source (HTML, CSS, and Three.js ES module) |
 | `src/vendor/`, `src/textures/` | Bundled Three.js and image textures |
+| `src/sound/` | Four original Sound effects, trimmed, crossfaded and encoded as mono MP3 loops. The app decodes them on demand. |
 | `docs/assets/` | Site and launch styles, photography, local fonts, preview screenshots and scripts |
 | [Photography notes](site/photography.md) | Generated image sources and prompts |
 | `site/pages.py` | Marketing website pages, structured data, `sitemap.xml`, and `robots.txt` |
