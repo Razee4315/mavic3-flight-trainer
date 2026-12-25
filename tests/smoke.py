@@ -302,9 +302,17 @@ def saved_settings(browser, errors):
         page.goto(URL + "?debug")
         page.wait_for_function("window.__T && !document.querySelector('#btnFree').disabled", timeout=60000)
         seen[name] = page.evaluate("""() => {
-          const t = __T; t.startFree(); Object.assign(t.D, {airborne: true, motors: true, spool: 1}); t.D.pos.y = 9; t.keys.add('ArrowUp');
+          const t = __T, {D, S} = t;
+          t.startFree();
+          Object.assign(D, {airborne: true, motors: true, spool: 1});
+          D.pos.y = 9;
+          const start = D.pos.clone();
+          t.keys.add('ArrowUp');
           for (let i = 0; i < 60; i++) t.update(1/60, i/60);
-          const S = t.S; return {flies: Number.isFinite(t.D.pos.z), mode: S.stickMode, avoid: S.avoid, units: S.units, done: S.done, best: S.best, race: S.race.best, text: document.querySelector('#lessonList').textContent.includes('NaN')};
+          // The right stick commands climb in Mode 1 and forward flight in Mode 2.
+          const travel = S.stickMode === 1 ? D.pos.y - start.y : start.z - D.pos.z;
+          const flies = D.airborne && !D.crashed && D.pos.toArray().every(Number.isFinite) && travel > .5;
+          return {flies, travel, mode: S.stickMode, avoid: S.avoid, units: S.units, done: S.done, best: S.best, race: S.race.best, text: document.querySelector('#lessonList').textContent.includes('NaN')};
         }""")
         page.close()
     assert all(s["flies"] and not s["text"] for s in seen.values()), seen
@@ -328,7 +336,9 @@ def two_tabs(browser):
     tabs[1].evaluate(change, "pro")
     tabs[0].wait_for_function("__T.S.done.hover === true")
     tabs[0].evaluate(change, "beginner")
-    assert "33" in tabs[0].evaluate("JSON.stringify(JSON.parse(localStorage.getItem('mavic3-trainer-v1')).best)")
+    saved = tabs[0].evaluate("JSON.parse(localStorage.getItem('mavic3-trainer-v1'))")
+    assert saved["hudMode"] == "beginner"
+    assert saved["done"]["hover"] is True and saved["best"]["hover"] == 33
     context.close()
     print("Passed progress shared between two tabs.")
 
