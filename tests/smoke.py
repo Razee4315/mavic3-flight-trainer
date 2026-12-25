@@ -147,8 +147,10 @@ def control_response(page):
         assert abs(left["coast"] + right["coast"]) < .1, movements
         assert 0 < movements["soft"]["x"] < right["x"], movements
         assert 0 < movements["yaw"]["turn"] < 4, movements
-        assert abs(movements["cine"]["coast"]) < 1.2, movements
-        assert abs(movements["sport"]["coast"]) < 3.6, movements
+        # Both runs command left. A stationary drone also satisfies a distance cap.
+        for mode, limit in (("cine", 1.2), ("sport", 3.6)):
+            motion = movements[mode]
+            assert motion["x"] < 0 and -limit < motion["coast"] < 0, movements
     print("Passed camera mode, tree clearance and GPS release at 30, 60 and 120 Hz.")
 
 
@@ -220,12 +222,20 @@ def braking(page):
       const run = (s, f) => { for (let i = 0; i < s * 120; i++) { t.update(1/120, i/120); f?.(); } }, out = {};
       for (const mode of ['C', 'N', 'S']) {
         go(mode); t.keys.add('ArrowUp'); run(9); const top = -d.vel.z, z = d.pos.z; t.keys.clear(); run(7); out[mode] = {top, stop: z - d.pos.z};
-        go(mode); let v = 0, worst = 0; t.keys.add('KeyS'); run(3, () => { worst = Math.min(worst, (d.vel.y - v) * 120); v = d.vel.y; }); t.keys.clear(); out[mode].sink = worst;
+        go(mode);
+        const altitude = d.pos.y;
+        let v = 0, worst = 0;
+        t.keys.add('KeyS');
+        run(3, () => { worst = Math.min(worst, (d.vel.y - v) * 120); v = d.vel.y; });
+        t.keys.clear();
+        out[mode].sink = worst;
+        out[mode].drop = altitude - d.pos.y;
       }
       return out;
     }""")
     for mode, top, low, high in (("C", 5, 3, 6), ("N", 15, 15, 23), ("S", 21, 27, 35)):
-        assert abs(m[mode]["top"] - top) < .3 and low < m[mode]["stop"] < high and m[mode]["sink"] > -5.5, m
+        assert abs(m[mode]["top"] - top) < .3 and low < m[mode]["stop"] < high, m
+        assert m[mode]["drop"] > .5 and m[mode]["sink"] > -5.5, m
     print("Passed top speed, stopping distance and descent limits.")
 
 
