@@ -1394,7 +1394,21 @@ function sdfObs(o, x, y, z) {
 let NEAR = [];
 function updateNear(x, z, range) { NEAR.length = 0; for (const o of OBST) { const dx = o.cx - x, dz = o.cz - z, R = range + o.R; if (dx * dx + dz * dz < R * R) NEAR.push(o); } }
 let sdfHit = null;
-function sdfNear(x, y, z) { let d = 1e9; sdfHit = null; for (const o of NEAR) { const s = sdfObs(o, x, y, z); if (s < d) { d = s; sdfHit = o; } } return d; }
+function sdfNear(x, y, z) {
+  let d = 1e9;
+  sdfHit = null;
+  for (const o of NEAR) {
+    // For cylinders and spheres, either horizontal axis bounds the radial
+    // distance from below. Keep boxes on their special landable-roof path.
+    if (o.k !== 0) {
+      const reach = d + o.r + 1e-9;
+      if (Math.abs(x - o.cx) > reach || Math.abs(z - o.cz) > reach) continue;
+    }
+    const s = sdfObs(o, x, y, z);
+    if (s < d) { d = s; sdfHit = o; }
+  }
+  return d;
+}
 function rayDist(ox, oy, oz, dx, dy, dz, max) {
   let t = 0;
   for (let i = 0; i < 50; i++) {
