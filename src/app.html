@@ -2817,28 +2817,61 @@ function addTree(x, z, kind, s) {
   for (const m of [mBody, mCab, mWheel]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
   for (const m of [mHead, mTail]) { m.frustumCulled = false; scene.add(m); }
   const cols = [0xd8dde2, 0x1f2328, 0x8b1e22, 0x2a4d7a, 0x9da3a8, 0xf1f1ee, 0x3b4a3a, 0xb8862b];
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new V3(), Sc = new V3(1, 1, 1), Y = new V3(0, 1, 0), Wv = new V3();
-  function place(i, x, z, yaw, tj = -1) {
-    const b = terrainH(x, z) + 0.03; Q.setFromAxisAngle(Y, yaw);
-    M.compose(P.set(x, b, z), Q, Sc); mBody.setMatrixAt(i, M); mCab.setMatrixAt(i, M);
-    let k = 0; for (const [wx, wz] of [[-.85, -1.45], [.85, -1.45], [-.85, 1.4], [.85, 1.4]]) { Wv.set(wx, 0.33, wz).applyQuaternion(Q); M.compose(P.set(x + Wv.x, b + 0.33, z + Wv.z), Q, Sc); mWheel.setMatrixAt(i * 4 + k++, M); }
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new V3(0, 1, 0);
+  // Cars stay in the same lane, so only the translation of each part changes.
+  function carParts(i, yaw, tj = -1) {
+    const parts = [];
+    Q.setFromAxisAngle(Y, yaw);
+    M.makeRotationFromQuaternion(Q);
+    function part(mesh, index, x, y, z) {
+      const offset = new V3(x, y, z).applyQuaternion(Q);
+      mesh.setMatrixAt(index, M);
+      const buffer = mesh.instanceMatrix;
+      // The fourth column holds translation in Three.js column-major matrices.
+      const start = index * buffer.itemSize + 12;
+      parts.push({ position: buffer.array.subarray(start, start + 3), offset });
+    }
+    part(mBody, i, 0, 0, 0);
+    part(mCab, i, 0, 0, 0);
+    let k = 0;
+    for (const z of [-1.45, 1.4]) for (const x of [-.85, .85]) part(mWheel, i * 4 + k++, x, .33, z);
     if (tj >= 0) {
       for (let s = 0; s < 2; s++) {
-        const sx = s ? 0.62 : -0.62;
-        Wv.set(sx, 0.66, -2.22).applyQuaternion(Q); M.compose(P.set(x + Wv.x, b + 0.66, z + Wv.z), Q, Sc); mHead.setMatrixAt(tj * 2 + s, M);
-        Wv.set(sx, 0.72, 2.22).applyQuaternion(Q); M.compose(P.set(x + Wv.x, b + 0.72, z + Wv.z), Q, Sc); mTail.setMatrixAt(tj * 2 + s, M);
+        const x = s ? .62 : -.62;
+        part(mHead, tj * 2 + s, x, .66, -2.22);
+        part(mTail, tj * 2 + s, x, .72, 2.22);
       }
     }
+    return parts;
   }
-  parked.forEach((c, i) => { place(i, c.x, c.z, c.yaw); mBody.setColorAt(i, new THREE.Color(cols[(rnd() * cols.length) | 0])); addBox(c.x, terrainH(c.x, c.z) + 0.85, c.z, 0.95, 0.85, 2.25, 'a parked car'); });
-  traffic.forEach((c, j) => { const i = parked.length + j; c.i = i; c.j = j; mBody.setColorAt(i, new THREE.Color(cols[(j * 3 + 1) % cols.length])); c.o = addBox(0, 0, 0, 1.1, 0.85, 1.1, 'a passing car'); c.o.k = 2; c.o.r = 1.6; });
+  function place(parts, x, y, z) {
+    for (const {position, offset} of parts) {
+      position[0] = x + offset.x;
+      position[1] = y + offset.y;
+      position[2] = z + offset.z;
+    }
+  }
+  parked.forEach((c, i) => {
+    const height = terrainH(c.x, c.z);
+    place(carParts(i, c.yaw), c.x, height + .03, c.z);
+    mBody.setColorAt(i, new THREE.Color(cols[(rnd() * cols.length) | 0]));
+    addBox(c.x, height + .85, c.z, .95, .85, 2.25, 'a parked car');
+  });
+  traffic.forEach((c, j) => {
+    const i = parked.length + j;
+    c.parts = carParts(i, c.lane > 0 ? -Math.PI / 2 : Math.PI / 2, j);
+    mBody.setColorAt(i, new THREE.Color(cols[(j * 3 + 1) % cols.length]));
+    c.o = addBox(0, 0, 0, 1.1, .85, 1.1, 'a passing car');
+    c.o.k = 2; c.o.r = 1.6;
+  });
   mBody.instanceColor.needsUpdate = true;
   MOVERS.push(dt => {
     for (const c of traffic) {
       c.s += c.v * dt * c.lane; if (c.s > 880) c.s = -880; if (c.s < -880) c.s = 880;
       const x = c.s, z = roadZ(x) + (c.lane > 0 ? 2.2 : -2.2);
-      place(c.i, x, z, c.lane > 0 ? -Math.PI / 2 : Math.PI / 2, c.j);
-      c.o.cx = x; c.o.cz = z; c.o.cy = terrainH(x, z) + 0.9;
+      const height = terrainH(x, z);
+      place(c.parts, x, height + .03, z);
+      c.o.cx = x; c.o.cz = z; c.o.cy = height + 0.9;
     }
     mBody.instanceMatrix.needsUpdate = mCab.instanceMatrix.needsUpdate = mWheel.instanceMatrix.needsUpdate = mHead.instanceMatrix.needsUpdate = mTail.instanceMatrix.needsUpdate = true;
   });
