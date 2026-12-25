@@ -171,13 +171,33 @@ def places(page):
     assert not city["near"] and city["pad"] and city["ground"] == [.14, 0], city
     # Every place can be entered, and the time of day changes without errors.
     for place, world in [("lake", "valley"), ("valley", "valley"), ("city", "city")]:
-        page.evaluate("p => { __T.S.place = p; __T.startFree(); __T.tick(1/60, 1); }", place)
-        assert page.evaluate("__T.WORLD.key") == world and not page.evaluate("__T.D.crashed")
+        # Lakeside and the airfield share a world but use different launch pads.
+        launch = page.evaluate("""p => {
+          const t = __T, pad = t.PLACES[p];
+          t.S.place = p; t.startFree(); t.tick(1/60, 1);
+          const {pos, crashed} = t.D;
+          return [t.WORLD.place, t.WORLD.key, crashed, Math.hypot(pos.x - pad.x, pos.z - pad.z)];
+        }""", place)
+        assert launch[:3] == [place, world, False] and launch[3] < .5, (place, launch)
     for light in ("golden", "dusk", "day"):
-        page.evaluate("k => { __T.chooseTod(k, true); __T.tick(1/60, 2); }", light)
+        lighting = page.evaluate("""k => {
+          const t = __T, before = t.scene.fog.color.clone();
+          t.chooseTod(k, true); t.tick(1/60, 2);
+          return [t.S.tod, t.DAY.key, !t.scene.fog.color.equals(before)];
+        }""", light)
+        assert lighting == [light, light, True], (light, lighting)
     for view in ("fpv", "pilot", "cine", "chase"):
-        page.evaluate("v => { __T.setView(v); for (let i = 0; i < 8; i++) __T.tick(1/60, 3 + i/60); }", view)
-        assert page.evaluate("Number.isFinite(__T.cam.position.x) && Number.isFinite(__T.cam.quaternion.w)")
+        mode = page.evaluate("""v => {
+          const t = __T, cam = t.cam;
+          t.setView(v);
+          for (let i = 0; i < 8; i++) {
+            t.tick(1/60, 3 + i/60);
+            const values = [...cam.position.toArray(), ...cam.quaternion.toArray(), ...cam.projectionMatrix.elements];
+            if (!values.every(Number.isFinite)) throw new Error(`Invalid ${v} camera on frame ${i + 1}`);
+          }
+          return t.VIEW.mode;
+        }""", view)
+        assert mode == view, (view, mode)
     print("Passed place picker, city traffic and crowd, lighting and every camera view.")
 
 
