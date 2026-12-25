@@ -159,16 +159,28 @@ def places(page):
     page.wait_for_function("document.querySelector('#loader').hidden && __T.WORLD.key === 'city'")
     city = page.evaluate("""() => {
       const t = __T, c = t.CITY, before = c.cars.map(v => v.s), walk = c.people.map(p => [p.x, p.z]);
-      for (let i = 0; i < 60 * 40; i++) c.update(1/60);
-      // Same-lane cars must never overlap, even after a full signal cycle.
-      const near = c.cars.some((a, i) => c.cars.some((b, j) => j > i && Math.abs(Math.cos(a.yaw - b.yaw)) > .99 &&
-        Math.hypot(a.x - b.x, a.z - b.z) < (a.len + b.len) / 2 - 1.2 && Math.abs((a.x - b.x) * Math.cos(a.yaw) - (a.z - b.z) * Math.sin(a.yaw)) < 1));
-      return {cars: c.cars.length, driven: c.cars.filter((v, i) => v.s !== before[i]).length, near,
+      // A collision can clear before the end of the signal cycle.
+      for (let frame = 1; frame <= 60 * 40; frame++) {
+        c.update(1/60);
+        for (let i = 0; i < c.cars.length; i++) {
+          const a = c.cars[i];
+          for (let j = i + 1; j < c.cars.length; j++) {
+            const b = c.cars[j], dx = a.x - b.x, dz = a.z - b.z;
+            const limit = (a.len + b.len) / 2 - 1.2;
+            if (Math.abs(dx) >= limit || Math.abs(dz) >= limit) continue;
+            if (Math.hypot(dx, dz) < limit && Math.abs(Math.cos(a.yaw - b.yaw)) > .99 &&
+                Math.abs(dx * Math.cos(a.yaw) - dz * Math.sin(a.yaw)) < 1) {
+              throw new Error(`Cars ${i} and ${j} overlap on frame ${frame}`);
+            }
+          }
+        }
+      }
+      return {cars: c.cars.length, driven: c.cars.filter((v, i) => v.s !== before[i]).length,
               walked: c.people.filter((p, i) => Math.hypot(p.x - walk[i][0], p.z - walk[i][1]) > 1).length,
               ground: [t.terrainH(0, 0), t.terrainH(0, -80)], pad: t.D.pos.y < .4};
     }""")
     assert city["cars"] > 100 and city["driven"] > 100 and city["walked"] > 100, city
-    assert not city["near"] and city["pad"] and city["ground"] == [.14, 0], city
+    assert city["pad"] and city["ground"] == [.14, 0], city
     # Every place can be entered, and the time of day changes without errors.
     for place, world in [("lake", "valley"), ("valley", "valley"), ("city", "city")]:
         page.evaluate("p => { __T.S.place = p; __T.startFree(); __T.tick(1/60, 1); }", place)
