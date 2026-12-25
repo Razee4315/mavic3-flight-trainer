@@ -169,8 +169,9 @@ def places(page):
     }""")
     assert city["cars"] > 100 and city["driven"] > 100 and city["walked"] > 100, city
     assert not city["near"] and city["pad"] and city["ground"] == [.14, 0], city
-    # Lakeside and the airfield share a world but use different launch pads.
+    # Every place can be entered, and the time of day changes without errors.
     for place, world in [("lake", "valley"), ("valley", "valley"), ("city", "city")]:
+        # Lakeside and the airfield share a world but use different launch pads.
         launch = page.evaluate("""p => {
           const t = __T, pad = t.PLACES[p];
           t.S.place = p; t.startFree(); t.tick(1/60, 1);
