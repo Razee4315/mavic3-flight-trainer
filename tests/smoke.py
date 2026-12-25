@@ -190,7 +190,9 @@ def coach_completes(page):
       const t = __T, d = t.D, L = t.L, A = pad.axes, key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, {code}));
       const hold = code => { key('keydown', code); for (let i = 0; i < 66; i++) t.update(1/60, i/60); key('keyup', code); };
       return ids.map(id => {
-        t.startLesson(id); let i = 0;
+        t.startLesson(id);
+        if (L.cur?.id !== id) return [id, false, 'lesson did not start'];
+        let i = 0;
         for (; i < 60 * 200 && L.cur && !d.crashed; i++) {
           A.fill(0); const s = L.cur.steps[L.step];
           if (/Take off|Lift off from/.test(s.title) && !d.airborne && !d.auto) { hold('KeyT'); continue; }
@@ -206,7 +208,10 @@ def coach_completes(page):
           for (const h of hints) { const o = h.s === 'L' ? 0 : 2; if (h.x) A[o] = h.x * .7; if (h.y) A[o + 1] = -h.y * .7; }
           t.update(1/60, i/60);
         }
-        return [id, !L.cur && !d.crashed, d.crashed ? d.crashReason : Math.round(i / 60) + ' s'];
+        if (d.crashed) return [id, false, d.crashReason];
+        if (L.cur) return [id, false, 'timed out at step ' + L.step];
+        if (t.S.done[id] !== true) return [id, false, 'exited without completion'];
+        return [id, true, Math.round(i / 60) + ' s'];
       });
     }""", lessons)
     assert all(done for _, done, _ in results), results
