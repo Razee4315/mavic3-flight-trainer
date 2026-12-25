@@ -2366,19 +2366,25 @@ DAY.listeners.push(p => { waterUniforms.uLight.value = p.water; });
 
 /* ---------- geometry helpers ---------- */
 function mergeGeos(geos) {
-  const P = [], N = [], C = [], UV = [];
-  let hasUV = true;
-  for (const g0 of geos) if (!g0.attributes.uv) hasUV = false;
-  for (const g0 of geos) {
-    const g = g0.index ? g0.toNonIndexed() : g0;
-    P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array);
-    if (g.attributes.color) C.push(...g.attributes.color.array);
-    if (hasUV && g.attributes.uv) UV.push(...g.attributes.uv.array);
-  }
+  const parts = geos.map(g => g.index ? g.toNonIndexed() : g);
   const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  if (C.length) out.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  if (UV.length) out.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+  // Copy each attribute into one pre-sized buffer without spreading vertices into JS arrays.
+  function copyAttribute(name, size) {
+    const arrays = parts.map(g => g.attributes[name]?.array).filter(Boolean);
+    if (!arrays.length) return;
+    const length = arrays.reduce((sum, a) => sum + a.length, 0);
+    const data = new Float32Array(length);
+    let offset = 0;
+    for (const array of arrays) {
+      data.set(array, offset);
+      offset += array.length;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(data, size));
+  }
+  copyAttribute('position', 3);
+  copyAttribute('normal', 3);
+  copyAttribute('color', 3);
+  if (parts.every(g => g.attributes.uv)) copyAttribute('uv', 2);
   return out;
 }
 /* ---------- modelled trees for close range: a branching trunk and a shell of leafy sprays ----------
