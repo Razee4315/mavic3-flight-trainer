@@ -3333,6 +3333,12 @@ function cityVehicles(root) {
   const taxi = [...sedan.map(g => g.clone()), box(.52, .17, .24, 0, 1.55, .2, [1, .95, .75])], kinds = [sedan, bus, taxi, van], count = [0, 0, 0, 0], meshes = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V3(0, 1, 0), p = new V3(), one = new V3(1, 1, 1), c = new THREE.Color();
   const lampG = new THREE.BoxGeometry(.32, .13, .05), spec = [[.68, .66, 2.32, 2.30], [.95, .75, 5.76, 5.74], [.68, .66, 2.32, 2.30], [.78, .82, 2.78, 2.78]]; let lightsF, lightsB, contacts, beams, n = 0, drawn = [0, 0, 0, 0], total = 0;
   const hueOf = (kind, i) => kind === 2 ? 0xf2b51d : kind === 1 ? [0xc23a2c, 0x2f6b9a][i % 2] : paintC[(i * 5 + kind) % paintC.length];
+  // Copy each complete transform into the instance buffer in one operation.
+  // flush() marks the populated buffers for upload after all cars are placed.
+  function writeMatrix(mesh, index, matrix) {
+    const buffer = mesh.instanceMatrix;
+    buffer.array.set(matrix.elements, index * buffer.itemSize);
+  }
   return {
     add: kind => ({ i: count[kind]++, n: n++ }),
     finish() {
@@ -3361,11 +3367,21 @@ function cityVehicles(root) {
     },
     place(car, x, z, yaw) {
       const vx = x - cam.position.x, vz = z - cam.position.z; if (vx * vx + vz * vz > (renderTier === 'high' ? 78000 : 40000) || -(vx * cam.matrixWorld.elements[8] + vz * cam.matrixWorld.elements[10]) < -16) return;
-      const slot = drawn[car.kind]++, t = total++; q.setFromAxisAngle(up, yaw); meshes[car.kind].setMatrixAt(slot, M.compose(p.set(x, .015, z), q, one)); meshes[car.kind].setColorAt(slot, c.setHex(hueOf(car.kind, car.id.i))); const [sx, sy, f, b] = spec[car.kind];
-      contacts.setMatrixAt(t,M.makeRotationY(yaw).scale(p.set(sx*4.5,1,f*2.6)).setPosition(x,.032,z));
+      const slot = drawn[car.kind]++, t = total++;
+      q.setFromAxisAngle(up, yaw);
+      writeMatrix(meshes[car.kind], slot, M.compose(p.set(x, .015, z), q, one));
+      meshes[car.kind].setColorAt(slot, c.setHex(hueOf(car.kind, car.id.i)));
+      const [sx, sy, f, b] = spec[car.kind];
+      writeMatrix(contacts, t, M.makeRotationY(yaw).scale(p.set(sx * 4.5, 1, f * 2.6)).setPosition(x, .032, z));
       const C = Math.cos(yaw), S2 = Math.sin(yaw);
-      if(beams.visible) beams.setMatrixAt(t,M.makeRotationY(yaw).scale(p.set(5.2,1,10)).setPosition(x-(f+4)*S2,.042,z-(f+4)*C));
-      for (let i = 0; i < 2; i++) { const s = i ? sx : -sx; lightsF.setMatrixAt(t * 2 + i, M.compose(p.set(x + s * C - f * S2, sy, z - s * S2 - f * C), q, one)); lightsB.setMatrixAt(t * 2 + i, M.compose(p.set(x + s * C + b * S2, sy + .1, z - s * S2 + b * C), q, one)); lightsB.setColorAt(t * 2 + i, c.setHex(car.brake ? 0xff3524 : 0x7a1410)); } },
+      if (beams.visible) writeMatrix(beams, t, M.makeRotationY(yaw).scale(p.set(5.2, 1, 10)).setPosition(x - (f + 4) * S2, .042, z - (f + 4) * C));
+      for (let i = 0; i < 2; i++) {
+        const s = i ? sx : -sx;
+        writeMatrix(lightsF, t * 2 + i, M.compose(p.set(x + s * C - f * S2, sy, z - s * S2 - f * C), q, one));
+        writeMatrix(lightsB, t * 2 + i, M.compose(p.set(x + s * C + b * S2, sy + .1, z - s * S2 + b * C), q, one));
+        lightsB.setColorAt(t * 2 + i, c.setHex(car.brake ? 0xff3524 : 0x7a1410));
+      }
+    },
     flush() { if (beams.visible) { beams.count=total; beams.instanceMatrix.needsUpdate=true; } contacts.count = total; contacts.instanceMatrix.needsUpdate = true; meshes.forEach((m, j) => { m.count = drawn[j]; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }); lightsF.count = lightsB.count = total * 2; lightsF.instanceMatrix.needsUpdate = lightsB.instanceMatrix.needsUpdate = lightsB.instanceColor.needsUpdate = true; drawn.fill(0); total = 0; }
   };
 }
