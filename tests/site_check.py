@@ -242,6 +242,9 @@ def main():
     want = [p.url for p in REGISTRY if p.index] + [SITE + "app/"]
     if sorted(found) != sorted(want):
         fail("docs/sitemap.xml", f"expected {sorted(want)}, found {sorted(found)}")
+    plain_urls = (DOCS / "sitemap.txt").read_text(encoding="utf-8").splitlines()
+    if plain_urls != found:
+        fail("docs/sitemap.txt", "expected one URL per line matching sitemap.xml")
     if f"Sitemap: {SITE}sitemap.xml" not in (DOCS / "robots.txt").read_text(encoding="utf-8"):
         fail("docs/robots.txt", "does not name the sitemap")
     check_app()
@@ -249,7 +252,7 @@ def main():
         print(f"::error::{e}", file=sys.stderr)
     if errors:
         sys.exit(1)
-    print(f"Checked {len(REGISTRY)} pages from the registry, the simulator page and its files, the offline file, the sitemap and robots.txt.")
+    print(f"Checked {len(REGISTRY)} pages from the registry, the simulator page and its files, the offline file, both sitemaps and robots.txt.")
 
 
 if __name__ == "__main__":

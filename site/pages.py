@@ -112,6 +112,8 @@ def build(out: pathlib.Path, offline_bytes=0):
     urls = [(p.url, p.updated) for p in pages if p.index] + [(SITE + 'app/', max(p.updated for p in pages if p.index))]
     save(out / 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          + ''.join(f'  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n')
+    # Keep the plain-text submission in sync with the primary XML sitemap.
+    save(out / 'sitemap.txt', ''.join(f'{url}\n' for url, _ in urls))
     save(out / 'robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n')
     save(out / '.nojekyll', '')
-    print(f'wrote website: {len(pages)} pages, {sum(p.index for p in pages)} in the sitemap, site.css {(out / "assets/site.css").stat().st_size / 1e3:.1f} kB')
+    print(f'wrote website: {len(pages)} pages plus the simulator, {len(urls)} URLs per sitemap, site.css {(out / "assets/site.css").stat().st_size / 1e3:.1f} kB')
