@@ -41,6 +41,8 @@
 
 .mv.held *{animation-play-state:paused}
 
-/* Both ends of a navigation between the handbook and the simulator opt in. */
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@media(prefers-reduced-motion:no-preference){
+ #menu:not(.leaving) .flight-copy{animation:menu-in .24s var(--ease)}
+ @keyframes menu-in{from{opacity:.78}}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#menu.leaving[hidden]{display:none!important}}

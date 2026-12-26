@@ -1131,8 +1131,10 @@ details>div{padding-bottom:18px}
 
 .mv.held *{animation-play-state:paused}
 
-/* Both ends of a navigation between the handbook and the simulator opt in. */
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@media(prefers-reduced-motion:no-preference){
+ #menu:not(.leaving) .flight-copy{animation:menu-in .24s var(--ease)}
+ @keyframes menu-in{from{opacity:.78}}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#menu.leaving[hidden]{display:none!important}}
 .mv{display:block;width:100%;height:auto;--mv-line:rgba(255,255,255,.34);--mv-hot:#ff7a1a;--mv-cool:#46c8ff;stroke-linecap:round;stroke-linejoin:round}
 .mv-l{stroke:var(--mv-line);stroke-width:1.3;stroke-dasharray:3 4}.mv-t{stroke:var(--mv-hot);stroke-width:2;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.9}

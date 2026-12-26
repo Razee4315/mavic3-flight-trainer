@@ -31,5 +31,4 @@ html:not(.js) .foot-fly{display:none}
  .legal{margin-top:0;gap:6px 16px;font-size:13px}.legal a{font-size:14px}.legal p:first-child{max-width:60%}
  html:not(.js) .foot-links{padding-top:20px}
 }
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 @media print{.top,.bar,.foot,.pause,.toc{display:none}body{background:#fff}}

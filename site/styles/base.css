@@ -14,6 +14,12 @@
 }
 .dark{--bg:var(--night);--fg:var(--snow);--fg-2:var(--mist);--fg-3:var(--mist);--line:var(--night-rule);--pad-ink:var(--pad);--accent:#93c8ff;color-scheme:dark}
 *,:before,:after{box-sizing:border-box}
+/* Keep controls in place on arrival. The destination can paint immediately
+   even when another link is followed before the previous page settles. */
+@media(prefers-reduced-motion:no-preference){
+ .hero .intro-copy,.inner .lead,.inner .opening h1{animation:page-in .24s var(--ease)}
+ @keyframes page-in{from{opacity:.78}}
+}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:30px}
 html:has(.bar){scroll-padding-top:calc(var(--bar) + 22px)}
 body{margin:0;background:var(--field);color:var(--ink);font:450 17px/1.6 var(--font);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
