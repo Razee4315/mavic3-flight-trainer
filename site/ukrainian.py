@@ -46,7 +46,7 @@ def ukrainian(p):
     own = f' <a href="{href("rc-n1-simulator/")}" hreflang="en">Як під\'єднати RC-N1 до комп\'ютера (англійською)</a>.' if exists('rc-n1-simulator/') else ''
     modes = [('Cine', '5 м/с', 'близько 3 м', 'працюють'), ('Normal', '15 м/с', 'близько 17 м', 'працюють'), ('Sport', '21 м/с', 'близько 28 м', 'вимкнені')]
     return (intro('Симулятор дрона Мавік 3 у браузері', "Це безкоштовний симулятор DJI Mavic 3 з пультом RC-N1. Він працює онлайн на комп'ютері, телефоні та планшеті, без встановлення і без реєстрації.",
-                  button('Почати політ', app()) + download('Завантажити файл'), 'view-chase')
+                  button('Почати політ', app()), 'view-chase')
             + flight_bar(p, [('sticks', 'Стіки'), ('pc', 'На ПК'), ('phone', 'На телефоні'), ('remote', 'З пультом'), ('offline', 'Без інтернету'), ('lessons', 'Уроки')], name='Мавік 3')
             + f'''
 <section class="band" aria-labelledby="sticks"><div class="wrap">

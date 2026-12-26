@@ -258,7 +258,7 @@ function draw(dt, t) {
   }
   // On the ground a distant aircraft shrinks to a few pixels, so a spotting scope keeps it readable.
   const scope = VIEW.mode === 'pilot' && !D.crashed && cam.position.distanceTo(D.pos) > 15;
-  const pipOn = S.pip && W > 900 && H > 510 && APP.started && !APP.paused && VIEW.mode !== 'fpv' && !VIEW.blend && (scope || (renderTier !== 'low' && !rcOn && VIEW.mode !== 'pilot'));
+  const pipOn = (scope || S.pip && !COACH.active) && W > 900 && H > 510 && APP.started && !APP.paused && VIEW.mode !== 'fpv' && !VIEW.blend && (scope || (renderTier !== 'low' && !rcOn && VIEW.mode !== 'pilot'));
   pipEl.hidden = !pipOn; if (pipOn && pipEl.scope !== scope) { pipEl.scope = scope; pipEl.classList.toggle('scope', scope); pipEl.firstElementChild.textContent = scope ? 'Spotting scope' : 'Drone camera'; }
   if (pipOn) {
     const r = pipEl.getBoundingClientRect(), x = r.left, y = H - r.bottom, w = r.width, h = r.height;
@@ -270,7 +270,7 @@ function draw(dt, t) {
   }
   copyAfterResize?.();
   updateHUD(dt);
-  if (!draw.nextMap || t >= draw.nextMap) { drawNav(); draw.nextMap = t + .045; }
+  if (!$('#mapPanel').hidden && (!draw.nextMap || t >= draw.nextMap)) { drawNav(); draw.nextMap = t + .045; }
   if (!VIEW.clean) drawOverlay(W, H);
   updateTouch(); updateKeybar(); updateAudio(dt); updateMotionUI();
   if (APP.panel === 'controls') updateAxesLive();

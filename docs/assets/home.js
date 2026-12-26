@@ -45,7 +45,7 @@ addEventListener('scroll', wake, { passive: true });
 addEventListener('resize', wake);
 loaded.then(wake);
 {
-  const bar = $('.bar'), parts = $$('.home main > section');
+  const bar = $('.bar'), parts = $$('.home :is(main,.chapters) > section');
   const links = new Map($$('.bar li a').map(a => [$(a.hash), a]));
   let current;
   scenes.push({ el: bar, always: true, draw() {
@@ -282,37 +282,14 @@ loaded.then(wake);
 
 /* ---------- two sticks ---------- */
 {
-  const stage = $('.stage'), deck = $('.deck'), lede = $('.sticks .lede'), { model, script } = stage.dataset;
-  // Creating the WebGL scene while scrolling can stall the video and the
-  // location selector. Keep the poster until the pilot chooses to practise.
-  if (model && 'DecompressionStream' in window && 'WebGL2RenderingContext' in window) {
-    const go = el('button', { type: 'button', className: 'btn try-btn', textContent: 'Try the sticks' });
-    $('.sticks .foot-link').prepend(go);
-    const pads = $$('.stick', deck);
-    const start = async pad => {
-      if (go.disabled) return;
-      go.disabled = true;
-      go.textContent = 'Loading…';
-      if (stage.getBoundingClientRect().top < 64 || deck.getBoundingClientRect().bottom > innerHeight) {
-        stage.parentElement.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
-      }
-      try {
-        await (await import(script)).start(stage, deck, calm);
-        lede.textContent = matchMedia('(hover:none) and (pointer:coarse)').matches
-          ? 'Drag a stick. Let go to hover.' : lede.dataset.live;
-        go.remove();
-        if (pad) pad.focus({ preventScroll: true });
-      } catch {
-        lede.textContent = 'The interactive preview needs WebGL. The control diagram is still available.';
-        go.remove();
-      }
-      for (const pad of pads) pad.removeEventListener('click', activate);
-      deck.classList.remove('waiting');
-    };
-    const activate = event => start(event.currentTarget);
-    go.onclick = () => start(pads[0]);
-    for (const pad of pads) pad.addEventListener('click', activate);
-    deck.classList.add('waiting');
+  const demo = $('.sticks'), stage = $('.stage', demo);
+  if (stage.dataset.model && 'DecompressionStream' in window && 'WebGL2RenderingContext' in window) {
+    // Prepare input before the sticks come into view. The aircraft, textures
+    // and WebGL renderer wait for the first command.
+    near(demo, async () => {
+      try { (await import(stage.dataset.script)).start(stage, $('.deck', demo), calm); }
+      catch { /* The static control diagram is still available. */ }
+    });
   }
 }
 

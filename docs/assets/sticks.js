@@ -1,12 +1,7 @@
-// Two sticks flying the simulator's own drone model. home.js loads this on activation; the picture in the
-// page stays until the first frame is ready, and for good if anything here fails.
-//
-//   start(stage, deck, calm)   stage: the element with data-three and data-model. deck: holds .stick[data-pad=L|R] and .moves li[data-m]
-//   deck.dataset.mode          stick mode 1, 2 (default) or 3, so a guide can switch it while it runs
-//   poster(stage, w, h)        the first frame as a PNG address, for game/site-shots/shoot_sticks.py
+// Interactive Mode 2 lesson. Loading this module does not create a WebGL context.
+// poster(stage, w, h) still renders the first frame for the static diagram.
 import { afterCanvasResize } from './canvas-resize.js';
 
-const AXES = { 1: ['yaw', 'pit', 'rol', 'thr'], 2: ['yaw', 'thr', 'rol', 'pit'], 3: ['rol', 'pit', 'yaw', 'thr'] }; // left x, left y, right x, right y
 const VIEW = { dist: 1.55, el: 13, fov: 32, aim: -.105 }, HOVER = .36, UNIT = .28; // metres, degrees; UNIT turns the flight sums below into metres
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -118,9 +113,11 @@ async function build(stage, size) {
   const place = dt => {
     const e = VIEW.el * Math.PI / 180, y = d.y * UNIT;
     cam.position.set(0, HOVER + VIEW.aim + Math.sin(e) * VIEW.dist, Math.cos(e) * VIEW.dist); cam.lookAt(0, HOVER + VIEW.aim, 0);
-    craft.position.set(0, y, 0); craft.rotation.set(-d.pitch, -d.yaw, -d.roll, 'YXZ');
-    pad.position.x = -d.x * UNIT; pad.position.z = d.z * UNIT; dots.material.uniforms.at.value.set(d.x * UNIT, -d.z * UNIT);
-    sun.position.set(-.16, y + 2.6, .1); sun.target.position.set(0, y, 0); sun.shadow.radius = 3 + 22 * y;
+    // Let the drone travel a little within the frame before the camera follows.
+    const x = .14 * Math.tanh(d.x * .8), z = -.22 * Math.tanh(d.z * .8);
+    craft.position.set(x, y, z); craft.rotation.set(-d.pitch, -d.yaw, -d.roll, 'YXZ');
+    pad.position.x = x - d.x * UNIT; pad.position.z = z + d.z * UNIT; dots.material.uniforms.at.value.set(-pad.position.x, -pad.position.z);
+    sun.position.set(x - .16, y + 2.6, z + .1); sun.target.position.set(x, y, z); sun.shadow.radius = 3 + 22 * y;
     for (const r of spin) r.g.rotation.y += r.dir * dt * 9; // slow turn of a smeared blade: fast rotors look still to a camera
     gl.render(scene, cam);
     copyAfterResize?.();
@@ -132,48 +129,187 @@ export async function poster(stage, w, h) {
   const s = await build(stage, true); s.fit(w, h, 1); await new Promise(r => setTimeout(r, 1500)); s.place(0); return s.canvas.toDataURL('image/png');
 }
 
-export async function start(stage, deck, calm) {
-  const s = await build(stage), { d } = s, pads = {}, keys = new Set(), stick = { L: [0, 0], R: [0, 0] }, lines = [...deck.querySelectorAll('.moves li')];
-  const size = () => s.fit(stage.clientWidth, s.canvas.clientHeight || stage.clientHeight, Math.min(1.5, devicePixelRatio || 1));
-  s.canvas.setAttribute('aria-hidden', 'true'); stage.append(s.canvas); size(); s.place(0); stage.classList.add('live'); deck.classList.add('live');
-  new ResizeObserver(() => { size(); if (!run) s.place(0); }).observe(stage);
+// In Mode 2 the two sticks share the same gestures, but have different effects.
+// Each array gives an axis's positive key, negative key and live action labels.
+const axes = {
+  thr: ['KeyW', 'KeyS', 'Climbing', 'Descending'],
+  yaw: ['KeyD', 'KeyA', 'Turning right', 'Turning left'],
+  pit: ['ArrowUp', 'ArrowDown', 'Flying forward', 'Flying back'],
+  rol: ['ArrowRight', 'ArrowLeft', 'Sliding right', 'Sliding left']
+};
+const names = Object.keys(axes);
+function fly(d, { yaw, thr, rol, pit }, dt) {
+  // Lean first, gather speed because of the lean, level out to stop.
+  const ease = (a, b, r) => a + (b - a) * (1 - Math.exp(-dt * r));
+  d.vr = ease(d.vr, yaw * 1.7, 7); d.yaw += d.vr * dt; d.vy = ease(d.vy, thr * .9, 5); d.y = clamp(d.y + d.vy * dt, .63, 1.67);
+  const sy = Math.sin(d.yaw), cy = Math.cos(d.yaw), f = d.vx * sy + d.vz * cy, r = d.vx * cy - d.vz * sy;
+  d.pitch = ease(d.pitch, clamp((pit * 4 - f) * .16, -.42, .42), 7); d.roll = ease(d.roll, clamp((rol * 4 - r) * .16, -.42, .42), 7);
+  const af = d.pitch * 11, ar = d.roll * 11; d.vx += (sy * af + cy * ar) * dt; d.vz += (cy * af - sy * ar) * dt; d.x += d.vx * dt; d.z += d.vz * dt;
+}
 
-  let run = 0, seen = false, last = 0, idle = 0, script = 0, shown = false;
-  // Nobody touching it: the four moves, one after another, once.
-  const show = [[1.1], [1.3, 'thr', .8], [.8], [1.2, 'thr', -.7], [.9], [1.6, 'yaw', .7], [.9], [1.4, 'pit', .8], [1.2], [1.3, 'pit', -.8], [1.2], [1.2, 'rol', .8], [1.1], [1.2, 'rol', -.8], [1.4]];
-  const wake = () => { idle = 0; if (!run && seen) { last = performance.now(); run = requestAnimationFrame(tick); } };
-  for (const el of deck.querySelectorAll('.stick')) {
-    const id = el.dataset.pad, knob = el.querySelector('i'), p = pads[id] = { el, knob, held: false };
-    const move = e => { const r = el.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * .62), y = -(e.clientY - r.top - R) / (R * .62); const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } stick[id] = [x, y]; shown = true; wake(); };
-    el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', el.dataset.label);
-    el.onpointerdown = e => { el.setPointerCapture(e.pointerId); p.held = true; move(e); }; el.onpointermove = e => p.held && move(e);
-    el.onpointerup = el.onpointercancel = () => { p.held = false; stick[id] = [0, 0]; };
-    el.onkeydown = e => { if (/^(Key[WASD]|Arrow)/.test(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); keys.add(e.code); shown = true; wake(); } };
-    el.onkeyup = e => keys.delete(e.code); el.onblur = () => keys.clear();
+export function start(stage, deck, calm) {
+  const box = stage.closest('.sticks'), demo = box.querySelector('.stick-demo');
+  const go = box.querySelector('.try-btn'), reset = box.querySelector('.reset-demo'), reply = box.querySelector('.reply');
+  const picks = [...box.querySelectorAll('[data-m]')], cues = [...box.querySelectorAll('[data-cue]')];
+  const pads = [...deck.querySelectorAll('.stick')].map((pad, i) => ({
+    pad, knob: pad.querySelector('i'), bearings: [...pad.querySelectorAll('.bearing')],
+    y: names[2 * i], x: names[2 * i + 1], pointer: null
+  }));
+  const keys = new Set(), finger = { thr: 0, yaw: 0, pit: 0, rol: 0 };
+  let scene, initial, loading, run, last, rest = 0, seen = false;
+  let chosen = 'thr', example = null, matched = false, action = '';
+
+  function say(text = '', good = false) {
+    for (const cue of cues) cue.hidden = !!text || cue.dataset.cue !== chosen;
+    reply.hidden = !text;
+    if (text !== reply.textContent) reply.textContent = text;
+    reply.classList.toggle('good', good);
+  }
+  function paint(input) {
+    const free = example === null && names.some(m => Math.abs(input[m]) > .05);
+    for (const { pad, knob, bearings, x, y } of pads) {
+      const h = input[x], v = input[y], guided = !free && (x === chosen || y === chosen);
+      pad.classList.toggle('target', guided);
+      pad.classList.toggle('active', Math.hypot(h, v) > .05);
+      knob.style.transform = 'translate(' + (h * 92) + '%, ' + (-v * 92) + '%)';
+      bearings.forEach((b, i) => {
+        b.classList.toggle('aim', guided && chosen === [y, x][i]);
+        b.classList.toggle('held', [v, h, -v, -h][i] > .22);
+      });
+    }
+  }
+  function controls() {
+    const input = { ...finger };
+    for (const m of names) {
+      const [plus, minus] = axes[m];
+      if (keys.has(plus) || keys.has(minus)) input[m] = Number(keys.has(plus)) - Number(keys.has(minus));
+    }
+    return input;
+  }
+  function stop() {
+    example = null; action = ''; matched = false; keys.clear();
+    for (const p of pads) { p.pointer = null; finger[p.x] = finger[p.y] = 0; }
+    paint(finger); say();
+  }
+  function home() {
+    stop();
+    if (scene) { Object.assign(scene.d, initial); scene.place(0); }
+  }
+  function feedback(input) {
+    const active = names.filter(m => Math.abs(input[m]) > .2);
+    const next = active.slice(0, 2).map(m => axes[m][input[m] > 0 ? 2 : 3]).join(' + ');
+    if (next === action) return;
+    if (next) {
+      matched = active.length === 1 && input[chosen] > .2;
+      say(active.length === 1 ? next + '. Let go to hover.' : next, matched);
+    } else if (matched) {
+      say({ thr: 'Nice climb. Drag down to descend.', yaw: 'Right turn. Try turning left.', pit: 'Forward. Drag down to fly back.', rol: 'Nice slide. Try sliding left.' }[chosen], true);
+    } else say();
+    action = next;
   }
   function tick(now) {
-    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; idle += dt; const k = c => keys.has(c) ? 1 : 0;
-    if (keys.size) { stick.L = [k('KeyD') - k('KeyA'), k('KeyW') - k('KeyS')]; stick.R = [k('ArrowRight') - k('ArrowLeft'), k('ArrowUp') - k('ArrowDown')]; idle = 0; }
-    else for (const id of ['L', 'R']) if (!pads[id].held) stick[id] = [0, 0]; else idle = 0;
-    const axes = AXES[deck.dataset.mode] || AXES[2], in_ = { [axes[0]]: stick.L[0], [axes[1]]: stick.L[1], [axes[2]]: stick.R[0], [axes[3]]: stick.R[1] };
-    if (!shown && !calm.matches) {
-      let t = script += dt; const part = show.find(m => t < m[0] || (t -= m[0], false));
-      if (!part) { shown = true; idle = 0; } else if (part[1]) { in_[part[1]] = part[2] * Math.sin(Math.PI * Math.min(1, t / part[0])) ** .6; const at = axes.indexOf(part[1]); stick[at < 2 ? 'L' : 'R'][at % 2] = in_[part[1]]; }
-      idle = 0;
-    }
-    // The same idea as the simulator: lean first, gather speed because of the lean, level out to stop.
-    const { yaw = 0, thr = 0, rol = 0, pit = 0 } = in_, ease = (a, b, r) => a + (b - a) * (1 - Math.exp(-dt * r));
-    d.vr = ease(d.vr, yaw * 1.7, 7); d.yaw += d.vr * dt; d.vy = ease(d.vy, thr * 1.5, 5); d.y = clamp(d.y + d.vy * dt, .5, 1.95);
-    const sy = Math.sin(d.yaw), cy = Math.cos(d.yaw), f = d.vx * sy + d.vz * cy, r = d.vx * cy - d.vz * sy;
-    d.pitch = ease(d.pitch, clamp((pit * 6 - f) * .16, -.42, .42), 7); d.roll = ease(d.roll, clamp((rol * 6 - r) * .16, -.42, .42), 7);
-    const af = d.pitch * 11, ar = d.roll * 11; d.vx += (sy * af + cy * ar) * dt; d.vz += (cy * af - sy * ar) * dt; d.x += d.vx * dt; d.z += d.vz * dt;
-    if (idle > 1.4) d.y = ease(d.y, HOVER / UNIT, .8);
-    const far = Math.hypot(d.x, d.z); if (idle > 1.6 && far > .01) { d.x = ease(d.x, 0, .9); d.z = ease(d.z, 0, .9); } // drifts home, so the pad is back in view
-    for (const li of lines) li.classList.toggle('on', Math.abs({ yaw, thr, rol, pit }[li.dataset.m]) > .2);
-    for (const id of ['L', 'R']) pads[id].knob.style.transform = `translate(${stick[id][0] * 92}%,${-stick[id][1] * 92}%)`;
-    s.place(dt);
-    run = seen && !document.hidden && idle < 20 ? requestAnimationFrame(tick) : 0; // rests off screen and after 20 seconds of nothing
+    run = 0;
+    const dt = clamp((now - last) / 1000, 0, .05); last = now;
+    const input = controls();
+    if (example !== null) {
+      example += dt;
+      if (example > 1.95) {
+        home();
+        say('Your turn. ' + box.querySelector('[data-cue="' + chosen + '"]').firstChild.textContent + '.');
+      } else {
+        // A single positive gesture. Keep the other three axes at zero.
+        input[chosen] = .78 * Math.sin(Math.PI * Math.min(1, example / 1.16)) ** .6;
+      }
+    } else feedback(input);
+    rest = example !== null || names.some(m => input[m]) ? 0 : rest + dt;
+    fly(scene.d, input, dt); paint(input); scene.place(dt);
+    if (seen && !document.hidden && rest < 3) run = requestAnimationFrame(tick);
   }
-  new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; if (seen && !calm.matches) wake(); }, { rootMargin: '40px' }).observe(stage);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !calm.matches) wake(); }); stage.addEventListener('pointerenter', wake);
+  function wake() {
+    rest = 0;
+    if (!run && scene && seen && !document.hidden) { last = performance.now(); run = requestAnimationFrame(tick); }
+  }
+  async function launch() {
+    if (scene) return wake();
+    if (loading) return;
+    loading = true; say('Loading the drone…');
+    try {
+      const s = await build(stage);
+      const size = () => { s.fit(stage.clientWidth, stage.clientHeight, Math.min(1.5, devicePixelRatio || 1)); s.place(0); };
+      s.canvas.setAttribute('aria-hidden', 'true'); stage.append(s.canvas); size();
+      new ResizeObserver(size).observe(stage);
+      scene = s; initial = { ...s.d }; stage.classList.add('live'); say(); wake();
+    } catch {
+      stop(); box.classList.remove('ready'); box.querySelector('h2').textContent = 'How the sticks work';
+      for (const el of [go, reset, box.querySelector('.flight-picks')]) el.hidden = true;
+      for (const { pad } of pads) { pad.removeAttribute('tabindex'); pad.removeAttribute('role'); }
+      say('The 3D view is unavailable. See the controls below.');
+    }
+  }
+  function show(m) {
+    chosen = m;
+    for (const pick of picks) pick.setAttribute('aria-pressed', String(pick.dataset.m === m));
+    home(); example = 0;
+    const r = demo.getBoundingClientRect();
+    const heading = box.querySelector('h2').getBoundingClientRect();
+    if (r.top < 64 || r.bottom > innerHeight || (heading.top < 64 && heading.bottom > 64)) demo.scrollIntoView({ block: 'start', behavior: calm.matches ? 'instant' : 'smooth' });
+    launch();
+  }
+  function command() {
+    if (example !== null) {
+      example = null;
+      if (scene) Object.assign(scene.d, initial);
+    }
+    paint(controls()); launch();
+  }
+  for (const p of pads) {
+    const { pad, x, y } = p;
+    const move = e => {
+      if (p.pointer !== e.pointerId) return;
+      const r = pad.getBoundingClientRect(), radius = r.width / 2;
+      const h = e.clientX - r.left - radius, v = r.top + radius - e.clientY;
+      const len = Math.max(radius * .62, Math.hypot(h, v));
+      finger[x] = h / len; finger[y] = v / len; command();
+    };
+    pad.tabIndex = 0; pad.setAttribute('role', 'application');
+    pad.setAttribute('aria-label', pad.dataset.label + (y === 'thr' ? ' Use W, A, S and D.' : ' Use the arrow keys.'));
+    pad.onpointerdown = e => {
+      if (!box.classList.contains('ready') || p.pointer !== null || e.button !== 0) return;
+      pad.setPointerCapture(e.pointerId); p.pointer = e.pointerId; move(e);
+    };
+    pad.onpointermove = move;
+    pad.onlostpointercapture = pad.onpointerup = pad.onpointercancel = e => {
+      if (p.pointer !== e.pointerId) return;
+      p.pointer = null; finger[x] = finger[y] = 0; paint(controls());
+    };
+  }
+  // On first arrival the page may still have focus. A letter key starts
+  // practice only when the complete control deck is in view. Arrow keys
+  // continue to scroll the page until the visitor engages the demo.
+  document.addEventListener('keydown', e => {
+    if (!seen || !box.classList.contains('ready') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!demo.contains(e.target) && e.target !== go && e.target !== reset) {
+      if (e.target !== document.body || !/^Key[WASD]$/.test(e.code)) return;
+      const r = deck.getBoundingClientRect();
+      if (r.top < 62 || r.bottom > innerHeight) return;
+      pads[0].pad.focus({ preventScroll: true });
+    }
+    if (e.key === 'Escape') return home();
+    if (!names.some(m => axes[m].slice(0, 2).includes(e.code))) return;
+    e.preventDefault();
+    if (!e.repeat) { keys.add(e.code); command(); }
+  });
+  box.addEventListener('keyup', e => { if (keys.delete(e.code)) paint(controls()); });
+  box.addEventListener('focusout', () => keys.clear());
+  window.addEventListener('blur', stop);
+  new IntersectionObserver(entries => {
+    seen = entries.at(-1).isIntersecting;
+    if (!seen) stop(); else if (example !== null) wake();
+  }).observe(deck);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  for (const pick of picks) pick.onclick = () => show(pick.dataset.m);
+  go.onclick = () => show(chosen); reset.onclick = home;
+  for (const el of [go, reset, box.querySelector('.flight-picks'), box.querySelector('.stick-tip')]) el.hidden = false;
+  box.querySelector('h2').textContent = 'Try the controls';
+  box.classList.add('ready'); paint(finger);
 }

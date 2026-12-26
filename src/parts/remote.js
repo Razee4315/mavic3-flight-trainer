@@ -50,6 +50,12 @@ function buildRC() {
   tr.textContent = lab.R.plain;
   $('#kbLblL').textContent = lab.L.plain;
   $('#kbLblR').textContent = lab.R.plain;
+  for (const el of $$('#keybar [data-k]')) {
+    const key = el.dataset.k, labels = key.startsWith('Key') ? lab.L : lab.R;
+    const action = { KeyW: labels.y[0], KeyS: labels.y[1], KeyA: labels.x[0], KeyD: labels.x[1],
+      ArrowUp: labels.y[0], ArrowDown: labels.y[1], ArrowLeft: labels.x[0], ArrowRight: labels.x[1] }[key];
+    el.title = action; el.setAttribute('aria-label', action);
+  }
   RC.labEls = [...rcLab.children];
 }
 const _la = new V3();
@@ -244,5 +250,5 @@ function updateRC(dt, t) {
   if (((updateRC.n = (updateRC.n || 0) + 1) % uiCadence) === 0) drawPhoneUI();
 }
 
-function toggleRC(force) { if (VIEW.clean) setCleanView(false); const show = force ?? $('#rcWrap').hidden; if (VIEW.mode === 'fpv') VIEW.cameraRemote = show; else { S.showRC = show; saveS(); } applyLayout(); }
+function toggleRC(force) { if (VIEW.clean) setCleanView(false); const show = force ?? $('#rcWrap').hidden; if (VIEW.mode === 'fpv') VIEW.cameraRemote = show; else if (COACH.active || L.cur?.locked) APP.rcOverride = show; else { S.showRC = show; saveS(); } applyLayout(); }
 

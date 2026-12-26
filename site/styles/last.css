@@ -1,34 +1,56 @@
-/* The last word: drawings and footer. */
+/* Below the last flight, the same alpine valley as the opening scene at dusk. */
 .mv{--mv-hot:var(--pad)}
-.foot{padding-block:clamp(62px,6.4vw,108px) 30px;border-top:1px solid var(--night-rule)}
-.foot .cols{display:grid;grid-template-columns:4.8fr 1.8fr 3.4fr 2fr;gap:clamp(24px,3.8vw,66px)}
-.foot .who p{max-width:24em;margin-top:15px;color:var(--mist);font-size:16px;line-height:1.56}
-.foot .who .brand img{filter:brightness(1.35)}
-.foot h2{font:var(--small);letter-spacing:0;color:var(--snow);margin-bottom:15px}
-.foot-links a,.legal a,.foot-fly{display:block;font-size:15px;line-height:1.45;text-decoration:none}
-.foot-links a{color:var(--mist);padding:6px 0}
-.foot-links a:hover,.legal a:hover,.foot-fly:hover{text-decoration:underline;color:white}
-.foot-fly,.legal a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:620}
-.foot-fly{margin-top:12px;color:var(--accent)}
-html:not(.js) .foot-fly{display:none}
-.legal{display:flex;align-items:center;gap:0 30px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--night-rule);color:var(--mist);font-size:14px}
-.legal a{margin-left:auto;color:var(--snow);white-space:nowrap}.legal svg{width:16px;height:16px}
-@media(max-width:950px){
- .foot .cols{grid-template-columns:1fr 1.65fr 1.1fr;row-gap:32px}
- .foot .who{grid-column:1/-1}.foot .who p{max-width:32em}
- .legal{margin-top:32px}.legal p:nth-child(2){width:100%;order:3}
+.foot{background:#0b1625;color:#f4f8fe;--line:#2c4058;--mist:#bfcee0;--accent:#8ec4ff}
+.foot .cols{display:grid;grid-template-columns:4.6fr 1.9fr 2.8fr 1.95fr;gap:clamp(28px,4.3vw,78px);padding-top:clamp(58px,5.7vw,96px)}
+.foot .brand{font-size:clamp(20px,1.72vw,26px);gap:12px}
+.foot .brand img{width:40px;filter:brightness(1.5) saturate(.83)}
+.foot .who p{max-width:22em;margin-top:18px;font-size:16px;line-height:1.56;color:var(--mist)}
+.foot .foot-fly{display:inline-flex;gap:10px;align-items:center;min-height:46px;padding:10px 21px 10px 17px;margin-top:24px;border:1px solid #57708e;border-radius:30px;text-decoration:none;font:640 15px/1 var(--font);transition:color .18s,background .18s}
+.foot .foot-fly svg{width:18px;height:18px;fill:var(--accent)}
+.foot-fly:hover{background:#fff;color:#0b1625}.foot-fly:hover svg{fill:var(--blue)}
+html:not(.js) .foot :is(.foot-fly,.quick-flight){display:none}
+.foot h2{font:690 17px/1.45 var(--font);letter-spacing:-.024em;margin:5px 0 14px}
+.foot-links a,.legal a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding-block:6px;text-decoration:none;font-size:15px;line-height:1.46;letter-spacing:-.012em;color:var(--mist);transition:color .16s}
+.foot-links a[aria-current],.foot-links a:hover,.legal a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--accent)}
+.foot-links svg{flex:none;width:16px;height:16px}
+.foot-links a[href*="github.com"] svg{margin-inline-start:-3px}
+.horizon{position:relative;isolation:isolate;overflow:hidden;height:clamp(126px,12.75vw,242px);pointer-events:none;margin-top:10px;background:linear-gradient(#0b1625,#174578 78%,#0b1625)}
+.horizon img,.horizon svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%}
+.horizon img{mix-blend-mode:luminosity;opacity:.72;filter:contrast(1.12)}
+.horizon:after{content:"";position:absolute;inset:0;background:linear-gradient(#0b1625 0%,#0b1625db 12%,#0b16251a 74%,#0b162578)}
+.horizon svg{z-index:1;filter:drop-shadow(0 1px 3px #0b162560)}
+.legal{display:flex;align-items:center;gap:8px 26px;padding-block:18px;color:var(--mist);font-size:14px;line-height:1.5}
+.legal a{margin-left:auto;font-weight:620;white-space:nowrap;min-height:44px;color:#fff}
+.legal svg{width:17px;height:17px;transition:transform .2s}.legal a:hover svg{transform:translateY(-3px)}
+@media(max-width:1050px){
+ .foot .cols{grid-template-columns:1fr 1.5fr 1fr;gap:30px}
+ .foot .who{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:0 30px;align-items:center;padding-bottom:30px;border-bottom:1px solid var(--line)}
+ .foot .who .brand{justify-self:start}.foot .who p{margin-top:12px;max-width:32em}
+ .foot .foot-fly{grid-column:2;grid-row:1/3;margin:0}
+ .foot h2{margin-top:0}.legal{flex-wrap:wrap;gap:4px 16px}
 }
+@media(max-width:880px){.legal p:nth-child(2){width:100%;order:3}}
 @media(max-width:650px){
- .foot{padding-block:52px 26px}
- .foot .cols{display:block}.foot .who{padding-bottom:24px}
+ .foot .cols,.foot .who{display:block}
+ .foot .cols{padding-top:42px}
+ .foot .who{border:0;padding-bottom:27px}
+ .foot .who .brand{font-size:19px;gap:9px}
+ .foot .brand img{width:33px}
+ .foot .who p{max-width:25em;font-size:15px}
+ .foot .foot-fly{margin-top:20px}
  .foot h2{margin:0}.foot-links{border-top:1px solid var(--line)}
- .foot-links h2,.foot-links button{font:640 17px/1.35 var(--font)}
+ .foot-links:last-child{border-bottom:1px solid var(--line)}
+ .foot-links h2,.foot-links button{font:650 17px/1.35 var(--font)}
  .foot-links button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;min-height:58px}
- .foot-links button:after{content:"";border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);width:8px;height:8px;margin-right:6px}
- .foot-links button[aria-expanded=true]:after{transform:rotate(225deg)}
- .foot-links:has([aria-expanded=false]) ul{display:none}.foot-links ul{padding-bottom:18px}
- .foot-links li a{padding:10px 0;font-size:16px}
- .legal{margin-top:0;gap:6px 16px;font-size:13px}.legal a{font-size:14px}.legal p:first-child{max-width:60%}
+ .foot-links button:after{content:"";width:18px;height:18px;margin-right:2px;background:linear-gradient(currentColor,currentColor) center/15px 1.6px no-repeat,linear-gradient(currentColor,currentColor) center/1.6px 15px no-repeat;transition:background-size .18s;color:var(--accent)}
+ .foot-links button[aria-expanded=true]:after{background-size:15px 1.6px,1.6px 0}
+ .foot-links:has([aria-expanded=false]) ul{display:none}.foot-links ul{padding-bottom:12px}
+ .foot-links li a{min-height:44px;padding:10px 0;font-size:16px}
+ .horizon{height:108px}.horizon svg{width:184%;left:-53%}
+ .horizon img{object-position:52% 74%}
+ .legal{padding-block:10px 24px;font-size:13px}.legal a{font-size:14px}
+ .legal p:first-child{max-width:60%}
  html:not(.js) .foot-links{padding-top:20px}
 }
+@media(max-width:375px){.legal{gap:4px 10px}.legal a{font-size:13px;gap:3px}.legal svg{width:14px;height:14px}}
 @media print{.top,.bar,.foot,.pause,.toc{display:none}body{background:#fff}}

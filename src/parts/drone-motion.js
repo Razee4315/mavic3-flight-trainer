@@ -115,7 +115,12 @@ function updateDroneVisual(dt, t) {
   // gimbal: holds the horizon, follows yaw
   gimbal.position.copy(drone.localToWorld(_gp.copy(GIMBAL_PIVOT)));
   if (D.crashed) gimbal.quaternion.copy(drone.quaternion);
-  else { VIEW.gy = (VIEW.gy ?? -D.yaw) + wrapPi(-D.yaw - (VIEW.gy ?? -D.yaw)) * (1 - Math.exp(-dt * 14)); gimbal.rotation.set(D.gimbal * DEG, VIEW.gy, Math.sin(t * 9) * 0.0008 * (D.airborne ? 1 : 0), 'YXZ'); }
+  else {
+    // Follow the aircraft's heading with the gimbal's limited yaw travel. The horizon stays level even at 28x.
+    const delta = wrapPi((VIEW.gy ?? -D.yaw) + D.yaw) * Math.exp(-dt * 14);
+    VIEW.gy = -D.yaw + clamp(delta, -5 * DEG, 5 * DEG);
+    gimbal.rotation.set(D.gimbal * DEG, VIEW.gy, 0, 'YXZ');
+  }
   gimbalYoke.position.copy(gimbal.position); gimbalYoke.quaternion.copy(drone.quaternion);
   blobShadow.position.set(D.pos.x, g + .024 + padLift*.45, D.pos.z);
   const s = 1 + aglSurf*.27;

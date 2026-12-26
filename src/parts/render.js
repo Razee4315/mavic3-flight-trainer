@@ -199,7 +199,21 @@ const PIPE = (() => {
       if (set.bloom) for (let i = 2; i < (modestGPU ? 5 : 6); i++) steps.push(target(w >> i, h >> i));
     },
     // Draw the world into a target: the main one, or a small one for the phone and the inset views.
-    scene(camera, to = hdr) { renderer.setRenderTarget(to); renderer.render(scene, camera); if (to === hdr) deep.uInv.value.copy(camera.projectionMatrixInverse); },
+    scene(camera, to = hdr) {
+      renderer.setRenderTarget(to);
+      // The phone, saved clips, camera-only mode and the main onboard view all share this rule.
+      const onboard = camera === fpvCam || (!VIEW.dbg && APP.started &&
+        ((VIEW.mode === 'fpv' && !VIEW.blend) || camera.position.distanceToSquared(drone.position) < .36));
+      const leavingPilot = camera === cam && VIEW.blend?.from === 'pilot' && camera.position.distanceToSquared(VIEW.blend.pilotEye) < 1;
+      if (onboard || leavingPilot) {
+        const body = drone.visible, head = gimbal.visible, fork = gimbalYoke.visible, person = pilot.visible;
+        if (onboard) drone.visible = gimbal.visible = gimbalYoke.visible = false;
+        if (leavingPilot) pilot.visible = false;
+        try { renderer.render(scene, camera); }
+        finally { drone.visible = body; gimbal.visible = head; gimbalYoke.visible = fork; pilot.visible = person; }
+      } else renderer.render(scene, camera);
+      if (to === hdr) deep.uInv.value.copy(camera.projectionMatrixInverse);
+    },
     // Develop a target into a rectangle of the canvas, in CSS pixels from the bottom left.
     show(t, x, y, w, h, glow = t === hdr) {
       glow = glow && steps.length > 0; look.uBloom.value = glow ? PIPE.bloom : 0;

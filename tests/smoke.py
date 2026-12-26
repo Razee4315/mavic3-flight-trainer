@@ -50,13 +50,21 @@ def desktop_flight(page):
       steps.push(t.COACH.step);
       advance(270);
       steps.push(t.COACH.step);
-      hold('KeyW', 24);
+      // React to the next instruction after a quarter of a second.
+      function follow(cue, code, limit) {
+        if (t.COACH.cue !== cue) throw Error('Expected ' + cue + ', saw ' + t.COACH.cue);
+        window.dispatchEvent(new KeyboardEvent('keydown',{code}));
+        for (let i=0; i<limit && t.COACH.cue === cue; i++) advance(1);
+        advance(15);
+        window.dispatchEvent(new KeyboardEvent('keyup',{code}));
+      }
+      follow('up', 'KeyW', 240);
       advance(90);
-      hold('ArrowUp', 155);
-      advance(150);
+      follow('forward', 'ArrowUp', 420);
+      if (t.D.pos.z > -11.8) throw Error('Gate credited too soon');
       steps.push(t.COACH.step);
-      hold('KeyT', 75);
-      advance(720);
+      follow('return', 'KeyH', 120);
+      advance(1200);
       return [steps, t.D.airborne, t.D.crashed, t.COACH.active];
     }""")
     assert stages == [[1, 2, 3], False, False, False], stages
@@ -65,6 +73,25 @@ def desktop_flight(page):
     assert page.evaluate("__T.D.locked")
     page.click("#lExit")
     assert not page.evaluate("__T.D.locked")
+    page.click('.quick-views [data-view="fpv"]')
+    assert page.evaluate("__T.VIEW.mode === 'fpv'") and page.is_visible("#btnCamToggle")
+    page.click("#btnCamToggle")
+    page.click("#tiltDown")
+    page.evaluate(STEP, 180)
+    assert page.evaluate("__T.D.gimbal < -89")
+    page.click("#tiltCenter")
+    page.evaluate(STEP, 180)
+    assert page.evaluate("Math.abs(__T.D.gimbal) < 1")
+    page.keyboard.press("Escape")
+    assert not page.is_visible("#touchTilt")
+    for level in (7, 1):
+        page.click("#zoomCycle")
+        page.click(f'#zoom [data-z="{level}"]')
+        assert page.evaluate("__T.D.zoom") == level
+    for mode in ("pilot", "cine", "chase"):
+        page.click("#btnView")
+        page.click(f'#viewMenu [data-view="{mode}"]')
+        assert page.evaluate("__T.VIEW.mode") == mode
     page.keyboard.press("b")
     assert page.evaluate("__T.VIEW.clean && __T.VIEW.mode === 'fpv' && !__T.COURSE.group.visible")
     assert not page.is_visible("#topbar") and not page.is_visible("#rcWrap")
@@ -278,6 +305,7 @@ def touch_flight(page):
     page.tap("#btnResume")
     page.wait_for_function("!__T.APP.paused")
     page.set_viewport_size({"width": 844, "height": 390})
+    page.tap("#btnView")
     page.tap("#btnClean")
     assert page.evaluate("__T.VIEW.clean && __T.VIEW.mode === 'fpv'")
     hold("#touchR", 60, dy=-35)
@@ -285,7 +313,20 @@ def touch_flight(page):
     page.touchscreen.tap(420, 190)
     assert page.evaluate("!__T.VIEW.clean && __T.VIEW.mode === 'chase'")
     assert page.evaluate("__T.D.pos.z < -1")
-    print("Passed mobile lesson progression, takeoff and landscape stick input.")
+    # Return is replaced by Cancel at the same point in portrait. The
+    # synthetic click on release must not cancel the newly started return.
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.evaluate(STEP, 90)
+    box = page.locator("#btnRth").bounding_box()
+    point = {"x": box["x"] + box["width"]/2, "y": box["y"] + box["height"]/2}
+    session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [point]})
+    page.evaluate(STEP, 68)
+    page.wait_for_function("__T.D.auto && document.querySelector('#btnRth').hidden")
+    session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    assert page.evaluate("__T.D.auto?.type === 'rth' || !__T.D.airborne")
+    page.evaluate(STEP, 1200)
+    assert page.evaluate("!__T.D.airborne && !__T.D.motors && !__T.D.crashed")
+    print("Passed mobile lesson progression, takeoff, landscape sticks and hold-to-return.")
 
 
 def saved_settings(browser, errors):
@@ -426,7 +467,7 @@ def recovery(page):
 SETTLED = "!document.querySelector('#app').classList.contains('hud-in')"
 OVERLAPS = """() => {
   const box = s => { const e = document.querySelector(s); if (!e || !e.offsetParent || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return {s, l: r.left, t: r.top, r: r.right, b: r.bottom}; };
-  const all = ['#lesson', '#btnTakeoff', '#btnRth', '#btnPause', '#navmap', '#tele', '#touchL', '#touchR', '#touchTilt', '#btnCamToggle', '#btnShutter', '#btnView'].map(box).filter(Boolean), bad = [];
+  const all = ['#lesson', '#coach', '#btnTakeoff', '#btnRth', '#btnPause', '#mapButton', '#tele', '#zoomCycle', '#btnPV', '#touchL', '#touchR', '#touchTilt', '#btnCamToggle', '#btnShutter', '#btnView'].map(box).filter(Boolean), bad = [];
   all.forEach((a, i) => { if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) bad.push(a.s + ' is off screen');
     all.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) bad.push(a.s + ' covers ' + b.s); }); });
   return bad; }"""

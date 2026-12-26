@@ -12,3 +12,4 @@
 *.glb binary
 *.bin binary
 *.hdr binary
+/blender export-ignore

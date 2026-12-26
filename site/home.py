@@ -1,7 +1,7 @@
 # Home page for the hosted simulator.
 import json, re
 from pages import page, listed, BASE, SITE, NAME, DOCS
-from layout import app, button, link, key, download, offline_size, flight_bar, rows, qa, esc, script, sheet_link, app_ld, LD, ICON
+from layout import app, button, link, key, flight_bar, rows, qa, esc, script, sheet_link, app_ld, LD, ICON
 from media import picture, preload, clip, SHOTS, url, has
 from facts import LESSONS, COUNT, PLACES, DRAWN
 import lesson_maps
@@ -12,7 +12,8 @@ STEPS = [
     ('Rear arms', 'Rotate the rear pair down and out.'),
     ('Pilot’s view', 'With the tail facing you, left stays left.'),
 ]
-MOVES = [('thr', 'Climb and descend', ('W', 'S')), ('yaw', 'Turn', ('A', 'D')), ('pit', 'Forward and back', ('up', 'down')), ('rol', 'Slide sideways', ('left', 'right'))]
+MOVES = [('thr', 'Climb', 'Drag the left stick up', 'W'), ('yaw', 'Turn', 'Drag the left stick right', 'D'),
+         ('pit', 'Forward', 'Drag the right stick up', 'up'), ('rol', 'Slide', 'Drag the right stick right', 'right')]
 PARTS = [
     ('stickL', 'Left stick', 'Up, down and turn.'), ('stickR', 'Right stick', 'Forward, back and sideways.'),
     ('mode', 'C, N, S switch', 'Slow, normal and fast.'), ('rth', 'Return to Home', 'Hold it and the drone flies back. Tap it to stop in the air.'),
@@ -27,7 +28,7 @@ QUESTIONS = [
     ('Is there a simulator for the DJI Mavic 3?', "Yes. This independent simulator is free and runs in your browser."),
     ('Do I need a controller?', 'No. Use a keyboard, a mouse or touch sticks. Xbox and PlayStation gamepads also work.'),
     ('Does it work on a phone or tablet?', 'Yes. Use the two on-screen sticks.'),
-    ('Does it work without internet?', 'Yes. Download one file and open it in your browser.'),
+    ('Do I need an account?', 'No. You can start flying right away. Your lesson progress stays in this browser.'),
     ('Is it an FPV simulator?', 'No. It behaves like a GPS camera drone: let go of the sticks and it stops and hovers.'),
     ('Will it make me ready for a real flight?', "The lessons help you practise the controls. Before flying outdoors, read the manual and check local flight rules."),
 ]
@@ -46,16 +47,15 @@ def hero():
 <div class="hero-plane"><img src="{url('airframe', ext='webp')}" alt="Mavic 3 with its arms extended and twin cameras facing forward" width="1896" height="712" fetchpriority="high"></div>
 <div class="hero-end">
 <a class="explore" href="#preflight">{ICON["down"]}<span>Explore the trainer</span></a>
-<a class="peek" href="#inside"><span class="peek-img">{picture('made-drone-wire', '104px', alt='')}</span><span>How we made it</span>{ICON["chev"]}</a>
 </div>
 </div>
 </section>'''
 
 
 def inside():
-    detail = "Each arm pivots at its hinge. Each motor spins a pair of blades. Follow the model from Blender to your browser."
+    detail = "I wanted to learn how to fly a drone, so I built this simulator to practise."
     if has('assembly', ext='mp4'):
-        detail = '<span class="interactive-only">Drag the slider to take our 3D model apart. </span>See how the motors, hinges and camera fit together, then follow the build from Blender to your browser.'
+        detail += ' <span class="interactive-only">Drag the slider to see how the arms, motors and camera fit together.</span>'
         data = ' '.join(f'data-frame-{i}="{url(f"assembly-{n:03d}", ext="webp")}"' for i, n in enumerate((0, 24, 48, 72)))
         view = f'''<div class="build-view" data-src="{url('assembly', ext='mp4')}" {data}>
 <div class="build-film"><img width="1440" height="960" loading="lazy" decoding="async" src="{url('assembly-072', ext='webp')}" alt="The 3D model with its propellers, motors, arms and camera separated from the body"></div>
@@ -97,15 +97,33 @@ def model():
 
 
 def sticks():
-    pad = lambda s, name, what: f'<div class="stick" data-pad="{s}" data-label="{what}"><i></i><span>{name}</span></div>'
-    moves = lambda which: ''.join(f'<li data-m="{m}">{t}<div>{key(*k)}</div></li>' for m, t, k in which)
+    def pad(side, name, what, keys):
+        compass = ''.join(f'<span class="bearing {direction}" aria-hidden="true">{ICON["chev"]}{key(k)}</span>'
+                          for direction, k in zip(('up', 'right', 'down', 'left'), keys))
+        return f'''<div class="thumb">
+<div class="stick" data-pad="{side}" data-label="{name}. {what}.">{compass}<i></i></div>
+<strong>{name}</strong><span>{what}</span></div>'''
+
+    picks = ''.join(f'<button type="button" aria-pressed="{str(i == 0).lower()}" data-m="{m}">{label}</button>'
+                    for i, (m, label, _, _) in enumerate(MOVES))
+    cues = ''.join(f'<span data-cue="{m}"{" hidden" if i else ""}>{hint}<span class="key-help"> or hold {key(k)}</span></span>'
+                   for i, (m, _, hint, k) in enumerate(MOVES))
     return f'''<section class="sticks" id="sticks" aria-labelledby="sticks-h">
+<img class="stick-sky" loading="lazy" src="{url('alpine', ext='webp')}" width="1672" height="941" alt="">
 <div class="wrap">
-<h2 id="sticks-h">Try the controls</h2>
-<p class="lede" data-live="Drag a stick or use the keys shown. Let go to hover.">Use the left stick to climb and turn. Use the right to move across the field.</p>
-<div class="stick-demo"><div class="stage"{model()}>{picture('sticks-poster', '(min-width: 1500px) 1360px, 92vw')}</div>
-<div class="deck">{pad('L', 'Left stick', 'Left stick: up and down, turn. Use the W, A, S and D keys.')}<ul class="moves">{moves(MOVES[:2])}</ul><ul class="moves right">{moves(MOVES[2:])}</ul>{pad('R', 'Right stick', 'Right stick: forward and back, slide sideways. Use the arrow keys.')}</div></div>
-<p class="foot-link">{button('Meet the remote' + ICON['chev'], app(lesson=1), 'browse')}</p>
+<h2 id="sticks-h">How the sticks work</h2>
+<div class="stick-demo">
+<div class="flight-picks" role="group" aria-label="Watch a move" hidden>{picks}</div>
+<p class="stick-tip" role="status" aria-atomic="true" hidden>{cues}<span class="reply" hidden></span></p>
+<div class="deck">
+<div class="stage"{model()}>{picture('sticks-poster', '(min-width: 1500px) 1600px, (max-width: 640px) 170vw, 100vw')}</div>
+{pad('L', 'Left stick', 'Climb, descend and turn', 'WDSA')}
+{pad('R', 'Right stick', 'Move forward, back and sideways', ('up', 'right', 'down', 'left'))}
+</div></div>
+<p class="foot-link"><button class="try-btn btn" type="button" hidden>{ICON['play']}Show me</button>
+<button class="reset-demo" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 1 1 .5 7M4 3v6h6"/></svg>Reset</button>
+{button('Meet the remote' + ICON['chev'], app(lesson=1), 'browse')}</p>
+<p class="stick-map">Use {key('W', 'S')} to climb and descend, {key('A', 'D')} to turn and the arrow keys to fly across the field.</p>
 </div>
 </section>'''
 
@@ -195,14 +213,13 @@ def ask():
     return f'''<section class="ask" aria-labelledby="ask-h"><div class="wrap">
 <div><h2 id="ask-h">Common questions</h2>{link('faq/', 'All questions' + ICON['chev'], 'browse')}</div>
 {qa(QUESTIONS)}
-<div class="take"><h2>Fly offline</h2><p>Save the {offline_size()} file and open it in your browser.</p>{download(ICON['download'] + 'Download simulator', 'get')}</div>
 </div></section>'''
 
 
 def land():
     return f'''<section class="land dark" data-tone="dark" aria-labelledby="land-h">
 <div class="back">{picture('landing')}</div><div class="craft">{picture('landing-drone')}</div>
-<div class="wrap"><h2 id="land-h">Ready for takeoff?</h2><div class="acts">{button(ICON['play'] + 'Start flying', app())}</div></div>
+<div class="wrap"><h2 id="land-h">Ready for takeoff?</h2><div class="acts">{button(ICON['play'] + 'Start guided flight', app(fly='coach'))}</div></div>
 </section>'''
 
 
@@ -214,5 +231,7 @@ def land():
 def home(p):
     bar = flight_bar(p, [('preflight', 'Preflight'), ('inside', 'How we made it'), ('sticks', 'Sticks'), ('remote', 'Remote'), ('places', 'Places'), ('lessons', 'Lessons'), ('specs', 'Modes')])
     # The style sheet follows the first screen on purpose: the hero is drawn from the styles in <head> and never waits for it.
-    return (f'{hero()}\n{sheet_link()}\n{bar}\n' + '\n'.join(s() for s in (preflight, inside, sticks, remote, places, lessons, speeds, guides, ask, land))
+    # End the sticky navigation before the full-width invitation to fly.
+    chapters = '\n'.join(s() for s in (preflight, inside, sticks, remote, places, lessons, speeds, guides, ask))
+    return (f'{hero()}\n{sheet_link()}\n<div class="chapters">{bar}\n{chapters}</div>\n{land()}'
             + f'\n<script src="{script("home.js")}" defer></script>')

@@ -202,7 +202,7 @@ def body(p):
            ('An image generator', 'we used ChatGPT to make the mountain backdrop on the home page and the source images for the mountain and grass textures in the simulator.'),   # site/photography.md
            ('Manrope', 'the typeface. SIL Open Font License.')] + ([AI_LINE] if AI_CREDIT else [])                                        # docs/assets/fonts/manrope.LICENSE
     out.append(part('tools', 'Tools and credits',
-        f"""<p>{NAME} is an unofficial student project. It is not made, sponsored or approved by DJI. We left the maker's logos off both models on purpose.</p>
+        f"""<p>{NAME} is an independent simulator. It is not made, sponsored or approved by DJI. We left the maker's logos off both models on purpose.</p>
 <p>The code, the scenery and the models the simulator loads are on <a href="{REPO}" rel="noopener">GitHub</a>. If you spot something that is wrong on the drone or the remote, tell us there.</p>""",
         '<ul class="kit" style="margin-top:40px">' + ''.join(f'<li><strong>{a}:</strong> {t}</li>' for a, t in kit) + '</ul>'))
     near = [pages.PAGES[s] for s in ('controls/', 'features/', 'lessons/') if s in pages.PAGES]
@@ -214,7 +214,7 @@ TITLE = 'How We Built a 3D Mavic 3 for a Browser Simulator'
 
 
 @page('how-it-was-made/', TITLE,
-      'How a student project rebuilt its 3D Mavic 3 and RC-N1 remote: measuring, modelling, and cutting 2.28 million triangles to 58,888.',
+      'Follow the Mavic 3 and RC-N1 from the first measurements to the browser. See how the remote went from 2.28 million triangles to 58,888.',
       crumb='How it was made', group='project', order=55, updated=UPDATED, image='made-share', theme='made',
       teaser='How the 3D drone and remote were measured, modelled and made light enough for a browser.',
       head=lambda p: f'<style>{squeeze((HERE / "styles/made.css").read_text(encoding="utf-8"))}</style>\n',

@@ -14,28 +14,33 @@ function statusOf(bar) {
   return [`In Flight (${fix})`, w];
 }
 function beginnerStatusOf() {
+  const short = COMPACT.matches || innerWidth <= 860;
   if (D.crashed) return ['Crashed', 'crit'];
+  if (D.locked) return [short ? 'Locked' : 'Motors locked', ''];
   const w = D.gps ? '' : 'warn';
-  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: 'Returning home', force: FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : 'warn'];
-  if (COMPACT.matches && !w) return [D.airborne ? 'Flying' : D.motors ? 'Motors on' : 'Ready', ''];
-  if (!D.airborne) return [D.gps ? (D.motors ? 'Motors running' : 'Ready to fly') : COMPACT.matches ? 'No GPS' : D.motors ? 'Motors running, no GPS' : 'No GPS, will drift', w];
-  return [D.gps ? 'Flying, GPS steady' : COMPACT.matches ? 'Drifting' : 'Drifting, no GPS', w];
+  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: innerWidth <= 1100 || short ? 'Returning' : 'Returning home', force: innerWidth <= 1100 || short ? 'Low battery · landing' : FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : ''];
+  if (D.gps && D.airborne && Math.hypot(D.vel.x,D.vel.y,D.vel.z) < .27) return ['Hovering', ''];
+  if (short && !w) return [D.airborne ? 'Flying' : D.motors ? 'Motors on' : 'Ready', ''];
+  if (!D.airborne) return [D.gps ? (D.motors ? 'Motors running' : 'Ready to fly') : short ? 'No GPS' : D.motors ? 'Motors running, no GPS' : 'No GPS, will drift', w];
+  return [D.gps ? 'In flight' : short ? 'Drifting' : 'Drifting, no GPS', w];
 }
 function updateCamRail() {
-  const shots = ['cine', 'inspect'].includes(L.cur?.id), open = S.hudMode === 'pro' || APP.camOpen || VIEW.mode === 'fpv' || shots; // these lessons end in photos
-  $('#rightrail').classList.toggle('tools-locked', S.hudMode === 'pro' || VIEW.mode === 'fpv' || shots);
-  $('#rightrail').classList.toggle('cam-open', open);
-  $('#touchTilt').hidden = !touchSticksOn() || !(open || L.cur?.id === 'remote');
-  $('#app').classList.toggle('camera-view', VIEW.mode === 'fpv');
-  $('#btnCamToggle').classList.toggle('on', !!APP.camOpen || VIEW.mode === 'fpv' || shots);
+  const camera = VIEW.mode === 'fpv', shots = ['cine','inspect'].includes(L.cur?.id);
+  const tutorial = L.cur?.id === 'remote' && touchSticksOn() && (L.step === 6 || L.step === 7);
+  const show = camera || shots || S.hudMode === 'pro' || D.rec;
+  $('#app').classList.toggle('camera-view', camera);
+  $('#rightrail').hidden = !show;
+  $('#camTools').hidden = !show;
+  $('#btnCamToggle').hidden = tutorial;
+  if (flightPop?.panel !== $('#touchTilt')) $('#touchTilt').hidden = !tutorial;
 }
 function applyHudMode() {
   const beg = S.hudMode !== 'pro';
   $('#app').classList.toggle('hud-beginner', beg);
   $('#app').classList.toggle('hud-pro', !beg);
-  $('#hudModeLbl').textContent = beg ? 'Beginner HUD' : 'Pro HUD';
+  $('#hudModeLbl').textContent = beg ? 'Show pro instruments' : 'Show beginner instruments';
   $('#rthLbl').textContent = beg ? 'Return' : 'RTH';
-  $('#pauseLbl').textContent = beg ? 'Hover' : 'Pause';
+  $('#pauseLbl').textContent = 'Hover';
   $('#lblH').textContent = beg ? 'Height' : 'H';
   $('#lblD').textContent = beg ? 'Distance' : 'D';
   $('#lblHS').textContent = beg ? 'Speed' : 'H.S';
@@ -47,7 +52,7 @@ function applyHudMode() {
 function setHudMode(mode, quiet) {
   S.hudMode = mode === 'pro' ? 'pro' : 'beginner';
   saveS(); applyHudMode();
-  if (!quiet) toast(S.hudMode === 'beginner' ? 'Beginner HUD: plain words' : 'Pro HUD: short labels and full readings, like DJI Fly', 'ok');
+  if (!quiet) toast(S.hudMode === 'beginner' ? 'Beginner instruments' : 'Pro instruments', 'ok', 1300);
 }
 // Text, level, and the short form a phone has room for.
 function warningOf() {
@@ -61,8 +66,8 @@ function warningOf() {
   if (D.windSat) return ['Strong wind: fly with caution', 'warn', 'Strong wind'];
   // Said once: by the red message while it counts down, by the status while the drone flies home, here otherwise.
   if (D.battery < 25 && !D.auto && !(D.lowBatT > 0 || D.rthPrompt)) return ['Low battery', 'warn', 'Low battery'];
-  if (!D.gps) return ['Nothing holds the position: steer against the wind', 'warn'];
-  if (D.mode === 'S' && D.airborne && D.auto?.type !== 'rth') return ['Sport: obstacle sensing is off', 'warn'];
+  if (!D.gps) return ['Steer against the wind', 'warn', 'Drifting'];
+  if (D.mode === 'S' && D.airborne && D.auto?.type !== 'rth') return ['Sport · Sensors off', 'warn', 'Sensors off'];
   if (D.airborne && D.overWater) return ['Over water: the downward sensors are unreliable', 'warn', 'Over water'];
   if (D.airborne && Math.hypot(D.pos.x - PILOT.x, D.pos.z - PILOT.z) > 450) return ['Far away: keep the drone in sight', 'warn', 'Far away'];
   return ['', ''];
@@ -75,15 +80,26 @@ function speakHUD(text, now) {
 function updateHUD(dt) {
   hud.t -= dt; if (hud.t > 0) return; hud.t = 0.1;
   put($('#zoomCycle'), D.zoom + '×');
+  put($('#tiltReadout'), Math.round(D.gimbal) + '°');
+  const heading = (Math.round(D.yaw / DEG) + 360) % 360;
+  if (heading !== hud.heading) {
+    hud.heading = heading;
+    $('#headingArrow').setAttribute('transform', `rotate(${heading} 28 28)`);
+    const point = ['N','NE','E','SE','S','SW','W','NW'][Math.round(heading / 45) % 8];
+    put($('#heading'), point + ' ' + heading + '°');
+    $('#mapButton').setAttribute('aria-label', `Flight map, heading ${heading} degrees ${point}`);
+  }
+  if (hud.recording !== !!D.rec) { hud.recording = !!D.rec; updateCamRail(); }
   if (!$('#touchTilt').hidden) {
     $('#tiltValue').textContent = Math.round(D.gimbal) + '°';
     if (!$('#tiltSlider').matches(':active')) $('#tiltSlider').value = Math.round(D.gimbal);
   }
   const beg = S.hudMode !== 'pro';
   const rthRem = D.rthPrompt ? Math.ceil(D.rthPrompt.t) : (D.lowBatT > 0 ? Math.ceil(D.lowBatT) : 0), showRth = rthRem > 0 && !D.crashed;
-  let [st, sc] = beg || COMPACT.matches ? beginnerStatusOf() : statusOf(true);
+  if (VIEW.clean && (showRth || D.auto?.type === 'force')) setCleanView(false);
+  let [st, sc] = beg || COMPACT.matches || innerWidth <= 860 || (D.auto && innerWidth <= 1100) ? beginnerStatusOf() : statusOf(true);
   const [wt, wc, short] = warningOf();
-  if (COMPACT.matches && short && !sc && !showRth) { st = short; sc = wc; } // no room beside the status on a phone, so the warning takes its place
+  if (innerWidth <= 980 && short && !sc && !showRth) { st = short; sc = wc; } // no room beside the status on a phone, so the warning takes its place
   $('#status').className = sc; put($('#statusText'), st);
   $('#warnText').className = wc; put($('#warnText'), wt);
   $('#rthBanner').hidden = !showRth;
@@ -93,8 +109,11 @@ function updateHUD(dt) {
   const mb = $('#modeBadge'), name = COMPACT.matches ? D.mode : MODES[D.mode].name;
   if (hud.badge !== name) { hud.badge = name; mb.innerHTML = name + icon('chevron'); mb.setAttribute('aria-label', `Flight mode, ${MODES[D.mode].name}`); }
   mb.className = D.mode === 'S' ? 's' : D.mode === 'C' ? 'c' : '';
-  $$('#modeMenu button').forEach(b => { const on = b.dataset.mode === D.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const seg = $('#modeSeg'); if (hud.mode !== D.mode || !hud.segW) { hud.mode = D.mode; hud.segW = seg.offsetWidth; seg.className = 'seg ' + D.mode.toLowerCase(); UI.slide(seg, b => b.dataset.m === D.mode); }
+  for (const b of $$('#modeMenu [data-mode]')) {
+    const mode = b.dataset.mode, on = mode === D.mode;
+    b.setAttribute('aria-pressed', on);
+    put(b.querySelector('span'), `${Math.round(U.s(MODES[mode].vmax))} ${U.us()}`);
+  }
   const apas = avoidOn();
   const apasEl = $('#indApas');
   apasEl.className = 'ind pro-only' + (!apas ? ' off' : D.apasBypass ? ' bypass' : '');
@@ -116,7 +135,18 @@ function updateHUD(dt) {
   const hh = D.pos.y - D.home.y, dd = Math.hypot(D.pos.x - D.home.x, D.pos.z - D.home.z);
   put($('#tH'), fix1(U.d(hh))); put($('#tD'), U.d(dd).toFixed(dd < 100 ? 1 : 0));
   put($('#tHS'), U.s(Math.hypot(D.vel.x, D.vel.z)).toFixed(1)); put($('#tVS'), fix1(U.s(D.vel.y)));
-  $('#teleVS').hidden = beg && Math.abs(D.vel.y) <= 0.2;
+  $('#teleVS').hidden = beg;
+  const active = D.airborne || !!D.auto, flying = active && !D.locked;
+  const manual = L.cur?.id === 'hover' && L.step <= 1;
+  $('#btnTakeoff').hidden = D.locked || !!D.auto || showRth || manual;
+  $('#btnRth').hidden = !flying || !!D.auto || !D.gps || showRth;
+  $('#btnPause').hidden = !(flying || (D.locked && L.step === 8)) || D.auto?.type === 'force' || showRth;
+  put($('#pauseLbl'), D.auto ? 'Cancel' : 'Hover');
+  $('#btnPause').setAttribute('aria-label', D.auto ? 'Cancel automatic flight' : 'Stop and hover');
+  if (D.auto?.type === 'takeoff' && !D.airborne) $('#btnPause').hidden = true;
+  $('#btnTakeoff').setAttribute('aria-label', D.airborne ? 'Hold 1 second to land' : 'Hold 1 second to take off');
+  $('#app').classList.toggle('on-pad', !active);
+  $('#app').classList.toggle('automatic', !!D.auto);
   $$('.ud').forEach(e => put(e, U.ud())); $$('.us').forEach(e => put(e, U.us()));
   put($('#toLbl'), D.airborne ? 'Land' : 'Takeoff');
   $('#toArrow').setAttribute('d', D.airborne ? 'M12 4v11M7 10l5 5 5-5' : 'M12 16V5M7 10l5-5 5 5');
@@ -126,7 +156,7 @@ function updateHUD(dt) {
   const sh = $('#btnShutter'); sh.classList.toggle('video', D.video); sh.classList.toggle('recording', !!D.rec);
   $('#rec').hidden = !D.rec; if (D.rec) put($('#rec span'), fmtT(D.recT));
   const pc = $('#photoCount'); pc.hidden = !APP.photos.length; put(pc, `${APP.photos.length} photo${APP.photos.length === 1 ? '' : 's'}`);
-  $('#gimbalScale').style.opacity = gimbalShown > 0 ? 1 : 0;
+  $('#gimbalScale').style.opacity = gimbalShown > 0 && $('#touchTilt').hidden ? 1 : 0;
   const gy = (35 - D.gimbal) / 125; $('#gKnob').style.top = `calc(${(gy * 100).toFixed(1)}% - 4px)`; put($('#gVal'), Math.round(D.gimbal) + '°'); $('#gVal').style.top = `calc(${(gy * 100).toFixed(1)}% - 10px)`;
   $('#gimbalScale .zero').style.top = (35 / 125 * 100) + '%';
 }
@@ -219,9 +249,9 @@ function drawOverlay(W, H) {
   if (VIEW.mode === 'fpv') {
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; const cx = W / 2, cy = H / 2;
     c.beginPath(); c.moveTo(cx - 14, cy); c.lineTo(cx - 5, cy); c.moveTo(cx + 5, cy); c.lineTo(cx + 14, cy); c.moveTo(cx, cy - 14); c.lineTo(cx, cy - 5); c.moveTo(cx, cy + 5); c.lineTo(cx, cy + 14); c.stroke();
-    marker(c, _hv.set(D.home.x, D.home.y + 0.1, D.home.z), W, H, '#ff7a1a', 'H', 9);
+    if (S.hudMode === 'pro' && D.airborne && padDist(D.home.x, D.home.z) > 1) marker(c, _hv.set(D.home.x, D.home.y + 0.1, D.home.z), W, H, '#ff7a1a', 'H', 9);
     // a small frame round the centre, to compose by
-    if (!COMPACT.matches) { const sx = Math.min(W * .16, H * .34), sy = sx * .62, n = 24; c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); for (const x of [-1, 1]) for (const y of [-1, 1]) { c.moveTo(cx + x * (sx - n), cy + y * sy); c.lineTo(cx + x * sx, cy + y * sy); c.lineTo(cx + x * sx, cy + y * (sy - n)); } c.stroke(); }
+    if (!COMPACT.matches && S.hudMode === 'pro') { const sx = Math.min(W * .16, H * .34), sy = sx * .62, n = 24; c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); for (const x of [-1, 1]) for (const y of [-1, 1]) { c.moveTo(cx + x * (sx - n), cy + y * sy); c.lineTo(cx + x * sx, cy + y * sy); c.lineTo(cx + x * sx, cy + y * (sy - n)); } c.stroke(); }
   }
   if ((VIEW.mode === 'fpv' || VIEW.mode === 'chase') && D.airborne && !D.crashed) {
     if (!avoidOn()) return;

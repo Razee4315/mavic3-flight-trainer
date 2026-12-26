@@ -149,10 +149,10 @@ def app_ld(lessons):
 
 # ---------------------------------------------------------------- page frame
 WORDS = {  # the frame's own text in each language
-    'en': {'skip': 'Skip to content', 'menu': 'Menu', 'close': 'Close', 'main': 'Main', 'here': 'On this page', 'learn': 'Learn', 'guides': 'Guides', 'project': 'Project', 'home': 'Home', 'fly': 'Start flying', 'trail': 'Breadcrumb',
-           'line': 'A free simulator for learning the DJI Mavic 3 and the RC-N1 remote. Built as a final year project.', 'unofficial': 'Unofficial. Not affiliated with or endorsed by DJI.', 'other': ('uk/', 'uk', 'Українською')},
-    'uk': {'skip': 'Перейти до вмісту', 'menu': 'Меню', 'close': 'Закрити', 'main': 'Головне меню', 'here': 'На цій сторінці', 'learn': 'Навчання', 'guides': 'Посібники', 'project': 'Проєкт', 'home': 'Головна', 'fly': 'Почати політ', 'trail': 'Шлях',
-           'line': 'Безкоштовний симулятор для навчання польотам на DJI Mavic 3 з пультом RC-N1. Дипломний проєкт. Решта сторінок сайту англійською.', 'unofficial': "Неофіційний проєкт. Не пов'язаний з DJI і не схвалений DJI.", 'other': ('', 'en', 'English'),
+    'en': {'skip': 'Skip to content', 'menu': 'Menu', 'close': 'Close', 'main': 'Main', 'here': 'On this page', 'learn': 'Learn', 'guides': 'Guides', 'project': 'Project', 'home': 'Home', 'fly': 'Start flying', 'play': 'Play in browser', 'trail': 'Breadcrumb',
+           'line': 'Learn the controls and practise flying the Mavic 3 in your browser.', 'unofficial': 'Unofficial. Not affiliated with or endorsed by DJI.', 'other': ('uk/', 'uk', 'Українською')},
+    'uk': {'skip': 'Перейти до вмісту', 'menu': 'Меню', 'close': 'Закрити', 'main': 'Головне меню', 'here': 'На цій сторінці', 'learn': 'Навчання', 'guides': 'Посібники', 'project': 'Проєкт', 'home': 'Головна', 'fly': 'Почати політ', 'play': 'Грати в браузері', 'trail': 'Шлях',
+           'line': 'Вивчайте керування й тренуйтеся літати на Mavic 3 у браузері. Решта сторінок англійською.', 'unofficial': "Неофіційний проєкт. Не пов'язаний з DJI і не схвалений DJI.", 'other': ('', 'en', 'English'),
            'names': {'lessons/': 'Уроки', 'controls/': 'Керування', 'features/': 'Можливості', 'faq/': 'Запитання', 'about/': 'Про проєкт'}},   # the pages themselves are in English
 }
 
@@ -175,21 +175,20 @@ def named(p, q, name):
 def header(p):
     w = WORDS[p.lang]
     uk = p.lang == 'uk'
-    search, get = ('Пошук', 'Завантажити') if uk else ('Search', 'Download')
+    search = 'Пошук' if uk else 'Search'
     items = ''
     for q in sorted(pages.PAGES.values(), key=lambda q: (q.order, q.slug)):
         if not q.nav: continue
         here = ' aria-current="page"' if p.slug == q.slug else ' class="ancestor"' if (q.slug, q.nav) in p.parents else ''
         text, attrs = named(p, q, q.nav)
         items += f'<a href="{BASE}{q.slug}"{here}{attrs}>{text}</a>'
-    offline = f'<a class="get" href="{BASE}download/">{ICON["download"]}{get}</a>'
-    fly = f'<a class="btn launch" href="{app()}">{ICON["play"]}{w["fly"]}</a>'
+    fly = f'<a class="btn launch" href="{app()}">{ICON["play"]}{w["play"]}</a>'
     return (f'<header class="top" id="top"><div class="wrap">{brand(p)}'
             f'<nav id="menu" popover aria-label="{w["main"]}"><div class="nav-core">{items}</div>'
-            f'<div class="mobile-links">{fly}{offline}</div>'
+            f'<div class="mobile-links">{fly}</div>'
             f'<button class="shut" type="button" aria-label="{w["close"]}" popovertarget="menu" popovertargetaction="hide">{ICON["close"]}</button></nav>'
             f'<div class="utilities"><button class="find-open" type="button" aria-label="{search}" aria-haspopup="dialog" title="{search}">{ICON["search"]}</button>'
-            f'{offline if not p.slug else fly}</div>'
+            f'{fly}</div>'
             f'<button class="menu-btn" type="button" popovertarget="menu" aria-label="{w["menu"]}">{ICON["menu"]}</button></div></header>')
 
 
@@ -211,7 +210,6 @@ def search_index():
         ('lessons/', 'Flying lessons', 'Course', 'learn basics course programs progress training'),
         ('controls/#keyboard', 'Keyboard and gamepad', 'Controls', 'keys bindings shortcuts xbox playstation joysticks'),
         ('app/#fly=free&place=valley', 'Free flight', 'Simulator', 'practice practise airfield fly alone sandbox'),
-        ('download/', 'Download the simulator', 'Offline', 'save download install play without internet'),
         ('controls/#sticks', 'Try the sticks', 'Controls', 'touch practice move pitch yaw roll throttle steer'),
         ('app/#fly=race', 'Time trial', 'Simulator', 'race game gates against clock challenge'),
         ('features/#not-modelled', 'Simulator limits', 'Features', 'differences real drone'),
@@ -220,7 +218,7 @@ def search_index():
         ('faq/#devices', 'Check my device', 'FAQ', 'requirements support webgl mobile browser compatible phone slow graphics'),
         ('app/#fly=coach', 'Start a guided flight', 'Simulator', 'coach beginner new learn tutorial how fly'),
     ]
-    taken = {e[0] for e in entries}
+    taken = {e[0] for e in entries} | {'download/'}
     for q in pages.PAGES.values():
         if not q.index or q.slug in taken: continue
         group = 'Guide' if q.group == 'guides' and q.slug != 'guides/' else 'Page'
@@ -236,7 +234,7 @@ def flight_bar(p, links, name='Flight Trainer', go=None):
     """The sticky line of section links. Put it straight after the first screen; it needs no script to stick."""
     w = WORDS[p.lang]
     items = ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in links)
-    return f'<nav class="bar" aria-label="{w["here"]}"><div class="wrap"><b>{name}</b><ul>{items}</ul>{button(w["fly"], go or app())}</div></nav>'
+    return f'<nav class="bar" aria-label="{w["here"]}"><div class="wrap"><b>{name}</b><ul id="section-links">{items}</ul>{button(w["fly"], go or app())}</div></nav>'
 
 
 def crumbs(p):
@@ -247,26 +245,56 @@ def crumbs(p):
 
 def footer(p):
     w = WORDS[p.lang]
-    def column(name, group, extra=''):
-        items = ''.join(f'<li><a href="{BASE}{q.slug}"{named(p, q, q.crumb or q.nav)[1]}>{named(p, q, q.crumb or q.nav)[0]}</a></li>' for q in pages.listed(group)) + extra
-        return f'<div class="foot-links"><h2>{name}</h2><ul id="foot-{group}">{items}</ul></div>' if items else ''
+    uk = p.lang == 'uk'
+    back = 'На початок' if uk else 'Back to top'
     slug, code, label = w['other']
-    back = 'На початок' if p.lang == 'uk' else 'Back to top'
-    fly = button(w['fly'], app(), 'foot-fly')
-    return (f'<footer class="foot dark"><div class="wrap"><div class="cols"><div class="who">{brand(p)}<p>{w["line"]}</p>{fly}</div>'
-            + column(w['learn'], 'learn') + column(w['guides'], 'guides')
-            + column(w['project'], 'project', f'<li><a href="{REPO}" rel="noopener">GitHub</a></li><li><a href="{BASE}{slug}" lang="{code}" hreflang="{code}">{label}</a></li>')
-            + f'</div><div class="legal"><p>© {max(q.updated for q in pages.PAGES.values())[:4]} {NAME}</p><p>{w["unofficial"]}</p>'
-            + f'<a href="#top">{back}{ICON["up"]}</a></div></div></footer>')
+
+    def item(slug, title=None):
+        q = pages.PAGES.get(slug)
+        if not q: return ''
+        text, attrs = named(p, q, title or q.crumb or q.nav)
+        here = ' aria-current="page"' if p.slug == slug else ''
+        return f'<a href="{BASE}{slug}"{attrs}{here}>{text}</a>'
+
+    def column(group, title, links):
+        items = ''.join(f'<li>{a}</li>' for a in links if a)
+        return f'<div class="foot-links"><h2>{title}</h2><ul id="foot-{group}">{items}</ul></div>'
+
+    # Keep a short set of direct actions here. The full catalogue belongs on the Guides page.
+    learn = column('learn', 'Тренажер' if uk else 'Simulator', [
+        item('lessons/'), item('controls/'), item('features/'),
+        button('Вільний політ' if uk else 'Free flight', app(fly='free', place='valley'), 'quick-flight'),
+        button('На час' if uk else 'Time trial', app(fly='race'), 'quick-flight'),
+    ])
+    guides = column('guides', w['guides'], [
+        item('guides/first-drone-flight/'), item('guides/drone-maneuvers/'),
+        item('guides/mavic-3-flight-modes/'), item('guides/cinematic-drone-moves/'),
+        item('guides/', 'All flight guides'),
+    ])
+    globe = line_icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-5.5 5.5-5.5 14.5 0 20 5.5-5.5 5.5-14.5 0-20Z',width=1.6)
+    project = column('project', w['project'], [
+        item('about/'), item('how-it-was-made/'), item('faq/'),
+        f'<a href="{REPO}" rel="noopener">GitHub{line_icon("M6 18 18 6M6 6h12v12",width=2.2)}</a>',
+        f'<a href="{BASE}{slug}" lang="{code}" hreflang="{code}">{globe}{label}</a>',
+    ])
+    action = '' if not p.slug else button(ICON['play'] + ('Перший політ з підказками' if uk else 'Guided first flight'), app(fly='coach'), 'foot-fly')
+    # The same mountain pass as the opening shot, framed for the horizon at dusk.
+    horizon = f'''<div class="horizon" aria-hidden="true">
+<img src="{media.url('alpine', ext='webp')}" width="1672" height="941" loading="lazy" decoding="async" alt="">
+<svg viewBox="0 0 1440 184" preserveAspectRatio="xMidYMid slice" fill="none">
+<path d="M222 141C367 48 516 55 643 94S881 120 970 56" stroke="#d6eaff" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3 7"/>
+<circle cx="222" cy="141" r="5" fill="#ff8932" stroke="#fff" stroke-width="2"/>
+<g transform="translate(985 45) rotate(51)"><path d="M0-17 11 12 0 6-11 12Z" fill="#f5fbff" stroke="#f5fbff" stroke-width="2" stroke-linejoin="round"/><path d="M0-17 0 6 11 12Z" fill="#9cc9ff"/></g>
+</svg></div>'''
+    return (f'<footer class="foot dark"><div class="wrap cols"><div class="who">{brand(p)}<p>{w["line"]}</p>{action}</div>'
+            f'{learn}{guides}{project}</div>{horizon}'
+            f'<div class="wrap legal"><p>© {max(q.updated for q in pages.PAGES.values())[:4]} {NAME}</p><p>{w["unofficial"]}</p>'
+            f'<a href="#top">{back}{ICON["up"]}</a></div></footer>')
+
 
 
 START = "(d=>{d.className='js'+(navigator.connection&&navigator.connection.saveData?' save':'')})(document.documentElement)"
 MENU = ("{const m=document.getElementById('menu');m.addEventListener('click',e=>{if(e.target.closest('a'))try{m.hidePopover()}catch{}});"
-        # A native picker keeps the sticky bar one line high on phones.
-        "const nav=document.querySelector('.bar');if(nav){const s=document.createElement('select'),label=nav.getAttribute('aria-label');"
-        "s.className='jump';s.setAttribute('aria-label',label);s.add(new Option(label,''));"
-        "for(const a of nav.querySelectorAll('li a'))s.add(new Option(a.textContent,a.hash));"
-        "s.onchange=()=>{if(s.value){location.hash=s.value;s.selectedIndex=0}};nav.querySelector('b').after(s)}"
         # Fetch the simulator when someone reaches for it, never before.
         "let w;const f=e=>{const a=e.target.closest&&e.target.closest('a[href*=\"/app/\"]');if(a&&!w&&!document.documentElement.classList.contains('save')){w=document.createElement('link');w.rel='prefetch';w.href=a.href.split('#')[0];document.head.append(w)}};"
         "for(const t of['pointerover','focusin','touchstart'])addEventListener(t,f,{passive:true})}")

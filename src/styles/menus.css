@@ -284,3 +284,24 @@ details>div{padding-bottom:18px}
   .tbl.fields td+td{display:grid;grid-template-columns:min(45%,135px) 1fr;gap:10px;align-items:baseline;margin-top:5px}
   .tbl .colName{display:block;color:var(--ink-3)}
 }
+
+/* Use the system's select keyboard and touch behaviour. Browsers that can
+   render a themed options list use the same surface as the view switcher. */
+@supports (appearance:base-select){
+  #app :is(.preferences,.sheet) select,
+  #app :is(.preferences,.sheet) select::picker(select){appearance:base-select}
+  #app :is(.preferences,.sheet) select{align-items:center;min-width:0}
+  #app :is(.preferences,.sheet) select::picker-icon{display:none}
+  #app :is(.preferences,.sheet) select::picker(select){
+    margin-block:5px;padding:5px;min-width:144px;max-width:calc(100vw - 24px);
+    color-scheme:light;background:#fff;border:1px solid #dce3eb;border-radius:16px;
+    box-shadow:0 12px 35px #08162429;overscroll-behavior:contain
+  }
+  #app :is(.preferences,.sheet) select option{
+    display:flex;align-items:center;gap:10px;min-height:43px;padding:8px 12px;border-radius:11px;
+    background:white;color:#253546;font:600 14px/1.35 var(--flight-font);white-space:normal
+  }
+  #app :is(.preferences,.sheet) select option:checked{color:#0b52b7;background:#edf4ff}
+  #app :is(.preferences,.sheet) select option:is(:hover,:focus-visible){background:#e2edfc;color:#084fad;outline-offset:-2px}
+  #app :is(.preferences,.sheet) select option::checkmark{order:1;margin-left:auto;color:inherit}
+}

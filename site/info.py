@@ -47,7 +47,7 @@ def groups():
             ('Does it help with other DJI drones?', 'The stick work does, because the sticks do the same job on any camera drone flown in Mode 2. The speeds, sensors and camera are those of the Mavic 3.'),
         ]),
         ('project', 'About the project', [
-            ('Is this made by DJI?', f'No. It is an independent student project, not affiliated with, sponsored or endorsed by DJI. {A(href("about/"), "Who made it and why")}.'),
+            ('Is this made by DJI?', f'No. I built this simulator to learn how to fly a drone. DJI has no affiliation with it. {A(href("about/"), "Who made it and why")}.'),
             ('I found a mistake. Where do I tell you?', f'Open an issue on {A(REPO + "/issues", "GitHub")}. Say what you did, which browser you used, and what happened.'),
         ]),
     ]
@@ -79,7 +79,7 @@ CHECKED = [  # what we took from the manual, printed page
     ('Speeds, lean, climb, wind limit, flight time, battery', '77 and 79'), ('Stopping distance and flight modes', '14'), ('Return to Home and its 5 m and 50 m rules', '16 to 19'), ('Sensor ranges and what the sensors miss', '21 and 22'),
     ('RC-N1 buttons and stick modes', '11, 12 and 57 to 60'), ('Take-off to 1.2 m, starting and stopping the motors', '74 and 75')]
 CHANGES = [  # date, what changed. From the project's history on GitHub.
-    ('2026-12-26', 'A guided first flight, searchable lessons and an interactive look inside the drone. The simulator now loads in stages, and we checked the flight figures against the manual again.'),
+    ('2026-12-26', 'A slower guided flight with live stick cues, a clear view through the drone camera and a hands-on practice area on the homepage.'),
     ('2026-12-24', 'Gamepads work in the menus, tablets have their own layout, and saved progress survives a second open tab.'),
     ('2026-12-23', 'Downtown and the lakeside, three city lessons, and a drone that leans, coasts and brakes with weight.'),
     ('2026-12-12', 'New alpine scenery, controls for phones, and the offline file.'),
@@ -87,26 +87,26 @@ CHANGES = [  # date, what changed. From the project's history on GitHub.
     ('2026-10-19', 'First version: the airfield, the RC-N1 and 13 lessons.')]
 
 
-@page('about/', 'About Mavic 3 Flight Trainer, a Student Project',
-      'Who built this free Mavic 3 simulator, how it was checked against published specifications, and what it does not claim. Unofficial, not made by DJI.',
+@page('about/', 'Why I Built Mavic 3 Flight Trainer',
+      'I wanted to learn how to fly a drone, so I built this free Mavic 3 simulator to practise. See how the controls and flight speeds were tested.',
       crumb='About', group='project', order=60, updated='2026-12-26', teaser='Why it exists, how the figures were checked, and what changed when.', image='og-about')
 def about(p):
     log = ''.join(f'<li>{day(d)}<span>{t}</span></li>' for d, t in CHANGES)
-    return (intro('A place to practise', 'Mavic 3 Flight Trainer started as our final-year project. We wanted to try the controls of a camera drone and make mistakes without risking the aircraft.',
+    return (intro('Why I built it', 'I wanted to learn how to fly a drone, so I built this simulator to practise.',
                   link('how-it-was-made/', 'How we made it', 'btn') + link('lessons/', 'Explore lessons'), 'airframe-optics')
             + f'''<div class="wrap doc"><div class="prose">
-<h2 id="why">Why we made it</h2>
-<p>Learning outdoors is stressful. The words are new, the sticks feel wrong as soon as the aircraft turns to face you, a gust pushes it sideways, and all of it happens to something expensive. We wanted somewhere calm to build the habits first.</p>
-<p>So lesson 1 has no flying in it at all. You hold the remote, the propellers are locked, and you find out what every button does.</p>
+<h2 id="why">Getting a feel for the sticks</h2>
+<p>Try moving the right stick to the left. Now turn the drone around until it faces you and try again. The same movement sends it the other way across your screen.</p>
+<p>That’s the kind of thing I wanted to practise. You can take your time, make a mistake and try again. If you’re just getting started, {A(href('lessons/'), 'the first lesson')} lets you try the controls with the motors locked.</p>
 <h2 id="checked">How the figures were checked</h2>
 <p>They come from the DJI Mavic 3 User Manual, version 2.3 of June 2024. This is where to find them.</p>
 {table(('What', 'Printed page'), CHECKED, label='Where each figure is in the manual')}
-<p>We then flew the simulator with the same settings and measured what it does. {A(href('features/#figures'), 'Both columns are on the Features page')}, with {A(href('features/#not-modelled'), 'the list of what is missing')}.</p>
+<p>The simulator was then flown with the same settings to measure its response. {A(href('features/#figures'), 'Both columns are on the Features page')}, with {A(href('features/#not-modelled'), 'the list of what is missing')}.</p>
 <h2 id="made-of">Where the images come from</h2>
-<p>We rendered the aircraft and controller from our own 3D models. On the home page, we placed the aircraft over an AI-generated mountain landscape. The flight previews show the simulator itself.</p>
+<p>The aircraft and controller are renders of the simulator’s 3D models. The homepage shows the aircraft against an AI-generated mountain landscape. The flight previews show the simulator itself.</p>
 <p>In the simulator, the skies and most surfaces are photographs that {A('https://polyhaven.com/license', 'Poly Haven')} gives away freely. A few textures, such as the grass and the distant mountains, were made with an image generator and then corrected. The 3D engine is {A('https://threejs.org/', 'Three.js')}, and the typeface is {A('https://github.com/googlefonts/manrope', 'Manrope')}.</p>
 {link('how-it-was-made/', 'How the drone and the remote were made')}
-<h2 id="not-claimed">What we do not claim</h2>
+<h2 id="not-claimed">Limits of the simulator</h2>
 <ul><li>This is not a DJI product, and DJI has not approved it.</li><li>It is not a certified training device, and it gives no certificate.</li><li>Flying well here does not mean you may fly outside. That depends on your country's rules.</li></ul>
 <h2 id="changes">What changed, and when</h2>
 <ul class="log-list">{log}</ul>

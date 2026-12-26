@@ -34,8 +34,12 @@ GAPS = [
     ('Weather', 'Rain, fog, cold, and wind that swirls around buildings.', 'A steady wind with gusts, weaker near the ground.'),
     ('A crash', 'A repair, or worse.', 'Press R.'),
 ]
-VIEWS = [('view-chase', 'Chase', 'Behind the drone, dropping back as it speeds up. The easiest view to learn in.'), ('view-pilot', 'Pilot', 'You stand beside the pad, as you would outside. This is the honest test of which way it is facing.'),
-         ('view-fpv', 'Camera', "The picture from the drone's own camera, level while the drone leans."), ('view-cine', 'Cinema', 'The camera picks its own angles while you fly.')]
+VIEWS = [
+    ('view-chase', 'Chase', 'Follow the drone from behind. Start here to see how each stick changes the way it moves.'),
+    ('view-fpv', 'Drone camera', 'See through the lens. The horizon stays level as the drone leans. Drag up or down to tilt the camera.'),
+    ('view-pilot', 'Pilot', 'Watch from the launch pad. Try turning the drone towards you and notice what happens when you steer left.'),
+    ('view-cine', 'Cinema', 'Watch the flight from a moving camera that follows the path of the drone.'),
+]
 
 
 @page('features/', 'How Realistic Is This Mavic 3 Simulator?',
@@ -82,8 +86,9 @@ def features(p):
 </div></section>
 <section class="band" aria-labelledby="views"><div class="wrap">
 <h2 id="views">One flight, four views</h2>
-<p>The same moment above the airfield. Change the view whenever you like while you fly.</p>
+<p>Choose a view at the top of the flight screen or tap <strong>Views</strong> on your phone. Press <kbd>C</kbd> to cycle through all four.</p>
 <div class="shots">{views}</div>
+<p>For just the live picture, choose <strong>Camera only</strong> in the view menu or press <kbd>B</kbd>. The sticks still work in the lower corners. Tap the picture or press <kbd>B</kbd> again to bring the controls back.</p>
 </div></section>
 <section class="band" aria-labelledby="displays"><div class="wrap">
 <h2 id="displays">Plain words first, short labels later</h2>

@@ -55,7 +55,7 @@ def alternatives(p):
 <h3>It does not start on Windows 11</h3><p>There is no fix to wait for. We found no DJI page that promises Windows 11 support, and technical support has ended.</p>
 <h3>I have a Mac</h3><p>The old simulator was for Windows only. The App Store page of the new app says "Not verified for macOS". A browser simulator runs on a Mac without either.</p>'''
     questions = qa([
-        ('Is there a simulator for the Mavic 3?', 'Not in DJI\'s current app, which lists the Air 3S, Mini 5 Pro, Lito X1 and Lito&nbsp;1. This trainer is built around the Mavic 3 and its RC-N1 remote. It is an unofficial student project.'),
+        ('Is there a simulator for the Mavic 3?', 'Not in DJI\'s current app, which lists the Air 3S, Mini 5 Pro, Lito X1 and Lito&nbsp;1. This trainer is built around the Mavic 3 and its RC-N1 remote. It is an independent simulator.'),
         ('Can I use a DJI simulator without a remote?', 'Not DJI Simulator. Its App Store page says that a virtual joystick is not supported yet. A browser simulator does not need a remote.'),
         ('Does DJI Simulator work on Android?', 'Yes. DJI asks for Android 10 or later and publishes a list of phones it recommends.'),
         ('Can I still download DJI Flight Simulator?', 'Not from DJI. The company named 30 June 2024 as the last day for downloads and support.'),

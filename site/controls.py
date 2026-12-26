@@ -84,7 +84,7 @@ KEYS = [
     ('Cine, Normal, Sport', key('1', '2', '3'), 'D-pad left, up, right'), ('Tilt the camera up, down', key('Q', 'E'), 'LT and RT'),
     ('Camera level or straight down', 'Tap ' + key('F'), 'LB'), ('Zoom, 1x to 28x', key('Z') + ', or hold ' + key('F') + ' with ' + key('Q', 'E'), 'RB'),
     ('Photo, or start and stop a video', key('P'), 'A'), ('Switch between photo and video', key('V'), 'X'),
-    ('Next view', key('C'), 'Y'), ('Camera picture only', key('B'), 'None'), ('Time of day', key('N'), 'None'), ('Show or hide the 3D remote', key('M'), 'None'),
+    ('Next view', key('C'), 'Y'), ('Camera only', key('B'), 'None'), ('Time of day', key('N'), 'None'), ('Show or hide the 3D remote', key('M'), 'None'),
     ('Gentle input, about a third', 'Hold ' + key('Shift'), 'Push the stick less'), ('Start over', key('R'), 'None'), ('Menu', key('Esc'), 'Back or Select'),
     ('In menus: move, press, go back', key('Tab', 'Enter', 'Esc'), 'D-pad, A, B'),
 ]
@@ -130,7 +130,7 @@ def controls(p):
 </div></section>
 <section class="band" aria-labelledby="keyboard"><div class="wrap">
 <h2 id="keyboard">Keyboard and gamepad</h2>
-<p>You need neither the remote nor a gamepad: every control has a key. Xbox and PlayStation pads work as soon as you press a button on them. With a mouse, drag the sticks of the 3D remote. On a phone or tablet, two sticks appear on the screen.</p>
+<p>Start with the keyboard or the two sticks on your phone. To use a mouse, hold the on-screen keys or press {key('M')} to bring up the 3D remote and drag its sticks. To connect an Xbox or PlayStation gamepad, press a button on it.</p>
 {table(('Action', 'Keyboard', 'Gamepad'), KEYS, label='Keys and gamepad buttons in the simulator')}
 </div></section>
 <section class="band" aria-labelledby="stick-modes"><div class="wrap">

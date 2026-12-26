@@ -13,7 +13,11 @@ const D = {
 };
 const CSC_ASSIST = { active: false, t: 0, fired: false, keyT: 0, keyFired: false };
 function resetDrone(o = {}) {
-  if (D.rec) stopRec(); APP.photoReq = false;
+  if (VIEW.clean) setCleanView(false);
+  clearFlightInputs(); dismissFlightPop();
+  VIEW.blend = null; VIEW.op = CHASE.pitch; VIEW.oy = 0; VIEW.dist = CHASE.dist; VIEW.pz = 1;
+  APP.rcOverride = null; APP.photoReq = false; VIEW.cameraRemote = false;
+  if (D.rec) stopRec();
   const x = o.x ?? SPOT.x, z = o.z ?? SPOT.z;
   D.pos.set(x, groundAt(x, z) + CONTACT + (o.alt || 0), z); D.vel.set(0, 0, 0); D.tilt.set(0, 0);
   D.tiltV.set(0, 0); D.acc.set(0, 0, 0); D.mot.fill(o.alt ? .55 : 0); D.liftLag = 1; D.wash = 0; D.vCmd = 0; D.impact = 0; D.zoomS = 1;
@@ -21,7 +25,7 @@ function resetDrone(o = {}) {
   D.yaw = o.yaw ?? 0; D.yawRate = 0; D.mode = o.mode || 'N'; D.gps = o.gps ?? true;
   D.airborne = !!o.alt; D.motors = !!o.alt; D.rpm = o.alt ? 0.55 : 0; D.spool = o.alt ? 1 : 0;
   D.battery = o.battery ?? 100; D.flightTime = 0; D.home.set(SPOT.x, groundAt(SPOT.x, SPOT.z) + CONTACT, SPOT.z); D.homeSet = !!o.alt && D.gps;
-  D.gimbalTarget = null; D.gimbal = o.gimbal ?? 0; D.zoom = 1; $$('#zoom button').forEach(b => b.classList.toggle('on', +b.dataset.z === 1));
+  D.gimbalTarget = null; D.gimbal = o.gimbal ?? 0; D.zoom = 1; $$('#zoom button').forEach(b => { b.classList.toggle('on', +b.dataset.z === 1); b.setAttribute('aria-pressed', +b.dataset.z === 1); });
   D.auto = null; D.hold = null; D.altHold = null;
   D.crashed = false; D.crashT = 0; D.crashRot.set(0, 0, 0);
   D.downT = 0; D.stopProg = 0; D.cscT = 0; D.cscProg = 0; D.cscFired = false; D.cscCut = false; D.needCenter = false; D.centerToastT = 0;
@@ -52,7 +56,7 @@ const PTR = { L: { x: 0, y: 0, on: false }, R: { x: 0, y: 0, on: false } };
 const STK = { lx: 0, ly: 0, rx: 0, ry: 0 };
 let INP = { thr: 0, yaw: 0, pit: 0, rol: 0 };
 function kbSticks(dt) {
-  const k = c => keys.has(c) ? 1 : 0;
+  const k = c => keys.has(c) || screenKeys.has(c) ? 1 : 0;
   const fine = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 0.35 : 1;
   const T = { ly: k('KeyW') - k('KeyS'), lx: k('KeyD') - k('KeyA'), ry: (k('ArrowUp') || k('KeyI')) - (k('ArrowDown') || k('KeyK')), rx: (k('ArrowRight') || k('KeyL')) - (k('ArrowLeft') || k('KeyJ')) };
   for (const a in T) {
@@ -81,18 +85,26 @@ let gpPrev = [];
 function pollGamepad() {
   let pads = []; try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { }
   let p = null; for (const g of pads) if (g && g.connected) { p = g; break; }
-  if (!p) { GP.connected = false; GP.lx = GP.ly = GP.rx = GP.ry = GP.lt = GP.rt = 0; return; }
+  if (GP.connected && (!p || p.index !== GP.pad.index || p.id !== GP.id)) {
+    holdCancel('to', 'gamepad'); holdCancel('rth', 'gamepad');
+    gpPrev = []; GP.pad = null; GP.connected = false;
+    GP.lx = GP.ly = GP.rx = GP.ry = GP.lt = GP.rt = 0;
+    if (COACH.active) renderCoach();
+  }
+  if (!p) return;
+  const joined = !GP.connected;
   GP.connected = true; GP.pad = p; GP.id = p.id; GP.axes = Array.from(p.axes);
   for (const a of ['lx', 'ly', 'rx', 'ry']) { const [i, inv] = S.gp[a]; let v = p.axes[i] ?? 0; if (inv) v = -v; GP[a] = Math.sign(v) * clamp((Math.abs(v) - .07) / .93, 0, 1); }
   const b = p.buttons.map(x => x.pressed), val = i => p.buttons[i]?.value || 0;
   GP.lt = val(6); GP.rt = val(7);
+  if (joined && COACH.active) renderCoach();
   const edge = i => b[i] && !gpPrev[i], rel = i => !b[i] && gpPrev[i];
   if (APP.paused) { if (edge(8) && APP.started && !APP.panel && !$('#training').open && $('#modal').hidden) toggleMenu(); else padMenu(edge); gpPrev = b; return; }
   if (edge(0)) shutter(); if (edge(2)) togglePV(); if (edge(3)) cycleView(); if (edge(4)) fnButton(); if (edge(5)) cycleZoom();
   if (edge(14)) setMode('C'); if (edge(12)) setMode('N'); if (edge(15)) setMode('S');
-  if (edge(8)) toggleMenu();
-  if (edge(1)) holdStart('rth'); if (rel(1)) holdEnd('rth');
-  if (edge(9)) holdStart('to'); if (rel(9)) holdEnd('to');
+  if (edge(8)) { toggleMenu(); gpPrev = b; return; }
+  if (edge(1)) holdStart('rth', 'gamepad'); if (rel(1)) holdEnd('rth', 'gamepad');
+  if (edge(9)) holdStart('to', 'gamepad'); if (rel(9)) holdEnd('to', 'gamepad');
   gpPrev = b;
 }
 function combineSticks(dt) {
@@ -294,17 +306,16 @@ function scanRadar() {
 }
 
 /* ---------- autonomous modes: takeoff, landing, RTH, forced landing ---------- */
-const cancelTip = () => touchSticksOn() ? 'Tap Hover to cancel.' : 'Press Space to cancel.';
 function startAuto(type) {
-  if (D.crashed) return;
+  if (D.crashed || D.auto?.type === 'force') return;
   if (type === 'takeoff') { if (D.airborne) return; if (D.locked) { toast('Motors are locked in this lesson', 'warn'); return; } D.auto = { type, t: 0 }; if (!D.motors) startMotors(); say('Taking off'); }
-  else if (type === 'land') { if (!D.airborne) return; D.auto = { type, t: 0 }; say('Landing'); toast(`Landing. ${cancelTip()}`); }
+  else if (type === 'land') { if (!D.airborne) return; D.auto = { type, t: 0 }; say('Landing'); }
   else if (type === 'rth') {
     if (!D.gps) { toast('Cannot return home without GPS', 'crit'); return; }
     if (!D.airborne) { toast('Already on the ground'); return; }
     D.lowBatT = -1; D.rthPrompt = null;
     D.auto = { type, t: 0, phase: 'init' };
-    say('Returning to home'); toast(`Returning home. ${cancelTip()}`, 'warn');
+    say('Returning to home');
   }
   else if (type === 'force') { D.lowBatT = -1; D.rthPrompt = null; D.auto = { type, t: 0 }; say('Battery critically low. Landing'); toast('Battery empty: landing now', 'crit'); }
 }
@@ -315,8 +326,14 @@ function autoUpdate(h, inp) {
   const dx = D.home.x - D.pos.x, dz = D.home.z - D.pos.z, dist = Math.hypot(dx, dz);
   if (A.type === 'takeoff') {
     inp.thr = inp.pit = inp.rol = inp.yaw = 0;
-    A.vy = 1.2; A.vd = { x: 0, z: 0 };
-    if (D.airborne && D.agl >= 1.15) endAuto(COACH.active ? null : `Takeoff complete — hovering at ${U.d(1.2).toFixed(1)} ${U.ud()}`);
+    // Slow before the hover height. Cutting power at the target would
+    // carry the drone another 20–40 cm upward, especially in Cine mode.
+    A.vy = clamp((1.2 - D.agl) * 2.8, .12, 1.2);
+    A.vd = { x: 0, z: 0 };
+    if (D.airborne && D.agl >= 1.15) {
+      endAuto();
+      D.altHold = D.pos.y + 1.2 - D.agl;
+    }
   } else if (A.type === 'land') {
     inp.pit = inp.rol = inp.yaw = 0;
     if (inp.thr > 0.5) { endAuto('Landing cancelled'); return; }
@@ -392,7 +409,7 @@ function stepFlight(h) {
     const go = A ? (A.type === 'takeoff' && A.t > 1.2) : (inp.thr > 0.22 && !D.needCenter && D.spool > 0.6);
     if (go) {
       D.airborne = true; D.vel.y = 0.4; D.altHold = null; D.hold = null; D.downT = 0; D.stopProg = 0;
-      if (D.gps && !D.homeSet) { D.home.copy(D.pos); D.homeSet = true; toast('Home point updated', 'ok'); }
+      if (D.gps && !D.homeSet) { D.home.copy(D.pos); D.homeSet = true; }
     } else {
       if (A && (A.type === 'land' || A.type === 'force' || (A.type === 'rth' && A.phase === 'land'))) {
         A.done = (A.done || 0) + h;

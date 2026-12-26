@@ -16,13 +16,16 @@ const TOUCH_COPY = [
   [/\(try Cine mode <kbd>1<\/kbd>!\)/, '(try <b>Cine</b>, in the mode list at the top)'], [/Switch to Cine mode \(<kbd>1<\/kbd>\)/, 'Switch to <b>Cine</b> mode'], [/(in|or) Cine mode \(<kbd>1<\/kbd>\)/, '$1 <b>Cine</b> mode'],
   [/Press <kbd>1<\/kbd> (for Cine mode|\(or pick Cine in the top bar\))/, 'Pick <b>Cine</b> in the mode list at the top'], [/Press key <kbd>1<\/kbd> on your keyboard/, 'Open the mode list at the top and pick <b>Cine</b>'], [/press <kbd>3<\/kbd> for fast Sport mode/, 'pick fast <b>Sport</b> mode at the top'],
   [/and tilt <kbd>Q<\/kbd>\/<kbd>E<\/kbd> \(try Zoom <kbd>Z<\/kbd>!\)/, 'and tilt with the slider (try the zoom button!)'], [/Hold <kbd>Q<\/kbd>/, 'Drag the tilt slider right'], [/Hold <kbd>E<\/kbd>/, 'Drag the tilt slider left'], [/straight down \(<kbd>F<\/kbd>\)/, 'straight down with the tilt slider'],
-  [/Press <kbd>C<\/kbd> \(or click View on the right\)/, 'Tap the <b>eye button</b> on the right'], [/Press <kbd>C<\/kbd>/, 'Tap the <b>eye button</b>'], [/\(<kbd>C<\/kbd>\)/, '(eye button)'], [/with <kbd>C<\/kbd>/, 'with the <b>eye button</b>'],
+  [/Press <kbd>C<\/kbd> \(or click View on the right\)/, 'Tap the <b>Views menu</b> on the right'], [/Press <kbd>C<\/kbd>/, 'Tap the <b>Views menu</b>'], [/\(<kbd>C<\/kbd>\)/, '(Views menu)'], [/with <kbd>C<\/kbd>/, 'with the <b>Views menu</b>'],
   [/press <kbd>P<\/kbd> or click the white shutter button/, 'tap the white <b>shutter</b>'], [/with <kbd>P<\/kbd>/, 'with the white <b>shutter</b>'], [/Press <kbd>P<\/kbd>/, 'Tap the white <b>shutter</b>'], [/press <kbd>P<\/kbd>/, 'tap the white <b>shutter</b>'],
   [/Press <kbd>Space<\/kbd> once \(or click Hover\/Pause on the left rail\)/, 'Tap <b>Hover</b> on the left once'], [/ \(or hold the Return Home button on the left\)/, ''],
   [/Let go of all keys for a split second/, 'Let go of both sticks for a moment'], [/Let go of the keys/, 'Let go of the sticks'], [/small taps of the arrow keys/, 'small pushes'], [/tapping the opposite key/, 'pushing the opposite way']
 ];
 function lessonCopy(text) {
   if (!touchSticksOn()) return text;
+  if (VIEW.mode === 'fpv' && /^Hold <kbd>[QE]<\/kbd>$/.test(text)) {
+    return text.includes('>Q<') ? 'Drag the picture up' : 'Drag the picture down';
+  }
   if (L.cur?.id==='hover' && L.step===0) return 'Pull both sticks down and inward, or tap <b>Start motors</b>.';
   if (L.cur?.id==='remote') {
     const intro = {
@@ -34,7 +37,7 @@ function lessonCopy(text) {
     if (intro[L.step]) return intro[L.step];
   }
   for (const [from, to] of TOUCH_COPY) text = text.replace(from, to);
-  const controls = { '1':'Cine', '2':'Normal', '3':'Sport', T:'Takeoff', H:'Return', Space:'Hover', C:'View', P:'Shutter', Z:'Zoom', F:'Level', E:'Tilt left', Q:'Tilt right', X:'CSC Assist' };
+  const controls = { '1':'Cine', '2':'Normal', '3':'Sport', T:'Takeoff', H:'Return', Space:'Hover', C:'Views', P:'Shutter', Z:'Zoom', F:'Level', E:'Tilt left', Q:'Tilt right', X:'CSC Assist' };
   return text.replace(/<kbd>([^<]+)<\/kbd>/g, (tag,key) => controls[key] ? `<b>${controls[key]}</b>` : tag);
 }
 const hint = (fn, dir) => { const a = axOf(fn); return { s: a[0].toUpperCase(), [a[1]]: dir }; };
@@ -97,7 +100,7 @@ const LESSONS = [
     setup() { resetDrone(); },
     steps: [
       TAKEOFF,
-      { title: 'Climb up to target height', alt: 10, text: () => `Push ${kb('thr', 1)} up to ${U.d(9).toFixed(0)}–${U.d(11).toFixed(0)} ${U.ud()} and hold steady for 3 s.`, tip: () => `Watch the Height readout at bottom-left. Release ${kb('thr', 1)} as you enter ${U.d(9).toFixed(0)}–${U.d(11).toFixed(0)} ${U.ud()}.`, check: () => hold('a', relH() > 9 && relH() < 11, 3), prog: () => `Height ${U.d(relH()).toFixed(1)} ${U.ud()}` },
+      { title: 'Climb up to target height', alt: 10, text: () => `Push ${kb('thr', 1)} up to ${U.d(9).toFixed(0)}–${U.d(11).toFixed(0)} ${U.ud()} and hold steady for 3 s.`, tip: () => `Watch the Height reading. Release ${kb('thr', 1)} as you enter ${U.d(9).toFixed(0)}–${U.d(11).toFixed(0)} ${U.ud()}.`, check: () => hold('a', relH() > 9 && relH() < 11, 3), prog: () => `Height ${U.d(relH()).toFixed(1)} ${U.ud()}` },
       { title: 'Spin 360° right (Yaw right)', text: () => `Hold ${kb('yaw', 1)} to turn a full circle clockwise on the spot.`, tip: () => `Keep holding ${kb('yaw', 1)} until the counter reaches 360°.`, enter() { L.st.yacc = 0; }, hint: () => [hint('yaw', 1)], check: () => (L.st.yacc += D.yawStep) >= 2 * Math.PI - 0.1, prog: () => `${Math.max(0, L.st.yacc / DEG).toFixed(0)}° / 360°` },
       { title: 'Spin 360° left (Yaw left)', text: () => `Now hold ${kb('yaw', -1)} for a full turn counter-clockwise.`, tip: () => `Keep holding ${kb('yaw', -1)} until the counter reaches 360°.`, enter() { L.st.yacc = 0; }, hint: () => [hint('yaw', -1)], check: () => (L.st.yacc -= D.yawStep) >= 2 * Math.PI - 0.1, prog: () => `${Math.max(0, L.st.yacc / DEG).toFixed(0)}° / 360°` },
       { title: 'Descend smoothly', alt: 3, text: () => `Come down to ${U.d(2.5).toFixed(1)}–${U.d(3.5).toFixed(1)} ${U.ud()} with ${kb('thr', -1)} and hold 2 s.`, tip: () => `Tap ${kb('thr', -1)} gently as you approach ${U.d(3).toFixed(0)} ${U.ud()} so you don't overshoot.`, check: () => hold('b', relH() > 2.5 && relH() < 3.5, 2), prog: () => `Height ${U.d(relH()).toFixed(1)} ${U.ud()}` },
@@ -205,7 +208,7 @@ const LESSONS = [
     steps: [
       TAKEOFF,
       { title: 'Climb above the roof', alt: 14, text: () => `Climb higher than ${Math.round(U.d(12))} ${U.ud()} so you clear the clubhouse roof safely.`, tip: () => `Hold ${kb('thr', 1)} until Height passes ${Math.round(U.d(12))} ${U.ud()}.`, check: () => relH() > 12, prog: () => `Height ${U.d(relH()).toFixed(1)} ${U.ud()}` },
-      { title: 'Land on the rooftop H', text: () => `Hover directly over the roof pad (watch the AC unit!), then descend gently with ${kb('thr', -1)}.`, tip: () => `Tip: point the camera straight down (<kbd>F</kbd>) and switch to Camera view (<kbd>C</kbd>) or Cine mode (<kbd>1</kbd>) to line up cleanly!`, check: () => !D.airborne && padDist(ROOF.x, ROOF.z) < 1.2 && D.pos.y > ROOF.top - 0.5, prog: () => `${U.d(padDist(ROOF.x, ROOF.z)).toFixed(1)} ${U.ud()} from roof pad` },
+      { title: 'Land on the rooftop H', text: () => `Hover directly over the roof pad (watch the AC unit!), then descend gently with ${kb('thr', -1)}.`, tip: () => `Tip: point the camera straight down (<kbd>F</kbd>) and switch to Drone camera (<kbd>C</kbd>) or Cine mode (<kbd>1</kbd>) to line up cleanly!`, check: () => !D.airborne && padDist(ROOF.x, ROOF.z) < 1.2 && D.pos.y > ROOF.top - 0.5, prog: () => `${U.d(padDist(ROOF.x, ROOF.z)).toFixed(1)} ${U.ud()} from roof pad` },
       { title: 'Lift off from the roof', alt: 13, text: () => `Push ${kb('thr', 1)} up to take off from the rooftop.`, tip: () => `Hold ${kb('thr', 1)} (or hold <kbd>T</kbd> if motors stopped) to climb clear of the roof.`, check: () => D.airborne && D.agl > 1.5 },
       LAND_PAD(1.0)
     ]
@@ -245,7 +248,7 @@ const LESSONS = [
     steps: [
       { title: 'Switch to Cine mode', text: () => `Cine mode slows everything down for smooth video. Press <kbd>1</kbd> (or pick Cine in the top bar).`, tip: () => `Press key <kbd>1</kbd> on your keyboard.`, hl: ['rcMode'], check: () => D.mode === 'C' },
       TAKEOFF,
-      { title: 'Switch to Camera view', text: () => `Press <kbd>C</kbd> (or click View on the right) to see through the Mavic 3's Hasselblad lens.`, tip: () => `Press <kbd>C</kbd> once to enter Camera view.`, say: () => ['Change the view', 'Press <kbd>C</kbd>'], check: () => VIEW.mode === 'fpv' },
+      { title: 'Switch to Drone camera', text: () => touchSticksOn() ? 'Select <b>Drone camera</b> from <b>Views</b> to see through the lens.' : 'Choose <b>Drone camera</b> or press <kbd>C</kbd> to see through the lens.', tip: () => 'Open the view list and choose <b>Drone camera</b>.', say: () => ['Use Drone camera', touchSticksOn() ? 'Tap Views' : 'Press <kbd>C</kbd> to cycle views'], check: () => VIEW.mode === 'fpv' },
       { title: 'Climb to framing height', alt: 20, text: () => `Climb slowly to ${Math.round(U.d(15))}–${Math.round(U.d(35))} ${U.ud()}.`, tip: () => `Hold ${kb('thr', 1)} gently. Cine mode climbs at a steady ${U.s(1).toFixed(1)} ${U.us()}.`, check: () => relH() > 15 && relH() < 35, prog: () => `Height ${U.d(relH()).toFixed(1)} ${U.ud()}` },
       { title: 'Frame and shoot', text: () => `Aim at the village church (north-west) with ${kb('yaw', -1)}/${kb('yaw', 1)} and tilt <kbd>Q</kbd>/<kbd>E</kbd> (try Zoom <kbd>Z</kbd>!), then press <kbd>P</kbd>.`, tip: () => `Turn left (${kb('yaw', -1)}) until the church spire is centered on the crosshair, then press <kbd>P</kbd> or click the white shutter button.`, hl: ['rcShutter', 'rcDial'],
         hint: () => { const turn = turnTo(CHURCH.x - 3, CHURCH.z); return Math.abs(turn) > 4 * DEG ? [hint('yaw', Math.sign(turn))] : []; },
@@ -292,17 +295,14 @@ LESSONS.push(
     onPhoto() { const it = COURSE.items[COURSE.next], face = Math.abs(wrapPi(D.yaw - Math.PI / 2)) < 16 * DEG; if (!it || !itemReached(it)) toast('Move into the marked zone first', 'warn'); else if (!face) toast('Turn to face the wall', 'warn'); else { targetReached(it); L.st.shots++; } },
     steps: [
       TAKEOFF,
-      ...[0, 1, 2].map(i => ({ title: ['Photo one, low', 'Photo two, middle', 'Photo three, top'][i], face: Math.PI / 2, text: () => i ? `Climb ${kb('thr', 1)} straight up to marker ${i + 1} and take the next photo with <kbd>P</kbd>.` : `Fly right to marker 1, turn ${kb('yaw', 1)} to face the brick wall, then press <kbd>P</kbd>.`, tip: () => i ? `Only the height changes now. Keep off the other sticks.` : `The camera should look squarely at the wall. Switch to Camera view with <kbd>C</kbd> to check.`, hl: ['rcShutter'], say: () => { const it = COURSE.items[COURSE.next]; return it && itemReached(it) && Math.abs(wrapPi(D.yaw - Math.PI / 2)) < 14 * DEG ? ['Now take the photo', 'Press <kbd>P</kbd>'] : null; }, check: () => L.st.shots > i, prog: () => `${L.st.shots} of 3 photos` })),
+      ...[0, 1, 2].map(i => ({ title: ['Photo one, low', 'Photo two, middle', 'Photo three, top'][i], face: Math.PI / 2, text: () => i ? `Climb ${kb('thr', 1)} straight up to marker ${i + 1} and take the next photo with <kbd>P</kbd>.` : `Fly right to marker 1, turn ${kb('yaw', 1)} to face the brick wall, then press <kbd>P</kbd>.`, tip: () => i ? `Only the height changes now. Keep off the other sticks.` : `The camera should look squarely at the wall. Switch to Drone camera with <kbd>C</kbd> to check.`, hl: ['rcShutter'], say: () => { const it = COURSE.items[COURSE.next]; return it && itemReached(it) && Math.abs(wrapPi(D.yaw - Math.PI / 2)) < 14 * DEG ? ['Now take the photo', 'Press <kbd>P</kbd>'] : null; }, check: () => L.st.shots > i, prog: () => `${L.st.shots} of 3 photos` })),
       LAND_PAD(2)
     ]
   }
 );
 
 /* ---------- Interactive First-Flight Visual Coach & Contextual Nudges ---------- */
-const COACH = {
-  active: false, step: 0, hoverT: 0,
-  tried: { up: false, dn: false, turn: false, move: false, ring: false }
-};
+const COACH = { active: false, step: 0, hoverT: 0, cue: '' };
 const NUDGE = { key: '', dismissed: '', t: 0 };
 function showNudge(key, html, actLabel, actFn) {
   if (NUDGE.dismissed === key && NUDGE.t > 0) return;
@@ -331,9 +331,10 @@ function updateNudge(dt) {
     return;
   }
   if (NUDGE.key === 'needCenter') hideNudge();
-  if (!L.cur && !COACH.active && !D.motors && !D.locked && !D.auto) {
+  const needsLift = L.cur && !D.locked && L.step > 0 && !(L.cur.id === 'hover' && (L.step < 2 || L.step > 3));
+  if ((!L.cur || needsLift) && !COACH.active && !D.motors && !D.locked && !D.auto) {
     const trying = Math.hypot(STK.lx, STK.ly, STK.rx, STK.ry) > 0.22;
-    if (trying) {
+    if ((needsLift || trying) && NUDGE.key !== 'motorsOff') {
       showNudge('motorsOff',
         touchSticksOn() ? '<b>The motors are off.</b> Hold <b>Takeoff</b> on the left.'
           : `<b>The motors are off.</b> Hold <kbd>T</kbd> to take off.`,
@@ -347,11 +348,11 @@ function updateNudge(dt) {
 function startCoach() {
   exitLesson(); exitRace();
   hideNudge(); goPlace('valley');
-  resetDrone({ mode: 'N' });
+  resetDrone({ mode: 'C' });
   setCourse([]);
   setView('chase', true);
   COACH.active = true; COACH.step = 0; COACH.hoverT = 0;
-  COACH.tried = { up: false, dn: false, turn: false, move: false, ring: false };
+  APP.rcOverride = false;
   APP.started = true; applyLayout(); closeMenu(); updateCamRail();
   $('#toasts').replaceChildren(); $('#coach').hidden = false;
   renderCoach();
@@ -359,42 +360,88 @@ function startCoach() {
 function exitCoach() {
   if (!COACH.active) return;
   COACH.active = false;
+  APP.rcOverride = null;
   $('#coach').hidden = true;
+  applyLayout();
   $('#btnTakeoff').classList.remove('coach-pulse');
   $('#btnRth').classList.remove('coach-pulse');
   if (!L.cur) { setCourse([]); rcHl = []; rcGhost = []; }
 }
 function renderCoach() {
   if (!COACH.active) return;
+  COACH.cue = '';
   const st = COACH.step;
-  $('#coachStepLbl').textContent = `First flight, step ${st + 1} of 4`;
+  put($('#coachStepLbl'), `First flight · ${st + 1} of 4`);
   $$('#coachDots i').forEach((d, i) => d.className = i < st ? i === st - 1 ? 'done fresh' : 'done' : i === st ? 'cur' : '');
-  $('#btnTakeoff').classList.toggle('coach-pulse', st === 0);
-  $('#btnRth').classList.toggle('coach-pulse', st === 3);
-  const ring = $('#coachRing'), barW = $('#coachBarWrap'), pills = $('#coachPills');
-  ring.hidden = true; barW.hidden = true; pills.hidden = true;
-  rcHl = []; rcGhost = [];
-  if (st === 0) {
-    $('#coachTitle').textContent = 'Lift off';
-    $('#coachDesc').innerHTML = touchSticksOn() ? 'Hold <b>Takeoff</b> on the left for one second.' : 'Hold <kbd>T</kbd> or the <b>Takeoff</b> button for one second.';
-    ring.hidden = false; ring.style.setProperty('--p', 0); $('#coachRingTxt').textContent = touchSticksOn() ? '↑' : 'T';
-  } else if (st === 1) {
-    $('#coachTitle').textContent = 'Hover in place';
-    $('#coachDesc').innerHTML = `Release the controls and let GPS hold the drone in place.`;
-    ring.hidden = false; barW.hidden = false;
-    $('#coachRingTxt').textContent = '2.5s'; $('#coachBar').style.width = '0%';
-  } else if (st === 2) {
-    $('#coachTitle').textContent = 'Fly through the ring';
-    $('#coachDesc').innerHTML = `Climb to ${U.d(3).toFixed(0)} ${U.ud()} with ${kb('thr', 1)}, then hold ${kb('pit', 1)} to fly through the blue ring.`;
-    pills.hidden = false;
-    const pill = (k, name) => `<span class="cpill" data-c="${k}">${icon('check')}${name}</span>`;
-    pills.innerHTML = pill('up', `${kb('thr', 1)} Up`) + pill('dn', `${kb('thr', -1)} Down`) + pill('turn', `${kb('yaw', -1)}${kb('yaw', 1)} Turn`) + pill('move', `${kb('pit', 1)}${kb('pit', -1)}${kb('rol', -1)}${kb('rol', 1)} Move`) + pill('ring', 'Ring');
-    rcHl = ['wellL', 'wellR'];
-  } else if (st === 3) {
-    $('#coachTitle').textContent = 'Bring it home';
-    $('#coachDesc').innerHTML = `Hold ${touchSticksOn() ? '<b>Return</b>' : '<kbd>H</kbd>'} to fly home and land, or hold ${kb('thr', -1)} to come down here.`;
-    rcHl = ['rcRth']; rcGhost = [hint('thr', -1)];
+  updateCoachCue();
+}
+function updateCoachCue() {
+  const st = COACH.step, auto = D.auto?.type, ring = $('#coachRing');
+  const pad = GP.connected, touch = touchSticksOn();
+  const action = (key, button, gp) => pad ? `<b>${gp}</b>` : touch ? `<b>${button}</b>` : `<kbd>${key}</kbd>`;
+  const stick = (fn, dir) => {
+    if (!touch && !pad) return kb(fn, dir);
+    const h = hint(fn, dir), name = h.s === 'L' ? 'left' : 'right';
+    return `the <b>${name} stick ${h.y ? dir > 0 ? 'up' : 'down' : dir > 0 ? 'right' : 'left'}</b>`;
+  };
+  function tell(cue, title, copy, move = null) {
+    if (COACH.cue === cue) return;
+    COACH.cue = cue;
+    rcHl = []; rcGhost = move ? [move] : [];
+    const takeoff = cue === 'takeoff' || cue === 'retry';
+    $('#btnTakeoff').classList.toggle('coach-pulse', takeoff);
+    $('#btnRth').classList.toggle('coach-pulse', cue === 'return');
+    if (cue === 'return') rcHl = ['rcRth'];
+    ring.hidden = cue !== 'hover';
+    put($('#coachTitle'), title); $('#coachDesc').innerHTML = copy;
   }
+  if (auto === 'takeoff') return tell('rising','Taking off','Let the drone rise on its own.');
+  if (auto === 'land' || auto === 'force' || auto === 'rth') {
+    const landing = auto !== 'rth' || D.auto.phase === 'land';
+    return tell(landing ? 'landing' : 'returning', landing ? 'Landing' : 'Flying home', 'Let the drone land and stop its motors.');
+  }
+  if (st === 3) {
+    if (D.airborne) return tell('return','Bring it home', `Hold ${action('H', 'Return', 'B')} for one second.`);
+    if (D.motors) return tell('stop','Stop the motors', `Hold ${stick('thr',-1)} until the propellers stop.`, hint('thr',-1));
+    return;
+  }
+  if (!D.airborne) return tell(st ? 'retry' : 'takeoff', st ? 'Take off again' : 'Lift off', `Hold ${action('T', 'Takeoff', 'Start')} for one second.`);
+  if (st === 0 || st === 1) {
+    tell('hover', 'Hover in place', pad || touch ? 'Let go of both sticks.' : 'Release the keys to hold steady.');
+    ring.style.setProperty('--p', (COACH.hoverT / 2.5).toFixed(3));
+    put($('#coachRingTxt'), `${Math.max(0, 2.5 - COACH.hoverT).toFixed(1)}s`);
+    return;
+  }
+  // Give a single instruction. Predict where the climb will stop, allowing
+  // a little reaction time, then guide a turn even if the gate is behind us.
+  const target = COURSE.items[COURSE.next]?.def;
+  if (!target) return;
+  const M = MODES[D.mode], vy = D.vel.y;
+  const drift = vy * Math.abs(vy) / (2 * (vy > 0 ? M.top : M.aup)) + vy * .32;
+  const dy = target.y - D.pos.y, miss = dy - drift;
+  const aiming = COACH.cue === 'up' || COACH.cue === 'down';
+  const targetHeight = Math.round(U.d(target.y - D.home.y)) + ' ' + U.ud();
+  const up = dy > 0, direction = up ? 1 : -1;
+  if (Math.abs(dy) > (aiming ? .36 : 1.05) && miss * direction > .28 && (aiming || miss * direction > .85)) {
+    return tell(up ? 'up' : 'down', up ? 'Climb to ' + targetHeight : 'Descend to ' + targetHeight,
+      `${pad || touch ? 'Push' : 'Hold'} ${stick('thr', direction)}.`, hint('thr', direction));
+  }
+  if (Math.abs(vy) > .36 || Math.abs(INP.thr) > .14) return tell('coast', 'Level off', 'Let go to hold your height.');
+  const dx = target.x - D.pos.x, dz = target.z - D.pos.z;
+  const turn = wrapPi(Math.atan2(dx, -dz) - D.yaw), distance = Math.hypot(dx, dz);
+  const tolerance = clamp(Math.atan2(1.95, distance), 3 * DEG, 22 * DEG);
+  // Allow time to release a turn and settle before asking for forward motion.
+  // Near the gate the centre can swing sideways even on a good approach.
+  const spinning = Math.abs(D.yawRate);
+  const approaching = turn * D.yawRate > 0 && Math.abs(turn) < spinning * .45 + tolerance * .52;
+  if ((COACH.cue === 'align' && (spinning > .025 || Math.abs(INP.yaw) > .08)) || (spinning > .04 && approaching)) {
+    return tell('align', 'Stop turning', 'Let go to face the ring.');
+  }
+  if (Math.abs(turn) > tolerance && distance > 1.6 && !(distance < 4 && Math.abs(turn) < 1.25 && Math.abs(Math.sin(turn)) * distance < 2)) {
+    const d = Math.sign(turn);
+    return tell(d > 0 ? 'right' : 'left', 'Turn ' + (d > 0 ? 'right' : 'left') + ' to the ring', `${pad || touch ? 'Push' : 'Hold'} ${stick('yaw', d)}.`, hint('yaw',d));
+  }
+  return tell('forward', 'Fly through the ring', `${pad || touch ? 'Push' : 'Hold'} ${stick('pit',1)}.`, hint('pit',1));
 }
 function completeCoach() {
   exitCoach(); S.coachDone = true; saveS();
@@ -412,47 +459,25 @@ function completeCoach() {
 }
 function updateCoach(dt) {
   if (!COACH.active || D.crashed) return;
-  const st = COACH.step;
-  if (st === 0) {
-    const p = HOLD.to.on ? clamp(HOLD.to.t, 0, 1) : (D.auto?.type === 'takeoff' ? 1 : 0);
-    $('#coachRing').style.setProperty('--p', p.toFixed(3));
-    $('#coachRingTxt').textContent = p > 0.05 ? `${Math.round(p * 100)}%` : touchSticksOn() ? '↑' : 'T';
-    if (D.airborne && D.agl > 0.7) {
-      COACH.step = 1; COACH.hoverT = 0; sfx.ding(); renderCoach();
-    }
-  } else if (st === 1) {
-    const handsOff = Math.hypot(STK.lx, STK.ly, STK.rx, STK.ry) < 0.16 && D.airborne;
-    if (handsOff && Math.hypot(D.vel.x, D.vel.z) < 1.4) COACH.hoverT = Math.min(2.5, COACH.hoverT + dt);
-    const pct = clamp(COACH.hoverT / 2.5, 0, 1);
-    $('#coachRing').style.setProperty('--p', pct.toFixed(3));
-    $('#coachRingTxt').textContent = `${Math.max(0, 2.5 - COACH.hoverT).toFixed(1)}s`;
-    $('#coachBar').style.width = `${(pct * 100).toFixed(1)}%`;
+  if (COACH.step === 0 && D.airborne && !D.auto && D.agl > .7) {
+    COACH.step = 1; COACH.hoverT = 0; sfx.ding(); renderCoach();
+  } else if (COACH.step === 1) {
+    const handsOff = Math.hypot(STK.lx, STK.ly, STK.rx, STK.ry) < .16;
+    if (D.airborne && !D.auto && handsOff && D.vel.length() < 1.4) COACH.hoverT += dt;
     if (COACH.hoverT >= 2.5) {
       COACH.step = 2; sfx.ding();
       const fx = Math.sin(D.yaw), fz = -Math.cos(D.yaw);
-      setCourse([{ type: 'ring', x: D.pos.x + fx * 12, y: clamp(D.pos.y + 1.8, 3.0, 6.0), z: D.pos.z + fz * 12, yaw: D.yaw, r: 2.8, label: '★' }]);
+      setCourse([{ type: 'ring', through: true, x: D.pos.x + fx * 12, y: clamp(D.pos.y + 1.8, 3, 6), z: D.pos.z + fz * 12, yaw: D.yaw, r: 2.8 }]);
       renderCoach();
     }
-  } else if (st === 2) {
-    const live = {
-      up: INP.thr > 0.25,
-      dn: INP.thr < -0.25,
-      turn: Math.abs(INP.yaw) > 0.25,
-      move: Math.hypot(INP.pit, INP.rol) > 0.25,
-      ring: COURSE.next >= 1
-    };
-    for (const k in live) {
-      if (live[k]) COACH.tried[k] = true;
-      const el = $(`#coachPills [data-c="${k}"]`);
-      if (el) { el.classList.toggle('live', live[k]); el.classList.toggle('done', COACH.tried[k]); }
-    }
-    if (COURSE.next >= 1) {
-      setCourse([]); COACH.step = 3; sfx.ding(); renderCoach();
-    }
-  } else if (st === 3) {
-    if (!D.airborne) completeCoach();
+  } else if (COACH.step === 2 && COURSE.next >= 1) {
+    setCourse([]); COACH.step = 3; sfx.ding(); renderCoach();
+  } else if (COACH.step === 3 && !D.airborne && !D.motors && !D.auto) {
+    completeCoach(); return;
   }
+  updateCoachCue();
 }
+$('#coachRestart').addEventListener('click', startCoach);
 $('#coachExit').addEventListener('click', () => { exitCoach(); toast('Free flight'); });
 
 /* ---------- live stick coach: works out the next useful stick movement and shows it ---------- */
@@ -482,7 +507,15 @@ function autoHint(s) {
 }
 const coachSticks = [...document.querySelectorAll('#lSticks svg')].map(e => ({ e, s: e.dataset.s, k: e.querySelector('.k'), t: e.querySelector('.t'), key: '' }));
 function updateStickCoach() {
-  const box = $('#lSticks'), show = S.hints && (rcGhost.length > 0 || D.airborne) && !D.auto; if (box.hidden === show) box.hidden = !show; if (!show) return;
+  const box = $('#lSticks'), step = L.cur.steps[L.step];
+  const button = rcGhost.length || !D.airborne || D.auto ? null : step.say?.();
+  // Avoid asking for a hover while a mode, lens or shutter action is due.
+  const show = S.hints && !D.auto && !!(rcGhost.length || button || (D.airborne && !step.hl && !step.say));
+  if (box.hidden === show) box.hidden = !show;
+  if (!show) {
+    if (updateStickCoach.html) { updateStickCoach.html = ''; $('#lSay').replaceChildren(); }
+    return;
+  }
   for (const c of coachSticks) {
     const a = c.s.toLowerCase(), x = STK[a + 'x'], y = STK[a + 'y'], w = rcGhost.find(h => h.s === c.s), wx = w?.x || 0, wy = w?.y || 0, key = w ? wx + ',' + wy : '';
     c.k.setAttribute('transform', `translate(${(x * 21).toFixed(1)} ${(-y * 21).toFixed(1)})`);
@@ -491,7 +524,6 @@ function updateStickCoach() {
   }
   let say;
   const one = h => { const ax = h.s.toLowerCase() + (h.x ? 'x' : 'y'), dir = h.x || h.y, fn = Object.keys(MAPS[S.stickMode]).find(k => MAPS[S.stickMode][k] === ax); return [SAY[fn][dir > 0 ? 1 : 0], `${h.s === 'L' ? 'Left' : 'Right'} stick ${kb(fn, dir)}`, kb(fn, dir)]; };
-  const button = rcGhost.length ? null : L.cur.steps[L.step].say?.();
   if (rcGhost.length > 1 && rcGhost[0].x && rcGhost[0].y) say = ['Both sticks down and in', touchSticksOn() ? '' : '<kbd>S</kbd><kbd>D</kbd> with <kbd>↓</kbd><kbd>←</kbd>'];
   else if (rcGhost.length > 1) { const [a, b] = rcGhost.map(one); say = [`${a[0]}, ${b[0].toLowerCase()}`, `Together: ${a[2]} ${b[2]}`]; }
   else if (rcGhost.length) say = one(rcGhost[0]);
@@ -512,21 +544,49 @@ function startLesson(id) {
   $('#toasts').replaceChildren();
 }
 function restartLesson() { if (L.cur) startLesson(L.cur.id); }
-function exitLesson() { $('#app').classList.remove('remote-lesson'); if (L.cur?.locked) D.locked = false; if (L.cur?.gps === false) { D.gps = true; D.hold = null; } L.cur = null; $('#lesson').hidden = true; $('#lCscWrap').hidden = true; $('#lHintWrap').hidden = true; setCourse([]); rcHl = []; rcGhost = []; updateCamRail(); }
-function enterStep() { const s = L.cur.steps[L.step]; L.st.stepT = 0; L.st.hintShown = L.st.open = false; s.enter?.(); renderLesson(); $('#lesson').classList.remove('brief'); }
-// On a phone the card sits where the next gate is. Once the words have been up for a while it shrinks to the stick to move.
-$('#lesson').addEventListener('click', e => { if (L.cur && !e.target.closest('button')) { L.st.open = $('#lesson').classList.contains('brief'); $('#lesson').classList.toggle('brief', COMPACT.matches && D.airborne && !L.st.open); } });
+function exitLesson() { $('#app').classList.remove('remote-lesson'); if (L.cur?.locked) { D.locked = false; APP.rcOverride = null; } if (L.cur?.gps === false) { D.gps = true; D.hold = null; } L.cur = null; $('#lesson').hidden = true; $('#lCscWrap').hidden = true; $('#lHintWrap').hidden = true; setCourse([]); rcHl = []; rcGhost = []; applyLayout(); }
+function enterStep() { const s = L.cur.steps[L.step]; L.st.stepT = 0; L.st.hintShown = L.st.open = false; s.enter?.(); renderLesson(); setBrief(false); }
+function setBrief(compact) {
+  $('#lesson').classList.toggle('brief', compact);
+  $('#lesson').scrollTop = 0;
+  $('#lExpand').setAttribute('aria-expanded', !compact);
+  $('#lExpand').setAttribute('aria-label', compact ? 'Show instructions' : 'Collapse instructions');
+}
+// Fit once per step or resize. A deliberate expansion stays open while
+// the learner reads, even if it needs to scroll on a very short phone.
+function fitLesson() {
+  const card = $('#lesson');
+  if (!L.cur || !COMPACT.matches || L.st.open || card.hidden || card.classList.contains('brief')) return;
+  if (card.scrollHeight > card.clientHeight + 2) setBrief(true);
+}
+if (typeof ResizeObserver !== 'undefined') {
+  const fit = new ResizeObserver(fitLesson);
+  for (const item of $$('#lesson, #lesson > *')) fit.observe(item);
+}
+function toggleBrief() { L.st.open = $('#lesson').classList.contains('brief'); setBrief(!L.st.open); }
+$('#lExpand').addEventListener('click', toggleBrief);
+$('#lesson').addEventListener('click', e => {
+  if (L.cur && !e.target.closest('button') && $('#lesson').classList.contains('brief')) toggleBrief();
+});
 function renderLesson() {
+  updateCamRail(); hud.t = 0;
   const n = L.cur.steps.length, s = L.cur.steps[L.step];
   $('#lDots').innerHTML = L.cur.steps.map((_, i) => `<i class="${i < L.step ? 'done' : i === L.step ? 'cur' : ''}${i === L.step - 1 ? ' fresh' : ''}"></i>`).join('');
   $('#lNum').textContent = `Lesson ${LESSONS.indexOf(L.cur) + 1}, step ${L.step + 1} of ${n}`;
   const stepBox = $('#lStep'); if (L.drawn !== s) { L.drawn = s; stepBox.style.animation = 'none'; void stepBox.offsetWidth; stepBox.style.animation = ''; }
-  $('#lStep').innerHTML = `<div class="stt">${s.title}</div><p>${lessonCopy(s.text())}</p>`;
+  let title = s.title;
+  if (touchSticksOn()) {
+    if (L.cur.id === 'remote') title = ['Select Normal at the top', 'Push the stick up', 'Pull the stick down', 'Turn left and right', 'Move forward and back', 'Slide left and right', 'Tilt below −45°', 'Tap Level', 'Tap Hover to brake'][L.step] || title;
+    else if (s === TAKEOFF) title = 'Hold Takeoff for 1 second';
+    else if (title === 'Switch to Cine mode') title = 'Select Cine at the top';
+    else if (title === 'Switch to Drone camera') title = 'Choose Drone camera in Views';
+  }
+  $('#lStep').innerHTML = `<div class="stt">${title}</div><p>${lessonCopy(s.text())}</p>`;
   rcHl = typeof s.hl === 'function' ? s.hl() : s.hl || []; rcGhost = s.hint ? s.hint() : [];
   $('#lHintWrap').hidden = true;
   $('#lHintText').hidden = true;
   $('#btnHint').hidden = false;
-  const showCsc = L.cur.id === 'hover' && L.step === 0 && !D.motors;
+  const showCsc = L.cur.id === 'hover' && L.step <= 1 && !D.motors;
   $('#lCscWrap').hidden = !showCsc;
   $('#btnCscAssist').textContent = 'Start motors';
   $('#lesson').scrollTop = 0;
@@ -536,7 +596,7 @@ $('#btnCscAssist').addEventListener('click', () => APP.startCSCAssist());
 $('#btnHint').addEventListener('click', () => {
   if (!L.cur) return;
   const s = L.cur.steps[L.step];
-  L.st.hintShown = true; L.hints++;
+  L.st.hintShown = L.st.open = true; setBrief(false); L.hints++;
   $('#btnHint').hidden = true;
   $('#lHintText').innerHTML = s.tip ? lessonCopy(s.tip()) : `Take your time. Small taps work best, and letting go of the sticks brakes for you.`;
   $('#lHintText').hidden = false;
@@ -547,7 +607,10 @@ function updateLesson(dt) {
   L.dt = dt; L.t += dt; L.st.stepT += dt; L.warn = ''; L.bar = null;
   L.cur.always?.(dt); if (WORLD.city && CITY.over > .35) L.st.over = (L.st.over || 0) + dt;
   const s = L.cur.steps[L.step];
-  const showCsc = (L.cur.id === 'hover' && L.step === 0 && !D.motors) || D.cscProg > 0.01;
+  // If a learner shuts the motors off before lifting, offer the same
+  // motor-start button again rather than leaving a dead throttle prompt.
+  if (L.cur.id === 'hover' && L.step === 1 && !D.motors) { L.step = 0; enterStep(); return; }
+  const showCsc = (L.cur.id === 'hover' && L.step <= 1 && !D.motors) || D.cscProg > 0.01;
   $('#lCscWrap').hidden = !showCsc;
   if (showCsc) $('#lCscBar').style.width = `${Math.round(clamp(D.cscProg, 0, 1) * 100)}%`;
   if (L.st.stepT > 12 && !L.st.hintShown && $('#lHintWrap').hidden) {
@@ -559,7 +622,7 @@ function updateLesson(dt) {
     enterStep(); const card = $('#lesson'); card.classList.remove('pass'); void card.offsetWidth; card.classList.add('pass');
   } else rcGhost = s.hint ? s.hint() : autoHint(s);
   const bar = $('#lBar'), showBar = L.bar != null && L.bar > 0; bar.hidden = !showBar; if (showBar) bar.firstElementChild.style.transform = `scaleX(${L.bar.toFixed(3)})`;
-  if (COMPACT.matches && D.airborne && L.st.stepT > 7 && !L.st.open) $('#lesson').classList.add('brief');
+  if (COMPACT.matches && D.airborne && L.st.stepT > 7 && !L.st.open && !$('#lesson').classList.contains('brief')) setBrief(true);
   const p = s.prog?.() || L.cur.prog?.() || '';
   put($('#lProg'), p); put($('#lWarn'), L.warn || '');
 }
@@ -579,4 +642,4 @@ function completeLesson() {
   if (stillMenu.matches) $('#modal .mv')?.pauseAnimations?.();
   exitLesson();
 }
-function startFree() { exitLesson(); exitCoach(); exitRace(); hideNudge(); goPlace(S.place); resetDrone(); setView('chase', true); APP.started = true; applyLayout(); closeMenu(); updateCamRail(); if (touchSticksOn()) toast('Hold Takeoff to lift off', 'ok'); }
+function startFree() { exitLesson(); exitCoach(); exitRace(); hideNudge(); goPlace(S.place); resetDrone(); setView('chase', true); APP.started = true; applyLayout(); closeMenu(); updateCamRail();  }

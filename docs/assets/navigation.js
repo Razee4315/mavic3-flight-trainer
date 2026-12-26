@@ -125,7 +125,110 @@
     if (location.hash && a?.href === location.href) revealAnswer();
   });
 
-  // A narrow screen gets a compact, native table of contents. Follow the current chapter on wider screens.
+  // The same list of real links works as a desktop navigation strip, a phone
+  // disclosure and a wrapping list without scripts. Keep native hash navigation.
+  const bar = document.querySelector('.bar');
+  if (bar) {
+    const list = bar.querySelector('ul'), links = [...list.querySelectorAll('a')];
+    const toggle = document.createElement('button'), label = document.createElement('span'), current = document.createElement('span');
+    const small = matchMedia('(max-width:1030px)');
+    label.textContent = bar.getAttribute('aria-label');
+    toggle.type = 'button';
+    toggle.className = 'jump';
+    toggle.setAttribute('aria-controls', list.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.append(label, current);
+    list.before(toggle);
+    bar.classList.add('ready');
+
+    let open = false, frame = 0;
+    const selected = () => list.querySelector('[aria-current]');
+    function mark() {
+      const name = selected()?.textContent || '';
+      if (name !== current.textContent) current.textContent = name;
+    }
+    // The home page and articles already know which section is in view.
+    new MutationObserver(mark).observe(list, { subtree:true, attributes:true, attributeFilter:['aria-current'] });
+    mark();
+
+    function close(restore = false) {
+      if (!open) return;
+      open = false;
+      toggle.setAttribute('aria-expanded', 'false');
+      if (restore) toggle.focus({ preventScroll:true });
+    }
+    function place() {
+      frame = 0;
+      if (!open) return;
+      const box = bar.getBoundingClientRect();
+      if (box.top > innerHeight - 1 || box.bottom <= 0) return close();
+      const above = box.top, below = innerHeight - box.bottom;
+      list.classList.toggle('above', below < Math.min(400, links.length * 48 + 32) && above > below);
+      const space = list.classList.contains('above') ? above : below;
+      list.style.setProperty('--room', Math.max(72, space - 20) + 'px');
+    }
+    function queue() {
+      if (open && !frame) frame = requestAnimationFrame(place);
+    }
+    function focusLink(a) {
+      a.focus({ preventScroll:true });
+      // Keep keyboard focus in the visible part of a short landscape menu.
+      if (a.offsetTop < list.scrollTop) list.scrollTop = a.offsetTop - 6;
+      else if (a.offsetTop + a.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTop = a.offsetTop + a.offsetHeight - list.clientHeight + 6;
+    }
+    function show(link = selected() || links[0]) {
+      if (!small.matches || !link) return;
+      open = true;
+      toggle.setAttribute('aria-expanded', 'true');
+      place();
+      focusLink(link);
+    }
+    toggle.addEventListener('click', () => open ? close(true) : show());
+    bar.addEventListener('keydown', e => {
+      if (!small.matches || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Escape' && open) { e.preventDefault(); close(true); return; }
+      const i = links.indexOf(e.target);
+      if (e.target !== toggle && i < 0) return;
+      let next;
+      if (e.key === 'ArrowDown') next = links[(i + 1) % links.length];
+      else if (e.key === 'ArrowUp') next = links[i <= 0 ? links.length - 1 : i - 1];
+      else if (e.key === 'Home') next = links[0];
+      else if (e.key === 'End') next = links.at(-1);
+      else return;
+      e.preventDefault();
+      if (open) focusLink(next); else show(next);
+    });
+    list.addEventListener('click', e => {
+      const a = e.target.closest('a');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      close();
+      const section = document.getElementById(a.hash.slice(1));
+      if (!section || e.detail !== 0) return;
+      if (!section.hasAttribute('tabindex')) {
+        section.tabIndex = -1;
+        section.addEventListener('blur', () => section.removeAttribute('tabindex'), { once:true });
+      }
+      section.focus({ preventScroll:true });
+    });
+    const outside = e => {
+      if (open && !list.contains(e.target) && !toggle.contains(e.target)) close();
+    };
+    document.addEventListener('pointerdown', outside, { passive:true });
+    document.addEventListener('focusin', outside);
+    addEventListener('scroll', queue, { passive:true });
+    addEventListener('resize', queue);
+    addEventListener('pagehide', () => close());
+    small.addEventListener('change', () => {
+      const focus = document.activeElement;
+      close();
+      if (small.matches && list.contains(focus)) toggle.focus({ preventScroll:true });
+      if (!small.matches && focus === toggle) (selected() || links[0]).focus({ preventScroll:true });
+    });
+  }
+
+
+  // Article navigation, inline on a phone and in the margin on wider screens.
   const toc = document.querySelector('.toc');
   if (toc) {
     const links = [...toc.querySelectorAll('a')].map(a => [a,document.getElementById(a.hash.slice(1))]).filter(pair => pair[1]);
@@ -140,6 +243,14 @@
     fold.onclick = () => expand(fold.getAttribute('aria-expanded') === 'false');
     toc.prepend(fold);
     toc.addEventListener('click', e => { if (e.target.closest('a')) expand(false); });
+    toc.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && fold.getAttribute('aria-expanded') === 'true') {
+        e.preventDefault(); expand(false); fold.focus();
+      }
+    });
+    const closeChapters = e => { if (!toc.contains(e.target)) expand(false); };
+    document.addEventListener('pointerdown', closeChapters, { passive:true });
+    document.addEventListener('focusin', closeChapters);
     let pending = false, active;
     const update = () => {
       pending = false;

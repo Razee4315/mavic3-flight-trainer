@@ -74,6 +74,13 @@ function setCourse(defs = []) {
 }
 function itemReached(it) {
   const d = it.def, p = D.pos;
+  if (d.type === 'ring' && d.through) {
+    // Credit a pass across the opening, even between two long frames.
+    const dx = p.x - d.x, dz = p.z - d.z, sin = Math.sin(d.yaw), cos = Math.cos(d.yaw);
+    const depth = dx * sin - dz * cos, last = it.depth;
+    it.depth = depth;
+    return (Math.abs(depth) < .1 || last * depth <= 0) && Math.hypot(dx * cos + dz * sin, p.y - d.y) < d.r * .92;
+  }
   if (d.type === 'ring') return p.distanceTo(_tmpV.set(d.x, d.y, d.z)) < (d.r || 2.2) * 0.92;
   if (d.type === 'zone') return Math.hypot(p.x - d.x, p.z - d.z) < d.r && Math.abs(p.y - d.y) < d.hy;
   if (d.type === 'pad') return !D.airborne && Math.hypot(p.x - d.x, p.z - d.z) < (d.r || 1.2);

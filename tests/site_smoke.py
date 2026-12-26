@@ -70,7 +70,13 @@ def without_javascript(browser, address, errors):
     for text in ["Learn to fly", "Front arms", "Pilot’s view", "Downtown", "Meet the remote", "Tilts the camera.", "The simulator runs with JavaScript", "Is it an FPV simulator?"]:
         assert any(item.is_visible() for item in page.get_by_text(text).all()), f"{text!r} is not visible without JavaScript"
     assert page.locator(".hero .btn").is_hidden()
+    page.set_viewport_size({"width":360, "height":740})
+    for a in page.locator(".bar li a, .foot-links li a:not(.quick-flight)").all():
+        assert a.is_visible(), "Section and footer links need to work without JavaScript"
+    page.set_viewport_size({"width":1440, "height":900})
     assert page.locator("#inside input").is_hidden()
+    assert page.locator("#sticks .stick-map").is_visible()
+    assert page.locator("#sticks button:visible").count() == 0
     assert page.locator(".pre .step p").evaluate_all("l => l.every(p => p.offsetHeight > 10)")
     assert page.locator(".place").nth(2).evaluate("e => getComputedStyle(e).position") == "relative"
     page.context.close()
@@ -140,6 +146,23 @@ def home_works(browser, address, errors):
     pre.get_by_role("button", name="Play", exact=True).click()
     pre.get_by_role("button", name="Replay").wait_for(timeout=10000)
     check_stick_arms(page)
+    # The controls work without starting a sequence or grabbing the page's arrow keys.
+    demo = page.locator("#sticks")
+    demo.scroll_into_view_if_needed()
+    demo.locator(".flight-picks").wait_for()
+    assert demo.locator("canvas").count() == 0
+    for name, side, direction in [("Climb","L","up"), ("Turn","L","right"), ("Forward","R","up"), ("Slide","R","right")]:
+        demo.get_by_role("button", name=name, exact=True).click()
+        demo.locator(f".stick.active[data-pad={side}] .{direction}.held").wait_for()
+        assert demo.locator(".stick.active").count() == 1
+    page.keyboard.down("ArrowRight")
+    demo.locator(".reply.good").wait_for()
+    page.keyboard.down("w")
+    assert demo.locator(".stick.active").count() == 2
+    page.keyboard.up("w")
+    page.keyboard.up("ArrowRight")
+    assert demo.locator(".stick.active").count() == 0
+    demo.get_by_role("button", name="Reset").click()
     page.get_by_role("group", name="Show a place").get_by_role("button", name="Downtown").click()
     page.wait_for_function("document.querySelector('.place.active').id === 'city'")
     assert page.locator(".picks [aria-pressed=true]").inner_text() == "Downtown"
@@ -175,7 +198,17 @@ def navigation(browser, address, errors):
     page.set_default_timeout(16000)
     page.goto(address)
     assert page.locator(".hero .btn").get_attribute("href") == pages.BASE + "app/"
-    page.locator(".hero .peek").click()
+    assert page.locator(".top .utilities .launch").inner_text() == "Play in browser"
+    assert page.locator(".top .utilities .launch").get_attribute("href") == pages.BASE + "app/"
+    assert page.locator(".hero .peek,.hero [href='#inside'],.home a[href$='/download/']").count() == 0
+    assert "I wanted to learn how to fly a drone" in page.locator("#inside").inner_text()
+    assert page.locator(".land .btn").get_attribute("href") == pages.BASE + "app/#fly=coach"
+    assert page.locator(".foot-fly").count() == 0
+    page.evaluate("window.scrollTo({top:document.body.scrollHeight,behavior:'instant'})")
+    assert page.locator(".bar").bounding_box()["y"] < -50
+    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+    assert page.locator(".foot .quick-flight").evaluate_all("els=>els.map(a=>a.hash)") == ["#fly=free&place=valley","#fly=race"]
+    page.locator(".bar a[href='#inside']").click()
     clip = page.locator(".build-view video")
     page.wait_for_function("document.querySelector('.build-view video')?.currentTime > .02")
     page.wait_for_function("document.querySelector('.build-view video')?.ended")
@@ -243,6 +276,30 @@ def navigation(browser, address, errors):
     page.context.close()
 
     phone = tab(browser, errors, (390, 844), has_touch=True, is_mobile=True, reduced_motion="reduce")
+    phone.goto(address + "#inside")
+    toggle = phone.locator(".bar .jump")
+    phone.wait_for_function("document.querySelector('.bar [aria-current]')?.hash === '#inside'")
+    assert toggle.get_attribute("aria-controls") == "section-links"
+    toggle.tap()
+    assert phone.locator(".bar [aria-current]").is_visible()
+    phone.keyboard.press("End")
+    assert phone.locator(".bar li a:focus").get_attribute("href") == "#specs"
+    phone.keyboard.press("ArrowDown")
+    assert phone.locator(".bar li a:focus").get_attribute("href") == "#preflight"
+    phone.keyboard.press("Escape")
+    assert toggle.evaluate("e=>e===document.activeElement && e.getAttribute('aria-expanded')==='false'")
+    toggle.tap()
+    phone.touchscreen.tap(170, 515)
+    assert phone.locator("#section-links").is_hidden()
+    toggle.tap()
+    phone.locator(".bar [href='#remote']").tap()
+    phone.wait_for_url("**/#remote")
+    assert phone.locator("#section-links").is_hidden()
+    footer = phone.locator(".foot-links").first
+    footer.get_by_role("button").tap()
+    assert footer.locator(".quick-flight").first.is_visible()
+    footer.get_by_role("button").tap()
+    assert footer.locator(".quick-flight").first.is_hidden()
     phone.goto(address + "guides/")
     phone.locator(".topics").get_by_text("Equipment", exact=True).tap()
     assert phone.locator(".library .reading li:visible").count() == 2
@@ -269,7 +326,10 @@ def navigation(browser, address, errors):
         const limit = document.querySelector('.bar').getBoundingClientRect().bottom;
         const [left, right] = [...document.querySelectorAll('#sticks .stick')].map(el => el.getBoundingClientRect());
         const frame = document.querySelector('#sticks .stage').getBoundingClientRect();
-        return [left, right].every(r => r.top >= limit && r.bottom <= innerHeight)
+        const heading = document.querySelector('#sticks h2').getBoundingClientRect();
+        const picks = document.querySelector('#sticks .flight-picks').getBoundingClientRect();
+        return (heading.bottom <= limit || heading.top >= limit) && picks.top >= limit
+            && [left, right].every(r => r.top >= limit && r.bottom <= innerHeight)
             && frame.top + frame.height * .2 > limit && frame.bottom - frame.height * .1 < innerHeight
             && left.right < innerWidth / 2 && right.left > innerWidth / 2;
     }""", timeout=5000)
@@ -320,7 +380,8 @@ def inner_pages(browser, address, errors):
     page = tab(browser, errors, (320, 700), is_mobile=True, has_touch=True, reduced_motion="reduce")
     for slug in ("controls/", "uk/"):
         page.goto(address + slug)
-        page.locator(".bar .jump").select_option("#sticks")
+        page.locator(".bar button.jump").tap()
+        page.locator(".bar a[href='#sticks']").tap()
         page.wait_for_url("**/#sticks")
         page.locator(".fly .ground img").scroll_into_view_if_needed()
         assert page.locator(".fly").evaluate("""e => {

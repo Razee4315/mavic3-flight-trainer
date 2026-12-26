@@ -201,10 +201,11 @@ const UI = {
     if (b.offsetWidth) { t.style.width = b.offsetWidth + 'px'; t.style.transform = `translateX(${b.offsetLeft}px)`; }
   },
   modeCard(m) {
-    const M = MODES[m], e = $('#modeCard'), row = (n, txt) => `<span>${n}<b>${txt}</b></span>`; clearTimeout(UI.mt);
-    e.style.setProperty('--mc', m === 'S' ? 'var(--warn)' : m === 'C' ? 'var(--cyan)' : 'var(--ink)');
-    e.innerHTML = `<h3>${M.name}</h3><span>${m === 'S' ? 'Sensors off' : 'Sensors on'}</span>` + row('Speed', `${Math.round(U.s(M.vmax))} ${U.us()}`) + row('Climb', `${Math.round(U.s(M.vup))} ${U.us()}`) + row('To stop', `${Math.round(U.d({ C: 4, N: 19, S: 31 }[m]))} ${U.ud()}`);
-    e.className = ''; e.hidden = false; UI.mt = setTimeout(() => { e.className = 'out'; UI.mt = setTimeout(() => e.hidden = true, 300); }, 2100);
+    const e = $('#modeCard');
+    clearTimeout(UI.mt);
+    e.hidden = false;
+    e.innerHTML = `<b>${MODES[m].name}</b> ${Math.round(U.s(MODES[m].vmax))} ${U.us()}  ·  ${m === 'S' || S.avoid === 'off' ? 'Sensors off' : 'Sensors on'}`;
+    UI.mt = setTimeout(() => e.hidden = true, 1800);
   },
   stars: n => `<div class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}" style="--i:${i}">${icon('star')}</span>`).join('')}</div>`,
   confetti() {
@@ -220,21 +221,21 @@ const UI = {
     }; requestAnimationFrame(step);
   }
 };
-$$('#modeSeg button').forEach(b => b.addEventListener('click', () => { initAudio(); setMode(b.dataset.m); b.blur(); }));
 // Per-frame interface state that has to feel immediate.
 function updateMotionUI() {
   const hs = Math.hypot(D.vel.x, D.vel.z);
   $('#speedVig').style.opacity = (smoothstep(8, 21, hs) * .85).toFixed(2);
-  const lift = !D.motors && !D.airborne && !D.crashed && !D.locked && !COACH.active && !L.cur && !RACE.active && NUDGE.key !== 'motorsOff', e = $('#lift'); // one prompt at a time
-  e.classList.toggle('off', !lift); if (lift) e.firstElementChild.style.setProperty('--p', HOLD.to.on ? Math.min(1, HOLD.to.t).toFixed(3) : 0);
   if (L.cur) updateStickCoach();
+  showInputHint();
 }
 /* ---------- toasts ---------- */
 let lastToast = '', lastToastT = 0;
 function toast(msg, cls = '', ms = 2600) {
   const now = performance.now(); if (msg === lastToast && now - lastToastT < 1500) return; lastToast = msg; lastToastT = now;
   const box = $('#toasts'), t = document.createElement('div'); t.className = 'toast ' + cls; t.textContent = msg; box.appendChild(t);
-  while (box.children.length > 3) box.firstChild.remove();
+  // Reserve the picture for flying. Keep an urgent warning ahead of routine feedback.
+  for (const old of [...box.children]) if (old !== t && (cls === 'crit' || !old.classList.contains('crit'))) old.remove();
+  if (box.children.length > 1) t.remove();
   setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.remove(), 400); }, ms);
 }
 
@@ -293,7 +294,14 @@ function shutter() { if (APP.paused) return; rcPress('rcShutter'); if (D.video) 
 function fnButton() { rcPress('rcFn'); D.gimbalTarget = Math.abs(D.gimbal) > 2 ? 0 : -90; sfx.beep(800); }
 function cycleZoom() { const i = ZOOM_STEPS.indexOf(D.zoom); setZoom(ZOOM_STEPS[(i + 1) % ZOOM_STEPS.length]); }
 function stepZoom(dir) { const i = ZOOM_STEPS.indexOf(D.zoom), cur = i < 0 ? 0 : i, nx = clamp(cur + dir, 0, ZOOM_STEPS.length - 1); if (nx !== cur) setZoom(ZOOM_STEPS[nx]); }
-function setZoom(z) { D.zoom = z; $$('#zoom button').forEach(b => b.classList.toggle('on', +b.dataset.z === z)); toast(`${z}× zoom, ${z >= 7 ? 'tele lens' : 'wide lens'}`); }
+function setZoom(z) {
+  D.zoom = z;
+  for (const b of $$('#zoom button')) {
+    b.classList.toggle('on', +b.dataset.z === z);
+    b.setAttribute('aria-pressed', +b.dataset.z === z);
+  }
+  if (VIEW.mode !== 'fpv' && !D.locked) toast(`${z}× zoom · ${z >= 7 ? 'Tele' : 'Wide'} lens`, '', 1400);
+}
 function pausePress() {
   if (L.cur) L.st.paused = true;
   if (D.lowBatT > 0 || D.rthPrompt) APP.cancelRth();
@@ -303,21 +311,46 @@ function pausePress() {
   sfx.beep(700);
 }
 const HOLD = { rth: { t: 0, on: false, fired: false, btn: '#btnRth' }, to: { t: 0, on: false, fired: false, btn: '#btnTakeoff' } };
-function holdStart(k) { initAudio(); const H = HOLD[k]; if (H.on) return; H.on = true; H.t = 0; H.at = performance.now(); H.fired = false; }
-function holdEnd(k, screen) { const H = HOLD[k]; if (!H.on) return; H.on = false; if (!H.fired) { if (k === 'rth' && screen && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? 'Hold for 1 s to return home' : 'Take off first, then hold to return home'); else if (k === 'rth') pausePress(); else toast(D.airborne ? 'Hold for 1 s to land' : 'Hold for 1 s to take off'); } H.t = 0; }
+// Track who pressed each button. A released key or unplugged controller
+// must never finish (or cancel) another input device’s command.
+function holdStart(k, source = 'remote') {
+  if (APP.paused || D.crashed) return;
+  initAudio();
+  const H = HOLD[k]; if (H.on) return;
+  H.on = true; H.t = 0; H.at = performance.now(); H.fired = false;
+  H.source = source; H.command = k === 'rth' ? 'rth' : D.airborne ? 'land' : 'takeoff';
+  $(H.btn).classList.add('holding');
+}
+function holdCancel(k, source) {
+  const H = HOLD[k]; if (source != null && H.source !== source) return;
+  H.on = false; H.t = 0; H.source = null;
+  const b = $(H.btn); b.classList.remove('holding'); b.querySelector('.prog').style.setProperty('--p', 0);
+}
+function holdAge(H) { return H.on ? Math.max(H.t, (performance.now() - H.at) / 1000) : 0; }
+function fireHold(H) {
+  if (H.fired || !H.on || APP.paused || D.crashed) return;
+  H.fired = true;
+  sfx.beep(1300);
+  startAuto(H.command);
+}
+function holdEnd(k, source = 'remote') {
+  const H = HOLD[k]; if (!H.on || H.source !== source) return;
+  // Even if the GPU stalled across the one-second mark, honour the real hold.
+  if (holdAge(H) >= 1) fireHold(H);
+  if (!H.fired && !APP.paused && !D.crashed) {
+    if (k === 'rth' && source === 'button' && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? 'Hold Return for 1 second' : 'Take off before returning home');
+    else if (k === 'rth') pausePress();
+    else toast(D.airborne ? 'Hold Land for 1 second' : 'Hold Takeoff for 1 second');
+  }
+  holdCancel(k);
+}
 function updateHolds(dt) {
   for (const k in HOLD) {
-    const H = HOLD[k];
-    // Physics caps long frames for stability. A slow renderer must not also
-    // stretch the time a pilot has to hold a button. Count each clock once.
-    if (H.on) H.t += dt;
-    const age = H.on ? Math.max(H.t, (performance.now() - H.at) / 1000) : 0;
-    if (age >= 1 && !H.fired) {
-      H.fired = true;
-      sfx.beep(1300);
-      startAuto(k === 'rth' ? 'rth' : D.airborne ? 'land' : 'takeoff');
-    }
-    $(H.btn + ' .prog').style.setProperty('--p', !H.fired ? Math.min(1, age) : 0);
+    const H = HOLD[k]; if (!H.on) continue;
+    H.t += dt;
+    const age = holdAge(H);
+    if (age >= 1) fireHold(H);
+    $(H.btn + ' .prog').style.setProperty('--p', H.fired ? 1 : age);
   }
 }
 const fmtT = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

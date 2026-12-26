@@ -20,6 +20,17 @@
 
 <!-- One icon family: 24 grid, 1.75 line, round ends. Fills only for play, pause and stars. -->
 <svg id="icons" width="0" height="0" aria-hidden="true">
+  <symbol id="i-chase" viewBox="0 0 24 24"><path d="M10 9h4l1 1v4l-1 1h-4l-1-1v-4zM9 10 5 7m10 3 4-3M9 14l-4 3m10-3 4 3M2 6h6m8 0h6M2 18h6m8 0h6"/></symbol>
+  <symbol id="i-onboard" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><circle cx="12" cy="12" r="3.75"/><path d="M18 8h.01"/></symbol>
+  <symbol id="i-pilot" viewBox="0 0 24 24"><path d="M4.5 20v-1.5a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4V20"/><circle cx="12" cy="7.5" r="4"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4M2 15h4M18 9h4M18 15h4M6 12h12"/></symbol>
+  <symbol id="i-tilt" viewBox="0 0 24 24"><path d="M5 20a14 14 0 0 1 14-14m-4-3 4 3-3 4M2 15l3 5 5-3"/><circle cx="17" cy="17" r="3.5"/></symbol>
+  <symbol id="i-downward" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5M12 12h.01"/></symbol>
+  <symbol id="i-level" viewBox="0 0 24 24"><path d="M2 16h20M4 20h16M6 12a6 6 0 1 1 12 0M12 2v1M2 6l1 1M22 6l-1 1"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M12 3 21 21 12 17 3 21Z" fill="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-brake" viewBox="0 0 24 24"><path d="M7 4a9.5 9.5 0 0 0 0 16M17 4a9.5 9.5 0 0 1 0 16M9 8v8M15 8v8" stroke-width="2.1"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/></symbol>
+  <symbol id="i-dismiss" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6h-12" stroke="none" fill="currentColor"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 6 4 2.5 5.2v14C6 18 10 19 12 20.5c2-1.5 6-2.5 9.5-1.3v-14C18 4 14 5 12 6.5v14"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
   <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.7"/><path d="m4 18 5-4 2.5 2 5-6 4.5 6"/></symbol>
@@ -62,16 +73,16 @@
   <p id="spoken" class="unseen" role="status"></p>
 
   <header id="topbar">
-    <button id="btnMenu" class="top-pill" aria-label="Open menu" title="Pause and open the flight menu (Esc)"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button>
+    <button id="btnMenu" class="top-pill" aria-label="Open menu" title="Pause and open the flight menu (Esc)"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><span>Menu</span></button>
     <div id="modeWrap">
       <button id="modeBadge" aria-expanded="false" aria-controls="modeMenu" title="Flight mode: Cine, Normal or Sport (1 / 2 / 3)">Normal</button>
-      <div id="modeMenu" role="group" aria-label="Flight mode" hidden>
-        <button data-mode="C"><b>Cine</b><small>5 m/s, gentle turns, sensors on</small></button>
-        <button data-mode="N"><b>Normal</b><small>15 m/s, everyday flying, sensors on</small></button>
-        <button data-mode="S"><b>Sport</b><small>21 m/s, sensors off</small></button>
+      <div id="modeMenu" class="flight-pop" role="group" aria-label="Flight mode" hidden>
+        <button data-mode="C"><b>Cine</b><small>Slow, precise moves</small><span>5 m/s</span></button>
+        <button data-mode="N"><b>Normal</b><small>Everyday flying</small><span>15 m/s</span></button>
+        <button data-mode="S"><b>Sport</b><small>Obstacle sensing off</small><span>21 m/s</span></button>
+        <button id="btnHudMode"><span id="hudModeLbl">Show pro instruments</span></button>
       </div>
     </div>
-    <div id="modeSeg" class="seg n" role="group" aria-label="Flight mode"><i></i><button data-m="C" title="Cine: 5 m/s, slow and smooth (1)">Cine</button><button data-m="N" title="Normal: 15 m/s, sensors on (2)">Normal</button><button data-m="S" title="Sport: 21 m/s, sensors off (3)">Sport</button></div>
     <div id="status" title="Flight status. Green means GPS is holding the position."><i></i><span id="statusText">Ready to fly</span></div>
     <div id="apasChip" hidden title="Obstacle avoidance is steering around something"><i></i><span>Steering around an obstacle</span></div>
     <div id="warnText"></div>
@@ -81,31 +92,43 @@
     <div class="ind pro-only" id="indRc" title="Remote signal"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="9" rx="3"/><circle cx="8.5" cy="13.5" r="1.6"/><circle cx="15.5" cy="13.5" r="1.6"/><path d="M12 9V4"/></svg><span class="bars" id="rcBars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
     <div class="ind pro-only" id="indApas" title="Obstacle avoidance (APAS 5.0)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path id="apasIconPath" d="M9 12l2 2 4-4"/></svg><small id="apasLbl">APAS</small></div>
     <div class="ind pro-only" id="indGps" title="GPS satellites in use"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l7-7 3 3-7 7zM13 13l4 4M9 15l-3 3M15 9l3-3M17 17a3 3 0 0 0 3-3"/></svg><b id="satN">20</b><span class="bars" id="gpsBars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
-    <button id="btnHudMode" class="top-pill" title="Switch between the Beginner and the DJI Fly style display"><span id="hudModeLbl">Beginner</span></button>
-    <button id="btnClean" class="top-pill" aria-label="Camera only" title="Camera only (B). Tap the picture or press B to come back."><svg class="i" aria-hidden="true"><use href="#i-clean"/></svg></button>
-    <button id="btnHelp" class="top-pill" aria-label="Controls and help" title="Controls, shortcuts and field guide"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span></button>
+    <button id="btnHelp" class="top-pill" aria-label="Controls and help" title="Controls, shortcuts and field guide"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Controls</span></button>
   </header>
 
-  <!-- Left column: one card at a time, then the flight buttons and the instruments. They share the height, so they cannot cover each other. -->
+
+  <nav id="viewSwitch" aria-label="Camera views">
+    <div class="quick-views"><button data-view="chase"><svg class="i " aria-hidden="true"><use href="#i-chase"/></svg><span>Chase</span></button><button data-view="fpv"><svg class="i " aria-hidden="true"><use href="#i-onboard"/></svg><span>Drone camera</span></button></div>
+    <button id="btnView" aria-expanded="false" aria-controls="viewMenu" aria-label="Choose camera view" title="Choose a view (C to cycle)">
+      <svg class="i viewIcon" aria-hidden="true"><use href="#i-chase"/></svg><span id="viewLbl">Chase</span><span class="viewWord">Views</span><svg class="i arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </button>
+    <div id="viewMenu" class="flight-pop" role="group" aria-label="Choose a view" hidden>
+      <button data-view="chase"><svg class="i " aria-hidden="true"><use href="#i-chase"/></svg><b>Chase</b><small>Follow behind the drone</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
+      <button data-view="fpv"><svg class="i " aria-hidden="true"><use href="#i-onboard"/></svg><b>Drone camera</b><small>See through the lens</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
+      <button data-view="pilot"><svg class="i " aria-hidden="true"><use href="#i-pilot"/></svg><b>Pilot</b><small>Watch from the ground</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
+      <button data-view="cine"><svg class="i " aria-hidden="true"><use href="#i-film"/></svg><b>Cinema</b><small>Moving shots from outside</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
+      <button id="btnClean" title="Camera only (B). Tap the picture or press B to come back."><svg class="i " aria-hidden="true"><use href="#i-clean"/></svg><b>Camera only</b><small>Hide all flight controls</small><kbd class="key-tip">B</kbd></button>
+    </div>
+  </nav>
+
   <div id="deck">
     <div id="left">
       <section id="coach" class="fcard" aria-label="First flight coach" hidden>
-        <div class="fc-top"><span class="fc-no" id="coachStepLbl">First flight, step 1 of 4</span>
-          <button id="coachExit" class="mini" aria-label="Close the coach" title="Leave the first flight"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-        <div class="dots" id="coachDots"><i></i><i></i><i></i><i></i></div>
+        <div class="fc-top"><span class="fc-no" id="coachStepLbl">First flight · 1 of 4</span>
+          <div class="dots" id="coachDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <button id="coachRestart" class="mini" aria-label="Restart guided flight" title="Restart guided flight (R)"><svg class="i " aria-hidden="true"><use href="#i-restart"/></svg></button>
+          <button id="coachExit" class="mini" aria-label="Leave the coach and fly freely" title="Leave the coach and fly freely"><svg class="i " aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
         <div class="ch-body">
-          <div class="ch-copy" aria-live="polite">
-            <div class="fc-title" id="coachTitle">Lift off</div>
+          <div class="ch-copy" aria-live="polite" aria-atomic="true">
+            <div class="fc-title" id="coachTitle">Take off</div>
             <p class="fc-text" id="coachDesc"></p>
           </div>
           <div class="ch-ring" id="coachRing" aria-hidden="true" hidden><span id="coachRingTxt">T</span></div>
         </div>
-        <div class="fbar" id="coachBarWrap" hidden><i id="coachBar"></i></div>
-        <div class="ch-pills" id="coachPills" hidden></div>
       </section>
 
       <section id="lesson" class="fcard" aria-label="Lesson" hidden>
-        <div class="fc-top"><span class="fc-no" id="lNum">Lesson</span><button id="lRestart" class="mini" aria-label="Restart lesson" title="Restart (R)"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg></button><button id="lExit" class="mini" aria-label="Leave lesson" title="Leave lesson"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div class="fc-top"><span class="fc-no" id="lNum">Lesson</span><button id="lExpand" class="mini" aria-label="Collapse instructions" aria-expanded="true" title="Show or hide the lesson instructions"><svg class="i " aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="lRestart" class="mini" aria-label="Restart lesson" title="Restart (R)"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg></button><button id="lExit" class="mini" aria-label="Leave lesson" title="Leave lesson"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
         <h2 id="lTitle"></h2>
         <div id="lDots" class="dots"></div>
         <div id="lStep" aria-live="polite"></div>
@@ -130,13 +153,23 @@
       <section id="raceHud" class="fcard" hidden aria-label="Time trial"><div class="clock" id="raceClock">0.00</div><div class="cell"><small>Gate</small><b id="raceGate">1 / 12</b></div><div class="cell" id="raceGap"><small>Best</small><b>None</b></div><span class="grow"></span><button id="raceRestart" class="mini" aria-label="Restart time trial" title="Restart (R)"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg></button><button id="raceExit" class="mini" aria-label="Leave time trial" title="Leave time trial"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button><i id="raceBar"></i></section>
 
       <aside id="leftrail" class="rail" aria-label="Flight buttons">
-        <button id="btnTakeoff" class="rb ready-go" aria-label="Take off or land" title="Hold for 1 s to take off or land (T)"><span class="prog"></span><svg class="i" viewBox="0 0 24 24"><path id="toArrow" d="M12 16V5M7 10l5-5 5 5"/><path d="M5 20h14"/></svg><small id="toLbl">Takeoff</small></button>
-        <button id="btnRth" class="rb" aria-label="Return home" title="Hold for 1 s to fly back and land (H)"><span class="prog"></span><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><small id="rthLbl">Return</small></button>
-        <button id="btnPause" class="rb" aria-label="Stop and hover" title="Brake at once and hover (Space)"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><small id="pauseLbl">Hover</small></button>
+        <button id="btnTakeoff" class="rb ready-go" aria-label="Take off or land" title="Hold for 1 s to take off or land (T)"><span class="prog"></span><svg class="i" viewBox="0 0 24 24"><path id="toArrow" d="M12 16V5M7 10l5-5 5 5"/><path d="M5 20h14"/></svg><small id="toLbl">Takeoff</small><em>Hold 1s</em><kbd>T</kbd></button>
+        <button id="btnRth" class="rb" aria-label="Return home" title="Hold for 1 s to fly back and land (H)"><span class="prog"></span><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><small id="rthLbl">Return</small><em>Hold 1s</em><kbd>H</kbd></button>
+        <button id="btnPause" class="rb" aria-label="Stop and hover" title="Brake at once and hover (Space)"><svg class="i" aria-hidden="true"><use href="#i-brake"/></svg><small id="pauseLbl">Hover</small><kbd>Space</kbd></button>
       </aside>
 
       <section id="nav" aria-label="Instruments">
-        <canvas id="navmap" width="280" height="280" title="Map, north up. H is the home pad, the blue dot is you."></canvas>
+        <button id="mapButton" aria-label="Show flight map" aria-controls="mapPanel" aria-expanded="false" title="Show flight map">
+          <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="2" stroke-dasharray="1.3 3.609"/>
+            <path d="M28 2v6m0 40v6M2 28h6m40 0h6" stroke="currentColor" stroke-width="2"/>
+            <g id="headingArrow"><path fill="white" d="M28 11 40 42 28 36 16 42Z"/><path fill="#b7d5ff" d="M28 11v25l-12 6Z"/></g>
+          </svg><span id="heading">N</span>
+        </button>
+        <div id="mapPanel" class="flight-pop" hidden>
+          <div class="map-head"><b>Flight map</b><button class="mini" id="mapClose" aria-label="Close map"><svg class="i " aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <canvas id="navmap" width="280" height="280" title="Map, north up. H is the home pad, the blue dot is you."></canvas>
+          <div class="map-key"><span>Home</span><span>Pilot</span><span>Target</span></div>
+        </div>
         <div id="tele">
           <div title="Height above the take-off point"><small id="lblH">Height</small><b id="tH">0.0</b><u class="ud">m</u></div>
           <div title="Distance from the take-off point"><small id="lblD">Distance</small><b id="tD">0.0</b><u class="ud">m</u></div>
@@ -160,7 +193,6 @@
         <button id="nudgeAct" class="btn primary" hidden>Take off</button>
         <button id="nudgeClose" class="mini" aria-label="Dismiss tip" title="Dismiss"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
-      <div id="lift" class="off" aria-hidden="true"><span><b>T</b></span>Hold to take off</div>
       <div id="modeCard" hidden></div>
       <div id="rec" hidden><i></i><span>00:00</span></div>
       <div id="toasts" aria-live="polite"></div>
@@ -168,19 +200,19 @@
   </div>
 
   <aside id="rightrail" class="rail" aria-label="Camera buttons">
-    <button id="btnCamToggle" class="rb beg-only" aria-label="Camera tools" title="Zoom, photo, video and shutter"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><small>Camera</small></button>
     <div id="camTools">
-      <button id="zoomCycle" title="Change zoom" aria-label="Change zoom">1×</button>
-      <div id="zoom" role="group" aria-label="Zoom"><button data-z="28">28×</button><button data-z="14">14×</button><button data-z="7">7×</button><button data-z="4">4×</button><button data-z="2">2×</button><button data-z="1" class="on">1×</button></div>
+      <button id="zoomCycle" title="Choose zoom (Z)" aria-label="Choose zoom" aria-expanded="false" aria-controls="zoom">1×</button>
+      <div id="zoom" hidden class="flight-pop" role="group" aria-label="Zoom"><button data-z="1">1×</button><button data-z="2">2×</button><button data-z="4">4×</button><button data-z="7">7×</button><button data-z="14">14×</button><button data-z="28">28×</button></div>
       <button id="btnPV" class="rb" aria-label="Switch between photo and video" title="Photo or video (V)"><svg id="pvIcon" class="i" aria-hidden="true"><use href="#i-camera"/></svg><small id="pvLbl">Photo</small></button>
       <button id="btnShutter" aria-label="Take a photo or record" title="Take a photo or record (P)"><i></i></button>
     </div>
-    <button id="btnView" class="rb" aria-label="Change view" title="Next view: Chase, Camera, Pilot, Cinema (C)"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><small id="viewLbl">Chase</small></button>
+    <button id="btnCamToggle" class="rb" aria-label="Adjust camera tilt" aria-controls="touchTilt" aria-expanded="false" title="Adjust the camera angle"><svg class="i " aria-hidden="true"><use href="#i-tilt"/></svg><small id="tiltReadout">0°</small></button>
   </aside>
-  <div id="touchTilt" hidden>
-    <button id="tiltCenter" title="Point the camera straight ahead">Level</button>
+  <div id="touchTilt" class="flight-pop" hidden>
+    <button id="tiltDown" title="Look straight down"><svg class="i " aria-hidden="true"><use href="#i-downward"/></svg>Down</button>
+    <label for="tiltSlider">Tilt <output id="tiltValue" for="tiltSlider">0°</output></label>
     <input type="range" aria-label="Camera tilt" id="tiltSlider" min="-90" max="35" step="1" value="0">
-    <output id="tiltValue" for="tiltSlider">0°</output>
+    <button id="tiltCenter" title="Point the camera straight ahead"><svg class="i " aria-hidden="true"><use href="#i-level"/></svg>Level</button>
   </div>
   <div id="gimbalScale" style="opacity:0"><div class="track"></div><div class="zero" style="top:22%"></div><div class="knob" id="gKnob"></div><span id="gVal">0°</span></div>
 
@@ -196,14 +228,25 @@
     </div>
   </div>
   <div id="keybar" hidden>
-    <div class="kb-grp"><span class="lbl" id="kbLblL">Up, down, turn</span><i class="kcap" data-k="KeyW">W</i><i class="kcap" data-k="KeyA">A</i><i class="kcap" data-k="KeyS">S</i><i class="kcap" data-k="KeyD">D</i></div>
-    <div class="kb-grp"><span class="lbl" id="kbLblR">Move</span><i class="kcap" data-k="ArrowUp">↑</i><i class="kcap" data-k="ArrowLeft">←</i><i class="kcap" data-k="ArrowDown">↓</i><i class="kcap" data-k="ArrowRight">→</i></div>
-    <div class="kb-grp"><span class="lbl">Hover</span><i class="kcap" data-k="Space">Space</i></div>
-    <button id="rcShow" title="Show the 3D remote (M)">Show remote<kbd>M</kbd></button>
+    <div class="kb-grp"><span class="lbl" id="kbLblL">Up, down, turn</span><button class="kcap" data-k="KeyW" tabindex="-1">W</button><button class="kcap" data-k="KeyA" tabindex="-1">A</button><button class="kcap" data-k="KeyS" tabindex="-1">S</button><button class="kcap" data-k="KeyD" tabindex="-1">D</button></div>
+    <div class="kb-grp"><span class="lbl" id="kbLblR">Move</span><button class="kcap" data-k="ArrowUp" tabindex="-1">↑</button><button class="kcap" data-k="ArrowLeft" tabindex="-1">←</button><button class="kcap" data-k="ArrowDown" tabindex="-1">↓</button><button class="kcap" data-k="ArrowRight" tabindex="-1">→</button></div>
+    <button id="rcShow" title="Show the interactive remote (M)"><svg class="i " aria-hidden="true"><use href="#i-gamepad"/></svg>Remote<kbd>M</kbd></button>
   </div>
-  <button id="rcShowFloat" class="btn" hidden>Show remote<kbd class="key-tip">M</kbd></button>
-  <div id="touchL" class="tstick" hidden><span id="tLlbl"></span><i></i></div>
-  <div id="touchR" class="tstick" hidden><span id="tRlbl"></span><i></i></div>
+  <button id="rcShowFloat" class="btn" hidden aria-label="Show 3D remote"><svg class="i " aria-hidden="true"><use href="#i-gamepad"/></svg><span>Remote</span></button>
+  <div id="touchL" class="tstick" hidden>
+    <span id="tLlbl"></span>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="45" stroke-dasharray=".9 3.518" class="ticks"/>
+      <path d="M50 20v60M20 50h60" class="hair"/><path data-dir="u" d="M46 13l4-4 4 4"/><path data-dir="d" d="M46 87l4 4 4-4"/><path data-dir="l" d="M13 46l-4 4 4 4"/><path data-dir="r" d="M87 46l4 4-4 4"/>
+    </svg><i></i>
+  </div>
+  <div id="touchR" class="tstick" hidden>
+    <span id="tRlbl"></span>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="45" stroke-dasharray=".9 3.518" class="ticks"/>
+      <path d="M50 20v60M20 50h60" class="hair"/><path data-dir="u" d="M46 13l4-4 4 4"/><path data-dir="d" d="M46 87l4 4 4-4"/><path data-dir="l" d="M13 46l-4 4 4 4"/><path data-dir="r" d="M87 46l4 4-4 4"/>
+    </svg><i></i>
+  </div>
   <div id="flash"></div>
 
   <div id="menu" class="flight-cover">

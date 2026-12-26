@@ -2,6 +2,9 @@
    MENUS, PANELS, MAIN LOOP
    ===================================================================== */
 function showModal({ eyebrow, title, body, buttons }) {
+  if (VIEW.clean) setCleanView(false);
+  dismissFlightPop(); clearFlightInputs();
+  if (D.rec) stopRec();
   $('#mEyebrow').textContent = eyebrow; $('#mTitle').textContent = title; $('#mBody').innerHTML = body;
   const b = $('#mBtns'); b.innerHTML = '';
   buttons.forEach(x => { const e = document.createElement('button'); e.className = 'btn ' + (x.cls || ''); e.textContent = x.label; e.onclick = () => { modalClose(); x.fn(); }; b.appendChild(e); });
@@ -10,18 +13,25 @@ function showModal({ eyebrow, title, body, buttons }) {
 function modalClose() { $('#modal').hidden = true; }
 function pauseFlight() {
   APP.paused = true;
+  dismissFlightPop();
   if (D.rec) stopRec();
   clearFlightInputs();
 }
 function clearFlightInputs() {
-  keys.clear(); FN.held = FN.usedZoom = false;
-  for (const h of Object.values(HOLD)) { h.on = false; h.t = 0; }
-  for (const stick of Object.values(PTR)) { stick.on = false; stick.x = stick.y = 0; }
-  for (const k of Object.keys(KB)) KB[k] = 0;
+  keys.clear(); screenKeys.clear(); FN.held = FN.usedZoom = false;
+  for (const k of Object.keys(HOLD)) holdCancel(k);
+  for (const s of ['L','R']) releaseStick(s);
+  for (const k of Object.keys(KB)) STK[k] = KB[k] = 0;
+  dialDrag = 0;
+  CSC_ASSIST.active = false; CSC_ASSIST.keyT = CSC_ASSIST.t = 0;
 }
 // The browser's Back button closes what is open, then opens the menu, instead of throwing a flight away.
 function holdBack() { try { if (!history.state?.trainer) history.pushState({ trainer: true }, ''); } catch { } }
 addEventListener('popstate', () => {
+  if (flightPop || VIEW.clean) {
+    if (VIEW.clean) setCleanView(false); else dismissFlightPop(true);
+    holdBack(); return;
+  }
   const open = ['#places', '#training'].map($).find(d => d.open);
   if (APP.panel) closePanel(); else if (open) open.close(); else if (APP.started && $('#menu').hidden) { toggleMenu(true); return; } else { history.back(); return; }
   if ($('#menu').hidden) holdBack();
@@ -53,7 +63,7 @@ function closeMenu() {
     closeMenu.fade = setTimeout(() => menu.classList.remove('leaving'), 560);
   }
   app.classList.add('hud-in'); clearTimeout(closeMenu.t); closeMenu.t = setTimeout(() => app.classList.remove('hud-in'), 1300);
-  hud.segW = 0;
+  hud.t = 0;
   // The launch camera swings round behind the aircraft and becomes the flight camera.
   if (VIEW.beauty) {
     if (!D.airborne && VIEW.mode === 'chase') {
@@ -226,7 +236,7 @@ $('#btnStart').addEventListener('click', () => {
 $('#btnResume').addEventListener('click', () => { initAudio(); closeMenu(); });
 $('#lRestart').addEventListener('click', restartLesson);
 $('#lExit').addEventListener('click', () => { const noGps = !D.gps; exitLesson(); toast(noGps ? 'Free flight, GPS is back on' : 'Free flight'); });
-addEventListener('resize', () => { hud.segW = 0; UI.slide($('#todPick'), b => b.dataset.tod === S.tod); });
+addEventListener('resize', () => { hud.t = 0; UI.slide($('#todPick'), b => b.dataset.tod === S.tod); });
 $('#pClose').addEventListener('click', closePanel);
 $('#panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); });
 $$('[data-panel]').forEach(b => b.addEventListener('click', () => openPanel(b.dataset.panel)));
@@ -254,15 +264,19 @@ const PANELS = {
       return `<figure><div class="cross">${word('y', 1)}${word('x', -1)}${word('x', 1)}${word('y', -1)}<svg viewBox="0 0 84 84" aria-hidden="true"><circle class="ring" cx="42" cy="42" r="40"/><path class="axis" d="M42 10v64M10 42h64"/><circle class="knob" cx="42" cy="42" r="12"/></svg></div><figcaption>${s === 'l' ? 'Left' : 'Right'} stick</figcaption></figure>`;
     };
     const mainAction = $('#menu').hidden
-      ? '<button class="btn primary" id="btnSetup">Back to flight menu</button>'
+      ? '<button class="btn primary" id="btnSetup">Resume flight</button>'
       : `<button class="btn primary" id="btnLaunchCoach" ${$('#btnStart').disabled ? 'disabled' : ''}>Start guided flight</button>`;
     return `<div class="row-btns control-actions">${mainAction}<button class="btn" id="btnToggleHudPanel">Switch to the ${S.hudMode === 'beginner' ? 'Pro' : 'Beginner'} HUD</button></div>`
     + sections([
       ['Sticks', `<div class="sticks">${stick('l')}${stick('r')}</div><p>Let go and the drone brakes and holds its place.${touch ? '' : ` Hold ${k('Shift')} for small, fine movements.`}${S.stickMode === 2 ? '' : ` You are using stick mode ${S.stickMode}.`}</p>`],
       ...(touch ? [['On this screen', table(null, [
         ['Takeoff, Land', 'Hold for one second'], ['Return', 'Hold for one second to fly home and land'], ['Hover', 'Tap to stop at once, or to cancel Return and Land'],
-        ['Letter at the top', 'Choose Cine, Normal or Sport'], ['Camera', 'Opens zoom, photo or video, the shutter and the tilt slider'], ['Eye', 'Next view: Chase, Camera, Pilot, Cinema'],
-        ['Any button', 'Keep a finger on it to read what it does']])]] : []),
+        ['Flight mode', 'Tap the mode at the top for Cine, Normal or Sport.'],
+        ['Views', 'Choose Drone camera to see through the lens. Camera only hides the controls until you tap the picture.'],
+        ['Camera tilt', 'Swipe up or down on the picture. Tap the angle to choose Down or Level.'],
+        ['Photos and video', 'Choose Drone camera. Tap Photo to switch to Video, then use the shutter.'],
+        ['Compass', 'Tap to open the map. The orange H marks your home pad.'],
+        ['More help', 'Hold a button other than Takeoff, Land or Return to read its tip.']])]] : []),
       ['Buttons and keys', table(['On the real remote', 'Keyboard', 'Gamepad'], [
         ['Take off or land by itself', `hold ${k('T')}`, 'hold Start'],
         ['Brake and hover, cancel a return', k('Space'), 'B'],
@@ -275,14 +289,14 @@ const PANELS = {
         ['Take a photo, record video', k('P'), 'A'],
         ['Switch photo or video', k('V'), 'X']])
         + `<h4>Only in the simulator</h4>` + table(null, [
-        ['Next view: Chase, Camera, Pilot, Cinema', k('C'), 'Y'],
+        ['Cycle Chase, Drone camera, Pilot and Cinema', k('C'), 'Y'],
         ['Camera only, no instruments', k('B'), ''],
         ['Show or hide the remote', k('M'), ''],
         ['Day, golden hour, dusk', k('N'), ''],
         ['Back to the pad, or restart the lesson', k('R'), ''],
         ['Menu and pause', k('Esc'), 'Back'],
-        ['Move through menus', `${k('Tab')} ${k('Enter')} ${k('Esc')}`, 'D-pad, A, B']])
-        + `<p>With a mouse you can drag the sticks on the 3D remote, press its buttons and roll its dial with the wheel. Drag the scene to look around the drone, and double-click to look ahead again.</p>`],
+        ['Navigate menus', `${k('Tab')} ${k('Enter')} ${k('Esc')}`, 'D-pad, A, B']])
+        + `<p>With a mouse you can drag the sticks on the 3D remote, press its buttons and roll its dial with the wheel. Choose Drone camera to fly through the lens, or Camera only to hide the controls. Drag the scene to look around in Chase or tilt the drone camera. Double-click or double-tap to reset the view.</p>`],
       ['Words to know', `<dl class="gloss">${[['Throttle', 'Up and down. Let go to hold the height.'], ['Yaw', 'Turn on the spot, to point the camera somewhere else.'], ['Pitch', 'Fly forward or back.'], ['Roll', 'Slide left or right without turning.'],
         ['RTH, Return to Home', 'The drone climbs, flies back to the orange H and lands by itself.'], ['ATTI', 'No GPS. The drone keeps level but drifts with the wind.'], ['CSC', 'Both sticks down and in. It starts and stops the motors.'], ['Gimbal', 'The mount that keeps the camera level and tilts it.']]
         .map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`],
@@ -299,7 +313,7 @@ const PANELS = {
     const v = (k, text) => `<span id="v-${k}">${text}</span>`, m = n => `${Math.round(U.d(n))} ${U.ud()}`, wind = S.units === 'ft' ? Math.round(U.s(S.wind)) : S.wind;
     const rows = (...r) => `<div class="rows">${r.join('')}</div>`;
     return sections([
-      ['Display', rows(row('HUD style', pick('hudMode', [['beginner', 'Beginner, plain words'], ['pro', 'Pro, like DJI Fly']]), 'You can also switch it from the top bar.'),
+      ['Display', rows(row('HUD style', pick('hudMode', [['beginner', 'Beginner, plain words'], ['pro', 'Pro, like DJI Fly']]), 'Also available in the flight mode menu.'),
         row('Units', pick('units', [['m', 'Metric (m, m/s)'], ['ft', 'Imperial (ft, mph)']])),
         row('Time of day', pick('tod', [['day', 'Day'], ['golden', 'Golden hour'], ['dusk', 'Dusk']]), touchSticksOn() ? '' : 'Press N to change it while flying.'),
         row('Show the 3D remote', flip('showRC')), row('Small camera picture', flip('pip'), 'Shown while the 3D remote is hidden.'),
@@ -349,7 +363,7 @@ const PANELS = {
       ${APP.photos.map(p => `<figure><button class="open" aria-label="Enlarge ${p.name}"><img src="${p.url}" alt=""></button>${save(p)}</figure>`).join('')}</div><div class="big" id="bigPhoto"></div>
       <p class="note">Kept only while this tab is open: the last 5 clips and 30 photos. Download the ones you want. ${how}</p>`;
   },
-  about: () => `<h3>Why this exists</h3><p>This is our final year project. We had to learn to fly a drone, so we made a safe place to practise with the Mavic 3 and its RC-N1 remote before touching the real aircraft.</p>
+  about: () => `<h3>Why I built it</h3><p>I wanted to learn how to fly a drone, so I built this simulator to practise. It lets me try a move, see what the drone does and start over as often as I like.</p>
     <h3>Not made by DJI</h3><p>This is an unofficial training tool. It is not affiliated with or endorsed by DJI. For real flights, follow the official manual and the aviation rules where you live.</p>`
 };
 const PANELS_BIND = {
@@ -383,7 +397,11 @@ const PANELS_BIND = {
     $('#s-tod').value = S.tod; $('#s-tod').onchange = e => chooseTod(e.target.value);
     for (const k of ['pip', 'voice', 'hints', 'showRC', 'trail', 'guide']) {
       const e = $('#s-' + k); if (!e) continue;
-      e.onchange = () => { set(k, e.checked); if (k === 'showRC') applyLayout(); };
+      e.onchange = () => { set(k, e.checked); if (k === 'showRC') {
+        APP.rcOverride = e.checked;
+        if (VIEW.mode === 'fpv') VIEW.cameraRemote = e.checked;
+        applyLayout();
+      } };
     }
     const row = $('#s-resetRow'), first = $('#s-reset');
     first.disabled = !S.coachDone && !Object.keys(S.done).length && !S.race.best;
@@ -395,7 +413,7 @@ const PANELS_BIND = {
     };
   },
   controls() {
-    $('#btnSetup')?.addEventListener('click', () => { closePanel(); toggleMenu(true); });
+    $('#btnSetup')?.addEventListener('click', closePanel);
     $('#btnLaunchCoach')?.addEventListener('click', () => { closePanel(); initAudio(); startCoach(); });
     $('#btnToggleHudPanel')?.addEventListener('click', () => { setHudMode(S.hudMode === 'beginner' ? 'pro' : 'beginner'); openPanel('controls'); });
     for (const a of ['lx', 'ly', 'rx', 'ry']) { const sel = $('#gp-' + a), inv = $('#gpi-' + a); const up = () => { S.gp[a] = [+sel.value, inv.checked ? 1 : 0]; saveS(); }; sel.onchange = up; inv.onchange = up; }

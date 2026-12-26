@@ -50,5 +50,5 @@ FAQ = [
     ('Does it work on a phone or tablet?', 'Yes, in modern mobile browsers including Chrome and Safari, with two touch sticks on the screen.'),
     ('Is it an FPV simulator?', 'No. It behaves like a GPS camera drone: let go of the sticks and it stops and hovers.'),
     ('Does DJI have a simulator of its own?', 'Yes, a phone app called DJI Simulator. It needs an RC-N2 or RC-N3 remote and does not list the Mavic 3. DJI ended its older Windows simulator in June 2024. <a href="{base}dji-flight-simulator-alternative/">Compare what is left</a>.'),
-    ('Is this an official DJI product?', 'No. It is an independent final year project. It is not affiliated with, sponsored or endorsed by DJI.'),
+    ('Is this an official DJI product?', 'No. I built it to learn how to fly a drone. DJI has no affiliation with this simulator.'),
 ]

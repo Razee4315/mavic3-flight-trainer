@@ -26,25 +26,19 @@
 
 ## Your first flight
 
-Open the [simulator](https://razee4315.github.io/mavic3-flight-trainer/app/) and select **Start guided flight**. Hold **T** or the on-screen **Takeoff** button for one second. The coach will guide you through hovering, flying through a ring and landing. Open **Menu** to resume a flight, choose a lesson or fly on your own.
+Open the [simulator](https://razee4315.github.io/mavic3-flight-trainer/app/) and select **Start guided flight**. Hold **T** or the on-screen **Takeoff** button for one second. The guided flight starts in the slower Cine mode. Follow the highlighted key or stick direction to hover, fly through the ring and land. Open **Menu** to resume a flight, choose a lesson or fly on your own.
 
 ## Run this copy
 
 Open **Mavic 3 Flight Trainer.html** in Chrome or Edge for offline practice. For the local website, run **python preview.py** from this folder with Python 3.10 or newer. It opens the home page on this computer. Press Ctrl+C in that terminal to stop it. The online links above open the public site.
 
-Use **python build.py** to regenerate the site and offline file after changing the source. The trainer already includes the game models. No Blender installation, Colab session or external service is required to fly.
-
-## Blender project
-
-[Download the editable scenes and modeling scripts](https://github.com/Razee4315/mavic3-flight-trainer/releases/download/realism-2026-12-26/Mavic3-Blender.zip) or [open the Blender Studio notebook in Colab](https://colab.research.google.com/github/Razee4315/mavic3-flight-trainer/blob/main/blender/Mavic3-Blender-Studio.ipynb).
-
-Open `drone_hi.blend` and `remote_hi.blend` in Blender 4.5 or newer. The notebook regenerates the models and texture sheets in a new temporary folder. It requires an OptiX-compatible GPU runtime and consumes Colab compute units. Download the result before you close the runtime.
+Use **python build.py** to regenerate the site and offline file after changing the source. The trainer includes the aircraft, controller, scenery and sounds it needs to run locally.
 
 ## Features
 
 - **Three places to fly.** An **Alpine airfield** with a village, a **Lakeside** with a jetty and power line, and a busy **Downtown** where traffic obeys the signals, about 170 people walk the pavements, and cables hang across the street. Each can be flown by **day**, at **golden hour** or at **dusk** (`N`).
 - **Flight with weight.** The airframe leans, accelerates and flares with inertia. Full-speed Sport stops in about 30 m, fast vertical descents shake in their own rotor wash, and every motor has its own speed and sound.
-- **Four views.** Chase, Camera, **Pilot** (you stand on the ground with the remote in your hands, plus a spotting scope for a distant drone) and **Cinema**, which directs itself.
+- **Four views.** Choose **Chase** to follow the aircraft, **Drone camera** for a stabilized onboard view, **Pilot** to watch from the ground, or **Cinema** for moving shots. Select **Camera only** or press **B** to hide the instruments. Tap the picture or press **B** again to return.
 - **Ground detail.** Grass bends in the prop wash. Ripples break up reflections at the lake. Downtown, watch the lights change and headlights sweep over the asphalt.
 - **Flight audio.** Motor sound follows thrust and distance. The soundscape changes from birds to water as you approach the lake. Use **Settings → Scenery sounds** to adjust the surroundings without turning down the motors or alerts.
 - **Time trial.** Fifteen gates, three medals and a ghost of your best flight.
@@ -86,7 +80,7 @@ An on-screen stick coach always shows the next useful movement. Each lesson awar
 | Explore Mode Zoom (`1x–28x`) | `Z` (cycle) or Hold `F` + `Q`/`E` | `RB` |
 | Shutter / switch Photo & Video | `P` (`V` switches mode) | `A` (`X` switches mode) |
 | Camera only (tap the image to restore controls) | `B` | — |
-| Change camera view (`Chase` / `Camera` / `Pilot` / `Cinema`) | `C` | `Y` |
+| Change camera view (`Chase` / `Drone camera` / `Pilot` / `Cinema`) | `C` | `Y` |
 | Time of day (`Day` / `Golden hour` / `Dusk`) | `N` | — |
 | Show / hide 3D RC-N1 remote | `M` | On-screen toggle |
 | Gentle precision input | Hold `Shift` | Fine stick deflection |
@@ -101,7 +95,7 @@ On desktop, click **Auto** beneath the controller to cycle through **Large**, **
 
 Open `Mavic 3 Flight Trainer.html` in Chrome, Edge, Safari, or Firefox. The standalone file includes Three.js, the font, scenery textures and sound loops. It works offline with WebGL enabled.
 
-Choose **Start first flight** for a guided takeoff, hover, ring and landing, or **Free flight** to pick a place, the light and the wind. On a phone, use the two touch sticks and hold **Takeoff** for a second. **Help** pauses flight. Adjust **Control sensitivity** in Settings for a gentler or quicker response. In GPS mode, releasing the sticks commands braking. In the no-GPS lesson the drone still drifts with the wind. Use **Camera only** or `B` to hide the overlays. The two lower corners still respond to touch. Tap the picture or press `B` again to return. Graphics default to **Auto**, with manual overrides in Settings. Save any photos and clips you want to keep from the Gallery before closing or reloading the page.
+Choose **Start guided flight** for a guided takeoff, hover, ring and landing, or **Free flight** to pick a place, the light and the wind. Open **Views** on a phone or the camera menu at the top on desktop. Drag up or down in **Drone camera** to tilt the lens. On a phone, use the two touch sticks and hold **Takeoff** for a second. **Help** pauses flight. Adjust **Control sensitivity** in Settings for a gentler or quicker response. In GPS mode, releasing the sticks commands braking. In the no-GPS lesson the drone still drifts with the wind. Use **Camera only** or `B` to hide the overlays. The two lower corners still respond to touch. Tap the picture or press `B` again to return. Graphics default to **Auto**, with manual overrides in Settings. Save any photos and clips you want to keep from the Gallery before closing or reloading the page.
 
 ## Develop
 
@@ -147,6 +141,6 @@ The test runs the first guided flight with keyboard input, starts all 16 lessons
 
 ## About
 
-Built as our **Final Year Project** to give first-time pilots a safe, approachable way to learn DJI Mavic 3 and RC-N1 flight controls before flying a real aircraft outdoors.
+I wanted to learn how to fly a drone, so I built this simulator to practise.
 
 Unofficial educational training tool. Not affiliated with, sponsored, or endorsed by DJI.
