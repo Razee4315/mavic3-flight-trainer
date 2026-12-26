@@ -1,0 +1,22 @@
+/* The home page's first screen. Also written into the <head>. */
+.hero{position:relative;height:100svh;min-height:560px;max-height:1400px;overflow:hidden;color:var(--sky-ink);background:var(--sky);isolation:isolate}
+.home .top{position:absolute;inset:0 0 auto;color:var(--sky-ink)}
+.hero-pic,.hero-pic img,.hero-pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 42%}.hero-pic{z-index:-1}
+.hero-pic video{opacity:0;transition:opacity .9s linear}.hero-pic video.on{opacity:1}
+.hero .wrap{height:100%;display:flex;flex-direction:column;padding-top:clamp(96px,15svh,156px)}
+.hero h1{font:var(--lede);letter-spacing:-.01em}.hero h1 .display{display:block;margin:0 0 18px -.045em;font:var(--display);letter-spacing:-.042em}
+.hero h1 .rest,.hero .lede{display:block;max-width:18.7em}.hero .acts{margin-top:28px}
+.pause{position:absolute;right:var(--edge);bottom:20px;z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:44px;font:var(--small);color:var(--snow)}.pause svg{width:16px;height:16px}
+.hero .pause{right:auto;left:var(--edge)}
+@media(max-height:820px) and (min-aspect-ratio:1/1){.hero h1 .display{font-size:min(clamp(48px,30.2px + 4.57vw,104px),13.4svh)}.hero .wrap{padding-top:84px}}
+@media(max-aspect-ratio:1/1){
+ .hero-pic img{object-position:50% 40%}
+ .hero-pic:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(214,233,247,.42),rgba(214,233,247,0) 15%),linear-gradient(to top,rgba(14,17,19,.5),rgba(14,17,19,0) 24%)}
+ .hero .wrap{padding:88px 0 32px}.hero h1 .display{margin-bottom:14px}
+ .hero .acts{margin-top:auto}.hero .acts .more{color:var(--low-ink)}
+}
+@media(max-aspect-ratio:1/1) and (max-width:480px){.hero-pic img{object-position:50% 0}}
+@media(max-aspect-ratio:1/1) and (max-height:700px){.hero h1 .display{font-size:42px;margin-bottom:10px}.hero h1,.hero .lede{font-size:17px}.hero .wrap{padding-top:76px}}
+
+.hero .lede{text-wrap:balance}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:7/5){.hero-pic img,.hero-pic video{object-position:81% 42%}.hero .lede{max-width:41vw}}

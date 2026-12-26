@@ -16,11 +16,25 @@
   <a href="https://razee4315.github.io/mavic3-flight-trainer/controls/">Controls</a>
 </p>
 
-![Live launch view of the Mavic 3 on its pad](docs/assets/img/start.webp)
+![The virtual Mavic 3 hovering between practice cones at the airfield](docs/assets/media/hero-day-1280.webp)
 
-| Remote tutorial | Downtown at dusk | Lakeside at golden hour |
+| Alpine airfield | Downtown at dusk | Lakeside at golden hour |
 |---|---|---|
-| ![Learning the flight mode switch on the RC-N1](docs/assets/img/remote.webp) | ![Flying a city street with the stick coach on screen](docs/assets/img/lesson.webp) | ![Hovering over the shoreline beside the pier](docs/assets/img/lakeview.webp) |
+| ![Flight practice at the airfield](docs/assets/media/place-valley-800.webp) | ![Looking down a city street at dusk](docs/assets/media/place-city-800.webp) | ![The lakeshore in evening light](docs/assets/media/place-lake-800.webp) |
+
+[Read the flight guides](https://razee4315.github.io/mavic3-flight-trainer/guides/) · [See how the 3D models were made](https://razee4315.github.io/mavic3-flight-trainer/how-it-was-made/)
+
+## Run this copy
+
+Open **Mavic 3 Flight Trainer.html** in Chrome or Edge for offline practice. For the local website, run **python preview.py** from this folder with Python 3.10 or newer. It opens the home page on this computer. Press Ctrl+C in that terminal to stop it. The online links above open the public site.
+
+Use **python build.py** to regenerate the site and offline file after changing the source. The trainer already includes the game models. No Blender installation, Colab session or external service is required to fly.
+
+## Blender project
+
+[Download the editable scenes and modeling scripts](https://github.com/Razee4315/mavic3-flight-trainer/releases/download/realism-2026-12-26/Mavic3-Blender.zip) or [open the Blender Studio notebook in Colab](https://colab.research.google.com/github/Razee4315/mavic3-flight-trainer/blob/main/blender/Mavic3-Blender-Studio.ipynb).
+
+Open `drone_hi.blend` and `remote_hi.blend` in Blender 4.5 or newer. The notebook regenerates the models and texture sheets in a new temporary folder. It requires an OptiX-compatible GPU runtime and consumes Colab compute units. Download the result before you close the runtime.
 
 ## Features
 
@@ -30,14 +44,15 @@
 - **Ground detail.** Grass bends in the prop wash. Ripples break up reflections at the lake. Downtown, watch the lights change and headlights sweep over the asphalt.
 - **Flight audio.** Motor sound follows thrust and distance. The soundscape changes from birds to water as you approach the lake. Use **Settings → Scenery sounds** to adjust the surroundings without turning down the motors or alerts.
 - **Time trial.** Fifteen gates, three medals and a ghost of your best flight.
-- **Beginner & DJI Fly Pro HUDs.** Start with plain-English readouts (*Height, Distance, Speed*) and an interactive **First-Flight Visual Coach**, then switch anytime to the **DJI Fly Pro** display (`H`, `D`, `H.S`, `V.S`, live voltage, satellite lock, and radar arcs).
-- **Simulated Mavic 3 flight modes.** **Cine** (`5 m/s`, `25°` max tilt), **Normal** (`15 m/s`, `30°` max tilt), and **Sport** (`21 m/s`, `35°` max tilt; `19 m/s` EU C1) with published climb (`1 / 6 / 8 m/s`) and descent (`1 / 6 / 6 m/s`) limits.
-- **GPS position hold & ATTI wind drift.** Release the sticks and GPS brakes into a steady hover against winds up to `12 m/s`. Without GPS, counter-steer real wind drift manually in **ATTI (Attitude)** mode.
-- **APAS 5.0 obstacle sensing (Brake & Bypass).** Directional vision sensors brake safely or steer around obstacles in Cine and Normal modes, turn off in Sport mode, and model real optical blind spots like thin power lines and reflective water.
-- **Auto Takeoff & Combination Stick Command (CSC).** Lift off effortlessly with one-button **Auto Takeoff** (`1.2 m` hover) or practice the real two-stick **CSC** motor start/stop (`↘ ↙`) with DJI's *Emergency Only* mid-flight protection.
-- **Advanced & Smart Return to Home (RTH).** Distance-aware RTH routing with obstacle sensing, cancellable 10-second low-battery RTH countdowns, critical low-battery landing with reserve throttle control, and a realistic **4S LiHV** battery curve (`15.4 V` nominal / `17.6 V` max).
-- **Hasselblad dual-camera & 1x–28x Explore Mode zoom.** 3-axis stabilized gimbal (`−90°` to `+35°` pitch, `Fn` recenter), **Explore Mode Zoom** (`1x, 2x, 4x` 24 mm wide + `7x, 14x, 28x` 162 mm tele), plus photo and video capture.
-- **True-to-life 3D RC-N1 remote.** Animated sticks, `C / N / S` mode switch, top gimbal dial, and live DJI Fly phone display, supporting **Stick Modes 1, 2, and 3**.
+- **Beginner and Pro HUDs.** Start with plain-English readouts (*Height, Distance, Speed*) and an interactive **First-Flight Visual Coach**, then switch anytime to the **Pro** display (`H`, `D`, `H.S`, `V.S`, live voltage, satellite lock, and radar arcs).
+- **Three flight modes.** Try the same maneuver in Cine, Normal and Sport to see how speed, braking and obstacle sensing change.
+- **GPS and wind.** Practice position hold, then switch off GPS and use the sticks to correct sideways drift in ATTI mode.
+- **Obstacles.** Compare Brake and Bypass in Cine and Normal. Try flying near wires and reflective water to explore the limits of the simulated sensors.
+- **Takeoff and landing.** Use Auto Takeoff or start the virtual motors with both sticks. Watch the battery level and practice cancelling Return to Home.
+- **Aerial video.** Tilt the gimbal, zoom in and capture photos or clips from the drone’s point of view.
+- **Interactive RC-N1.** Move either stick on the 3D remote, use its mode switch and follow the camera feed on its phone. Choose stick mode 1, 2 or 3.
+
+The flight model, battery and sensor responses are approximations for practice. Consult the aircraft manual before a real flight.
 
 ## Lessons
 
@@ -91,15 +106,25 @@ Choose **Start first flight** for a guided takeoff, hover, ring and landing, or 
 | `src/app.html` | Simulator source (HTML, CSS, and Three.js ES module) |
 | `src/vendor/`, `src/textures/` | Bundled Three.js and image textures |
 | `src/sound/` | Four original Sound effects, trimmed, crossfaded and encoded as mono MP3 loops. The app decodes them on demand. |
-| `docs/assets/` | Site and launch styles, photography, local fonts, preview screenshots and scripts |
+| `docs/assets/` | The website's scripts (`home.js`, `sticks.js`, `fly.js`, `pages.js`, `guides.js`, `guide-demos.js`), pictures (`media/`), fonts, and `launch.css` for the simulator's menu. `site.css` is generated |
 | [Photography notes](site/photography.md) | Generated image sources and prompts |
-| `site/pages.py` | Marketing website pages, structured data, `sitemap.xml`, and `robots.txt` |
+| `site/pages.py` | The website's page list and its build. To add a page, add a file to `site/` that registers one with `@page(...)`; menus, footer, sitemap and CI follow |
+| `site/layout.py`, `site/styles/` | What every page shares: head, header, flight bar, footer, structured data, guide parts, and the style sheets |
+| `site/home.py`, `site/learn.py` (lessons), `site/controls.py`, `site/features.py`, `site/info.py` (FAQ, About, 404), `site/ukrainian.py` | The pages |
+| `site/inner.py`, `site/drawings.py`, `site/inner_shots.py` | Source lists, line drawings to scale, and pictures of those pages |
+| `site/drills.py`, `site/stick_modes.py`, `site/rc_n1.py`, `site/alternatives.py`, `site/download.py`, `site/guides_hub.py` | The guides, the download page and the list of guides. Facts that can change carry the date they were last checked, in `site/guide_kit.py` |
+| `site/drill_plans.py`, `docs/assets/guides.js` | The twelve drills as numbers and drawings, and the script that flies them on the page, runs the stick mode demo and shows connected controllers |
+| `site/make_extras.py` | Makes the printed cheat sheet and the share pictures of the guides. Run it by hand after changing a drill or a picture; needs Playwright |
+| `site/how_it_was_made.py`, `site/first_flight.py`, `site/cinematic.py` | The studio, the first flight guide and the filmed maneuvers |
+| `site/media.py`, `site/lesson_maps.py` | Every picture and clip with size, alt text and camera, and the flight paths drawn over the aerial maps |
 | `site/maneuvers.py` | Animated lesson diagrams shared by the simulator and the website |
-| `docs/` | Generated GitHub Pages site (`docs/app/` simulator + website + `docs/assets/`) |
+| `docs/` | Generated GitHub Pages site: the website, `docs/app/` (a light page plus stamped files) and `docs/download/` (the offline file) |
 | `tests/smoke.py` | Browser tests that fly the built trainer offline in Chrome |
-| `.github/workflows/ci.yml` | GitHub Actions CI (build, JS module syntax, HTML/SEO/asset & drift checks, browser tests). Each run keeps the standalone trainer as an artifact |
+| `tests/site_check.py`, `tests/site_smoke.py` | Checks for the website, the hosted simulator's files and the offline file; the second one opens every page in Chrome |
+| `tests/measure_flight.py` | Flies the simulator's flight code and prints the figures quoted on the Features page |
+| `.github/workflows/ci.yml` | GitHub Actions CI (build, website and file checks, script syntax, drift check, browser tests). Each run keeps the standalone trainer as an artifact |
 
-After editing `src/app.html` or `site/pages.py`, rebuild all generated outputs:
+After editing anything in `src/` or `site/`, rebuild all generated outputs:
 
 ```bash
 python build.py
@@ -110,6 +135,8 @@ GitHub Actions runs the browser tests on every pull request. To run them yoursel
 ```bash
 python -m pip install playwright
 python tests/smoke.py
+python tests/site_check.py
+python tests/site_smoke.py
 ```
 
 The test runs the first guided flight with keyboard input, starts all 16 lessons, checks speeds and stopping distances, and completes the remote tutorial with touch events in mobile emulation. It also loads downtown, checks that its traffic never overlaps, and flies eleven lessons by doing only what the stick coach says. The remaining parts cover damaged or old saved settings, crash and Return Home recovery, and the layout at eight window sizes and on eight phones and tablets. Name parts to run them separately, for example `python tests/smoke.py desktop places`.

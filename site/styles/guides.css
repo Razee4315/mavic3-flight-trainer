@@ -1,0 +1,86 @@
+/* Guides: flight plans, sticks, the live demos and the printed sheet. Added by the pages that need it, not by every page. */
+/* plans */
+.plan{display:block;width:100%;height:auto;background:var(--field-2);font-family:var(--mono);--p:1}
+.plan text{fill:var(--ink-2)}.plan .earth{stroke:var(--ink);stroke-width:1.5;fill:none}
+.plan .band{fill:var(--ink);fill-opacity:.05}.plan .dash{fill:none;stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 5}
+.plan .size{fill:none;stroke:var(--ink-3);stroke-width:1}
+.plan .goal{fill:none;stroke:var(--ink-2);stroke-width:1.5}.plan .gate{fill:none;stroke:var(--ink-2);stroke-width:4;stroke-linecap:round}
+.plan .solid{fill:var(--rule);stroke:var(--ink-2);stroke-width:1.5}.plan path.pad{fill:none;stroke:var(--pad);stroke-width:4}.plan circle.pad{fill:var(--pad)}
+.plan .path{fill:none;stroke:var(--pad);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.plan .head{fill:var(--pad)}
+.plan .trail{fill:none;stroke:var(--pad);stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round}.plan.flying .path{stroke-opacity:.4}.plan.flying .head{fill-opacity:.4}
+.plan .pilot{fill:var(--ink)}.plan .wind path{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.craft .arm{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}.craft .rot circle{fill:var(--field-2);stroke:var(--ink);stroke-width:1.4}.craft .hull,.craft .nose{fill:var(--ink)}.craft .blade{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+.craft .nose{stroke:var(--field-2);stroke-width:1.2}
+/* one stick from above */
+.gate{display:block;width:84px;height:84px;flex:none;overflow:visible}.gate .rim{fill:none;stroke:var(--ink);stroke-width:1.5}.gate .cross{stroke:var(--rule);stroke-width:1.5}.gate .go{fill:none;stroke:var(--pad);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.gate .knob{fill:var(--ink)}
+.gate.idle .rim{stroke:var(--rule)}.gate.idle .knob{fill:var(--ink-3)}.flying .go{opacity:0}.flying .knob{fill:var(--pad)}
+/* the twelve drills */
+.drills{padding-block:clamp(40px,5vw,80px) 0}.drills h2{max-width:12em;font-size:clamp(28px,24px + 1.05vw,42px);line-height:1.08}
+.drills .lede{max-width:32em;margin-top:14px;color:var(--ink-2)}
+.drill{display:grid;grid-template-columns:6fr 6fr;gap:20px clamp(24px,5vw,84px);padding:clamp(32px,4vw,56px) 0;border-top:1px solid var(--rule);scroll-margin-top:0}
+.drill:first-of-type{margin-top:clamp(28px,4vw,56px)}
+.drill h3{display:flex;gap:.55em;align-items:baseline;font-size:clamp(24px,20px + .9vw,34px);line-height:1.1}.drill h3 .mono{color:var(--ink-3);font-size:.62em}
+.drill .size{margin-top:10px;font-weight:600;color:var(--ink)}.drill .do{margin-top:14px;max-width:34em;color:var(--ink-2)}
+.drill dl{margin-top:22px}.drill dl>div{display:grid;grid-template-columns:9.5em 1fr;gap:2px 20px;padding:12px 0;border-top:1px solid var(--rule)}.drill dt{font:var(--small);line-height:1.55;color:var(--ink-3)}.drill dd{color:var(--ink-2);max-width:29em}
+.drill .more{margin-top:10px}
+.hands{display:flex;align-items:center;gap:16px;margin-top:16px;min-height:84px}.hands>span{color:var(--ink-3);font-size:15px;line-height:1.35}
+.hands .fly-btn{margin-left:auto;min-height:48px;padding:6px 18px;border:1.5px solid var(--ink);border-radius:6px;font:650 16px/1.2 var(--font)}.hands .fly-btn:hover{background:var(--ink);color:var(--snow)}
+.hands .read{min-width:5.2em;color:var(--ink-2)}
+@media(max-width:900px){.drill{grid-template-columns:1fr;gap:0}.drill .txt{display:contents}.drill h3{order:1}.drill .size{order:2}.drill .fig{order:3;margin-top:20px}.drill .do{order:4;margin-top:18px}.drill dl{order:5}.drill .more{order:6;justify-self:start}}
+@media(max-width:600px){.drill dl>div{grid-template-columns:1fr}}
+@media(max-width:480px){.plan text{font-size:17px}.hands-map text{font-size:17px}.gate{width:72px;height:72px}.hands{gap:12px}.hands .fly-btn{padding:6px 14px;font-size:15px}.hands .read{display:none}}
+/* a page whose text follows a wide part */
+.doc.tight{padding-top:clamp(56px,6vw,88px)}
+/* overview table above the drills */
+.over{padding-bottom:0}.over .table{margin-top:0}.over .table td,.over .table th{font-size:16px}.over td:nth-child(2){min-width:11em}.over th a{color:var(--ink)}
+.inline{color:var(--ink)}
+.numbered{padding-left:1.4em;list-style:decimal}.numbered li+li{margin-top:10px}.numbered li::marker{font-weight:600;color:var(--ink)}
+@media(max-width:700px){.over thead{display:none}.over :is(table,tbody,tr,th,td){display:block}.over tr{padding:12px 0;border-top:1px solid var(--rule)}.over .table tr:last-child{border-bottom:1px solid var(--rule)}.over .table :is(th,td){padding:0;border:0}.over .table td:nth-child(n+3){display:none}.over .table th{font-size:17px}.over .table td{font-size:15px;color:var(--ink-3)}}
+/* tables that turn into lists */
+@media(max-width:700px){.stack :is(table,tbody,tr,th,td){display:block}.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.table.stack tr{padding:16px 0;border-top:1px solid var(--rule)}.table.stack tr:last-child{border-bottom:1px solid var(--rule)}.table.stack tbody tr>*{padding:0;border:0}.table.stack tbody th{font-size:19px;letter-spacing:-.015em}
+ .table.stack tbody tr>td{display:flow-root;margin-top:6px;padding-left:7.6em}.table.stack td:before{content:attr(data-h);float:left;width:7.6em;margin-left:-8.62em;font-size:15px;line-height:1.65;color:var(--ink-3)}}
+/* steps with titles */
+.steps-list{counter-reset:s;margin-top:24px}.steps-list li{counter-increment:s;display:grid;grid-template-columns:2.4em 1fr;padding:16px 0;border-top:1px solid var(--rule)}.steps-list li:last-child{border-bottom:1px solid var(--rule)}.prose .steps-list li+li{margin-top:0}
+.steps-list li:before{content:counter(s);font:400 17px/1.5 var(--mono);color:var(--ink-3);grid-row:1/span 2}.prose .steps-list h3{margin:0;color:var(--ink);font-size:19px;line-height:1.4}.prose .steps-list p{margin-top:2px}.prose .steps-list+p{margin-top:24px}
+/* what you have, what to use */
+.prose .cases{margin-top:24px}.cases>div{display:grid;grid-template-columns:4fr 7fr;gap:4px 24px;padding:18px 0;border-top:1px solid var(--rule)}.cases>div:last-child{border-bottom:1px solid var(--rule)}.cases dt{font:600 19px/1.35 var(--font);letter-spacing:-.015em}.cases dd{color:var(--ink-2)}
+@media(max-width:700px){.cases>div{grid-template-columns:1fr}}
+/* bars on a line of years */
+.prose .years{margin:32px 0 40px}.years .axis{position:relative;height:26px;border-bottom:1px solid var(--ink-3)}.years .axis i{position:absolute;bottom:0;height:8px;border-left:1px solid var(--ink-3)}.years .axis b{position:absolute;bottom:8px;left:-1px;font:400 14px/1.2 var(--mono);color:var(--ink-3)}
+.prose .years ul{padding:0;list-style:none}.prose .years li{max-width:none;display:flex;flex-wrap:wrap;gap:0 16px;padding-top:14px;margin:0;line-height:1.4}.years li b{font-weight:600;color:var(--ink)}.years li span{font-size:15px;color:var(--ink-3)}
+.years .lane{flex:1 0 100%;position:relative;height:12px;margin-top:6px;background:var(--field-2)}.years .lane i{position:absolute;inset-block:0;background:var(--ink-3)}.years .lane .now{background:var(--ink)}
+/* a signal path */
+.prose .chain{display:grid;grid-template-columns:repeat(5,1fr);gap:0 28px;margin-top:28px;padding:0;list-style:none}.prose .chain li{position:relative;margin:0;padding:14px 0;border-top:3px solid var(--ink);font-size:15px;line-height:1.4}.chain b{display:block;font-size:16px;line-height:1.3;margin-bottom:4px;color:var(--ink)}.chain li>span{color:var(--ink-3)}
+.chain li+li:before{content:"";position:absolute;top:-8px;left:-22px;border:6.5px solid transparent;border-left:9px solid var(--ink)}.prose .chain+*{margin-top:24px}
+@media(max-width:760px){.prose .chain{grid-template-columns:1fr;gap:0}.prose .chain li{border-top:0;border-left:3px solid var(--ink);padding:0 0 22px 18px}.prose .chain li:last-child{padding-bottom:0}.chain li+li:before{top:-14px;left:-8px;border:6.5px solid transparent;border-top:9px solid var(--ink)}}
+/* the port on the remote */
+.port{max-width:560px}.port svg{display:block;width:100%;background:var(--field-2)}.port .shell{fill:#a9afb3;stroke:var(--ink);stroke-width:.7;stroke-linejoin:round}.port .seam{fill:none;stroke:var(--ink-2);stroke-width:.4}.port .dark{fill:#22272a}.port .recess{fill:#9aa1a5;stroke:var(--ink-2);stroke-width:.4}.port .cable{fill:none;stroke:var(--pad);stroke-width:4.4}.port .plug{fill:var(--pad)}.port .aim{fill:none;stroke:var(--pad);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.prose .port+ul{margin-top:24px}
+/* controller check */
+.pads{margin-top:24px;padding:22px 0 24px;border-block:1px solid var(--rule)}.prose .pads .found{font-weight:600;color:var(--ink)}.prose .pads+p{margin-top:24px}.prose code{white-space:nowrap}.pads .pair{display:flex;gap:36px;margin-top:20px}.pads .pair>div{display:grid;justify-items:center;gap:8px;font-size:15px;color:var(--ink-3)}.pads .gate{width:120px;height:120px}.pads:not(.live) .rim{stroke:var(--ink-3)}.pads:not(.live) .knob{fill:var(--ink-3)}.pads.live .knob{fill:var(--pad)}
+.prose .pads .bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 28px;padding:0;list-style:none;margin-top:20px}.prose .pads .bars:empty{display:none}.prose .pads .bars li{margin:0;font-size:14px}.pads .bars i{display:block;position:relative;height:4px;margin-top:6px;background:var(--rule)}.pads .bars i:after{content:"";position:absolute;top:-3px;left:calc(50% + var(--v,0)*50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.prose .able{margin-top:18px;padding:14px 0;border-block:1px solid var(--rule);font-weight:600;color:var(--ink)}
+.prose code.long{white-space:normal;overflow-wrap:anywhere}
+/* stick modes. Buttons are laid out from the first paint when scripts run, so nothing jumps; without scripts they are not there. */
+html:not(.js) .live-only{display:none}
+.modes{padding-bottom:clamp(24px,4vw,48px)}.modes .bar-top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between}.modes h2{font-size:clamp(28px,24px + 1.05vw,42px);line-height:1.08}
+.pick{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}.pick button{min-height:48px;padding:6px clamp(16px,2vw,26px);font:650 17px/1.2 var(--font)}.pick button+button{border-left:1.5px solid var(--ink)}.pick button:hover{background:var(--field-2)}.pick [aria-pressed=true],.pick [aria-pressed=true]:hover{background:var(--ink);color:var(--snow)}.pick button:focus-visible{outline-offset:-6px}
+.view{position:relative;height:clamp(290px,34vw,460px);margin-top:20px;overflow:hidden;background:var(--field-2);perspective:1200px;perspective-origin:50% 20%}
+.ground{position:absolute;left:50%;top:70%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(54deg) scale3d(var(--s,1),var(--s,1),var(--s,1));--s:1}
+.ground>*{position:absolute}.dots{left:-1480px;top:-1480px;width:2960px;height:2960px;background:radial-gradient(circle,var(--ink-3) 1.8px,transparent 2.6px) var(--gx,0) var(--gy,0)/74px 74px;-webkit-mask-image:radial-gradient(closest-side,#000 15%,transparent 62%);mask-image:radial-gradient(closest-side,#000 15%,transparent 62%);opacity:.6}
+.land-it{left:-96px;top:-96px;width:192px;height:192px}.shade{left:-150px;top:-150px;width:300px;height:300px;background:radial-gradient(closest-side,rgba(17,20,22,.75),rgba(17,20,22,.35) 45%,transparent);opacity:.46}
+.stem{left:-.75px;bottom:0;width:1.5px;height:89px;background:var(--ink-3);transform-origin:50% 100%;transform:rotateX(-90deg)}.air{left:-170px;top:-170px;width:340px;height:340px;transform:translateZ(89px)}.air img{width:100%;height:100%}
+.modes .read{position:absolute;right:16px;bottom:12px;color:var(--ink-2)}
+.desk{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1.5fr) minmax(200px,1fr);gap:20px 32px;align-items:center;margin-top:28px}.hand{display:grid;justify-items:center;gap:12px;text-align:center}.hand h3{font-size:22px}.hand .stick{width:150px}
+.hand p{display:flex;gap:8px;align-items:center;font:600 17px/1.3 var(--font);color:var(--ink-2);transition:color .16s}.hand p svg{width:20px;height:20px;flex:none}.hand p.on{color:var(--pad-ink)}.hand .keys{gap:5px}.hand p.new{animation:arrive .42s var(--ease)}@keyframes arrive{from{opacity:.15;transform:translateX(-14px)}}
+.hand:last-child p.new{animation-name:arrive-r}@keyframes arrive-r{from{opacity:.15;transform:translateX(14px)}}.acting .stick{pointer-events:auto}
+.mid{display:grid;gap:18px;justify-items:center;text-align:center}.told{max-width:23em;min-height:3.1em;color:var(--ink-2)}.tries{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px}.tries button{min-height:44px;font:600 17px/1.3 var(--font);text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1.5px}.tries button:hover,.tries [aria-pressed=true]{text-decoration-thickness:3px}
+@media(max-width:860px){.desk{grid-template-columns:1fr 1fr;gap:28px 12px}.mid{grid-column:1/-1;grid-row:1}.hand .stick{width:128px}.hand p{font-size:15px}.ground{--s:.72}.hand p svg{width:17px;height:17px}}
+@media(max-width:480px){.view{margin-inline:calc(-1*var(--edge))}.ground{--s:.62}.pick{width:100%}.pick button{flex:1;padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){.hand p.new{animation:none}}@media(hover:none){.hand .keys{display:none}}
+/* the three layouts */
+.prose .layout{display:grid;grid-template-columns:3fr 5fr;gap:0 24px;align-items:center;margin-top:0;padding:14px 0;border-top:1px solid var(--rule)}.prose .layout h3{align-self:end;margin:0}.prose .layout figcaption{align-self:start;margin-top:8px;font-size:17px;color:var(--ink-2)}.layout .hands-map{grid-column:2;grid-row:1/span 2;width:100%;max-width:460px;justify-self:end}
+.prose h2+.layout{margin-top:28px}.hands-map text{font:600 15px var(--font);fill:var(--ink-2)}.hands-map .rim{fill:none;stroke:var(--ink);stroke-width:1.5}.hands-map .cross{stroke:var(--rule);stroke-width:1.5}.hands-map .knob{fill:var(--ink)}
+@media(max-width:700px){.prose .layout{grid-template-columns:1fr;padding:22px 0 10px}.layout .hands-map{grid-column:1;grid-row:auto;justify-self:center}}
+/* hub */
+.hub{display:grid;grid-template-columns:7fr 5fr;gap:clamp(28px,5vw,84px);align-items:start;padding-bottom:var(--air)}.hub .rows{margin-top:0}.hub .rows a{grid-template-columns:1fr}.hub .rows li:last-child a{border-bottom:1px solid var(--rule)}
+@media(max-width:900px){.hub{grid-template-columns:1fr}.hub figure{display:none}}

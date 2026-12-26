@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/</loc><lastmod>2026-12-24</lastmod><priority>1.0</priority></url>
-  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/uk/</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
-  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/features/</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
-  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/lessons/</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
-  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/controls/</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
-  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/faq/</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
-  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/about/</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
-  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/app/</loc><lastmod>2026-12-24</lastmod><priority>0.9</priority></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/lessons/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/controls/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/download/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/features/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/faq/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/how-it-was-made/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/about/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/uk/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/first-drone-flight/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/drone-maneuvers/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/mode-1-vs-mode-2/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/return-to-home/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/rc-n1-simulator/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/dji-flight-simulator-alternative/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/mavic-3-flight-modes/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/atti-mode/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/drone-test-flying-skills/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/guides/cinematic-drone-moves/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://razee4315.github.io/mavic3-flight-trainer/app/</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>

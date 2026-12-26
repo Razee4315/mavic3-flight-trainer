@@ -1,27 +1,45 @@
 # Launch photography
 
-Created with the built-in ChatGPT image generator and encoded as WebP. The first three images illustrate the Features, Controls and About pages. The home page hero uses footage recorded in the simulator. The simulator uses the remaining three as textures on its 3D scene.
+Two simulator textures began as generated images of mountains and turf. The original prompts and processing notes follow. The website uses renders of the models and screenshots of the simulator, listed in `site/media.py`.
 
-## mavic.webp
+## ridge.webp
 
-Use case: photorealistic-natural. A stunning very wide 2.1:1 landscape advertising photograph for an immersive premium Mavic 3 flight trainer. A large dark graphite-gray original DJI Mavic 3 quadcopter actively flying, in sharp beautiful front three-quarter view looking a little toward viewer's left, with its recognisable Hasselblad dual camera gimbal, small red navigation lights, the correct four deployed arms and subtle blurred spinning propeller arcs. Accurate real aircraft, crisp technical detail, warm rim light and well-exposed gray surfaces, photoreal. Composition is CRITICAL: put the drone entirely within the RIGHT half of the photograph, centered at x=72%, y=46% of the image, taking up about 44% of entire image width including rotors. No clipped blades. Left 45 percent must be empty dark moody blue sky and shadowed mountain backdrop, reserved for interface copy. Epic sense of height above a lush forested alpine valley and a winding silvery turquoise glacial lake far below. Layers of blue alpine mountain ridges with rugged rocky high peaks in distance and atmospheric haze, thin low drifting mist among pines. Early morning sunlight from offscreen upper RIGHT catches mountain tops and pines with pale glowing apricot highlights and gentle wisps of sunlit clouds in steel-blue sky. Sky occupies upper 40%. Rich dark blue-green shadows, natural photographic contrast. Awe-inspiring cinematic outdoor photograph with subtle depth of field, drone in ultra sharp focus distinct from slightly softer mountainous landscape stretching edge to edge. No text, no typography, no interface, no graphics, no frame, no people, no extra drones.
-
-## controller.webp
-
-Use case: photorealistic-natural. Wide 2.1:1 cinematic photograph, matching an alpine morning outdoor photography campaign. A close-up view looking over a real drone pilot's shoulder, two realistic hands correctly gripping a pale grey DJI RC-N1 drone remote controller. Both thumbs are on the twin joystick knobs. A smartphone clamped horizontally above the controller in the authentic black RC-N1 telescoping cradle shows a live aerial view of a turquoise lake with very subtle white flight controls. Keep accurate, beautifully detailed construction with two joystick wells and the mode switch. Controller is the hero, centred x=72% y=52% in right half of frame, occupies about 33% image width. Do not clip controller or phone. Left 45% is quiet dark, out of focus backdrop for copy: shadowy navy shoulder and dark pine forest. Mountain lake, pines and alpine mountains in the distance out of focus, golden sun from upper right, warm light on the remote and the hands, rich dark blue green shadows. Professional premium outdoor photography, shallow depth of field, lifelike skin texture. No external text or overlays, no watermark.
-
-## pilot.webp
-
-Use case: photorealistic-natural. Wide 2.1:1 cinematic alpine morning photograph. Drone pilot from behind in three-quarter back profile on a spectacular mountain overlook, adult man with realistic short dark hair in an earthy burnt orange technical lightweight outdoor hooded jacket, hood down, using a two stick RC-N1 controller with smartphone mounted atop, gazing out toward a small dark gray DJI Mavic 3 drone incidentally hovering a few metres away, in front of him at head level over a forested alpine valley with mist, a winding turquoise lake and epic layered rocky mountains with pale gold sunrise light coming from upper right. The pilot is framed waist-up entirely on the far RIGHT third of image x=79%, looking slightly to his left, silhouetted against lit up sky, drone at x=56% y=40%. The entire left 45% is a beautiful empty area of dark blue-green shadowed slopes and pine forest for overlay copy. Crisp authentic photography of real human hands, beautiful technical fabric detail, nuanced atmosphere, deep blue shadows, warm sun-kissed edges. No typography, no UI, no watermark, no text.
-
-## alpine.webp
+Made from the panorama below: the two ends joined, the sky cut away along the skyline, sharpened with detail from the picture's own smaller scales, and its painted blue haze reduced. The sky shader relights it for the time of day.
 
 Use case: photorealistic-natural. A photo texture for a 3D flight simulator sky panorama. Generate an extremely wide 3:1 rectangular cylindrical panorama looking straight ahead at eye level from an open, flat airfield toward a distant majestic Alpine mountain range on a clear bright early summer morning. FULL WIDTH LANDSCAPE. The upper 55% is blue sky, with some natural fluffy white clouds and fine streaks of cirrus. Great range of natural vivid yet subtle sky blues, deeper medium blue zenith and hazy light pale blue toward horizon. Then layers of realistic rugged grey craggy mountains with patches of snow and warm sunlight hitting their upper slopes beginning 55% down image, ranging up and down, NO ONE GIANT PEAK, beautiful jagged rocky peaks separated by saddles. Rich detail of the more distant mountains fading into blue haze, layers of densely wooded pine foothills lower down. At y=85% is the perfectly straight level horizon: foothills transition to a distant soft dark green treeline stretching horizontally the entire width across a meadow. Bottom 15% is completely flat empty green grass. Evenly balanced exposure, believable summer daylight coming from behind the viewer on left, no visible sun. No buildings, no people, no trees in foreground, no drones, no objects, no frame, no lettering. Uniform perspective all the way across, to wrap around as a seamless background, left edge and right edge should match. No fisheye or bowed horizon. Deep clarity, realistic panoramic detail.
 
-## trees.webp
+## leaves.webp and leaves-nr.webp
 
-Use case: photorealistic-natural. Produce a transparent PNG atlas, very wide 2:1 landscape. Four individual fully isolated summery alpine trees in a perfectly even single row, separated by transparent gaps. Four equal columns with one tree each, centered at exactly x=12.5%, 37.5%, 62.5% and 87.5%. Whole crown and trunk from top to base in frame, no edge cropping, each tree tall and narrow (roughly twice as tall as wide) filling almost its entire allotted column, bases aligned. First tree is a medium green tall leafy birch tree, second tree a compact tall leafy oak, third a dark evergreen Alpine spruce, fourth an irregular Scots pine. Naturally asymmetrical real branching and lively clusters of foliage, intricate edges against transparency. Sun shining from above left, soft and warm highlights, dark dense foliage shadows for dimensionality. Extremely photorealistic high detail botanical photography for a realistic 3D simulator. No ground, no shadow on ground, no text, no border, no labels, no environment, transparent background.
+We modelled oak, ash, birch, spruce, larch and pine foliage one leaf or needle at a time. The first sheet includes the shadows between the leaves and bark painted from height fields. The second holds the surface slopes. For distant trees the simulator renders each of seven forms from eight directions and four elevations.
 
 ## grass.webp
 
+Colour corrected to the average of real turf, with broad blotches evened out.
+
 Use case: photorealistic-natural. Square texture map for a realistic 3D simulator. Make one seamless tileable orthographic overhead photograph looking straight down at a patch of natural short mowed grass on an alpine summer recreational field measuring 3 metres square, varied grass blades and clover, a little dried golden thatch amid a rich muted olive meadow green turf. Dense, fine detail, subtle organic variations; healthy green, with the occasional lighter and darker green tuft, somewhat uneven blade lengths, real believable texture. This will be used for the ground material albedo. Very evenly lit diffuse overcast light, no directional shadows, no lines or sports markings, no objects, no stones, no bare dirt, no vignette, no text or borders. Seamlessly repeating all sides, no repeating patterns visible.
+
+## Photographs from Poly Haven (CC0)
+
+- sky-day.webp: kloofendal_48d_partly_cloudy_puresky, upper half
+- sky-golden.webp: evening_road_01_puresky, upper half
+- sky-dusk.webp: belfast_sunset_puresky, upper half
+- asphalt.webp: asphalt_04
+- gravel.webp: gravel_floor_02
+- pebbles.webp: ganges_river_pebbles
+
+- tiles.webp and tiles-nr.webp use [roof_09](https://polyhaven.com/a/roof_09).
+- slate.webp and slate-nr.webp use [roof_slates_02](https://polyhaven.com/a/roof_slates_02).
+- planks.webp and planks-nr.webp use [weathered_brown_planks](https://polyhaven.com/a/weathered_brown_planks).
+- boards.webp and boards-nr.webp use [weathered_planks](https://polyhaven.com/a/weathered_planks).
+- plaster.webp and plaster-nr.webp use [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall).
+- stone.webp and stone-nr.webp use [castle_wall_slates](https://polyhaven.com/a/castle_wall_slates).
+
+The -nr maps store horizontal and vertical surface slope in red and green and roughness in blue. The shader reconstructs the third component of each normal.
+
+## Houses, shops and streets
+
+We drew the plants, split firewood and decorative window trim in village.webp. We built twelve shops and eight furnished rooms for city-shops.webp, city-windows.webp and city-rooms.webp. The shop depth map helps the view change as the camera passes each entrance. The six layers of city-walls.webp and city-walls-nr.webp combine procedural masonry and roofing with grain and relief from asphalt_04, painted_plaster_wall and gravel_floor_02. The paving in the square uses asphalt_04 for its aggregate, with the joints drawn at street scale.
+
+## People and vehicles
+
+The pilot and pedestrians use CC0 assets from [MakeHuman](https://www.makehumancommunity.org/) via the MPFB add-on for Blender. We used the system asset pack and Margaret Toigo’s CC0 shirts, pants, suits, shoes and hair packs. We modelled accessories, added clothing details and animated the figures for the simulator. The vehicles are original models with textures baked in Blender.

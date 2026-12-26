@@ -1,59 +1,60 @@
-/* Shared by the public site and the standalone flight menu. */
+/* Shared by the website and the simulator's own launch screen: the font, the accent, the brand and the launch layout. */
 @font-face{font-family:Manrope;src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
-:root{--flight-font:Manrope,system-ui,sans-serif;--signal:#ff913e;--edge:max(6vw,calc((100vw - 1540px)/2));--header-height:clamp(76px,10vh,104px)}
-.flight-brand{display:inline-flex;gap:12px;align-items:center;white-space:nowrap;color:#fff;text-decoration:none;font:750 19px/1.15 var(--flight-font);letter-spacing:-.045em}
-.flight-brand img{width:40px;height:auto}
-.flight-brand em{font-style:normal;font-weight:450;opacity:.85}
-.flight-cover{isolation:isolate;position:relative;background:#081623;color:white;font:500 16px/1.55 var(--flight-font)}
-.flight-art,.flight-art:after,.flight-art img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Arrows and the star, drawn for this project, so key caps look the same on every computer. */
+@font-face{font-family:"Trainer Symbols";src:url(fonts/trainer-symbols.woff2) format("woff2");unicode-range:U+2190-2193,U+2605}
+:root{
+  --flight-font:"Trainer Symbols",Manrope,system-ui,sans-serif;--num-font:var(--flight-font);--key-font:var(--flight-font);
+  --signal:#ff7a1a;--signal-hover:#ff9240;--on-signal:#111416;
+  --night:#0e1113;--snow:#f3f5f6;--mist:#a7b0b6;
+  --edge:clamp(24px,5.2vw,96px);--header-height:clamp(72px,9.4vh,96px)
+}
+.flight-brand{display:inline-flex;align-items:center;gap:12px;color:var(--snow);font:700 19px/1.15 var(--flight-font);letter-spacing:-.025em;text-decoration:none;white-space:nowrap}
+.flight-brand img{width:38px;height:auto}
+.flight-brand em{font-style:normal;font-weight:500;opacity:.82}
+.flight-cover{position:relative;isolation:isolate;background:var(--night);color:var(--snow);font:500 16px/1.55 var(--flight-font)}
+.flight-art,.flight-art::after,.flight-art img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .flight-art{overflow:hidden;z-index:-1}
 .flight-art img{object-fit:cover;object-position:61% center}
-.flight-art:after{content:"";background:linear-gradient(180deg,rgba(3,13,24,.64),transparent 23%,transparent 62%,rgba(3,12,19,.90)),linear-gradient(90deg,rgba(4,14,24,.78),rgba(7,21,31,.42) 34%,transparent 62%)}
-.flight-layout{display:flex;flex-direction:column;min-height:max(640px,100svh);margin-inline:var(--edge)}
-.flight-copy{margin-block:auto;padding:50px 0 60px}
-.flight-copy h1{font:750 min(6.4vw,11.6vh,116px)/1.025 var(--flight-font);letter-spacing:-.055em;margin:0;color:#fff}
-.flight-copy p{max-width:min(39vw,500px);font-size:clamp(16px,1.34vw,21px);line-height:1.6;color:#e1e8ee;margin:24px 0 0;font-weight:450;text-wrap:pretty}
-.flight-actions{display:flex;align-items:center;gap:14px;margin:34px 0 0;flex-wrap:wrap}
-.fly-button{display:inline-flex;gap:11px;align-items:center;justify-content:center;min-height:54px;padding:0 25px;background:rgba(12,25,36,.4);backdrop-filter:blur(10px);border:1px solid #ffffff63;color:white;border-radius:9px;text-decoration:none;font:700 16px/1.2 var(--flight-font);letter-spacing:-.015em;transition:background .2s,border-color .2s}
+.flight-art::after{content:"";background:linear-gradient(90deg,rgba(8,10,12,.86),rgba(8,10,12,.5) 34%,transparent 64%),linear-gradient(rgba(8,10,12,.62),transparent 24%,transparent 64%,rgba(8,10,12,.9))}
+.flight-layout{display:flex;flex-direction:column;min-height:max(640px,100svh);margin-inline:max(var(--edge),calc((100vw - 1540px)/2))}
+.flight-copy{margin-block:auto;padding:44px 0 56px}
+.flight-copy h1{margin:0;color:#fff;font:600 min(6.1vw,11.4vh,112px)/1 var(--flight-font);letter-spacing:-.042em}
+.flight-copy p{max-width:min(38vw,470px);margin:22px 0 0;color:#dfe4e7;font-size:clamp(16px,1.3vw,20px);line-height:1.5;text-wrap:pretty}
+.flight-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:32px}
+.fly-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border:0;border-radius:8px;background:rgba(12,14,16,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;font:600 17px/1.2 var(--flight-font);letter-spacing:-.01em;text-decoration:none;transition:background .16s}
 .fly-button svg{width:20px;height:20px}
-.fly-button:hover{background:#ffffff24;border-color:white}
-.fly-button.primary{background:var(--signal);color:#13171a;border-color:transparent}
-.fly-button.primary:hover{background:#ffab65}
-.flight-base{border-top:1px solid #ffffff3b;min-height:clamp(88px,13svh,134px);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.fly-button:hover{background:rgba(52,60,65,.85)}
+.fly-button.primary{background:var(--signal);color:var(--on-signal);box-shadow:none}
+.fly-button.primary:hover{background:var(--signal-hover)}
+.flight-base{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:clamp(84px,12svh,120px);border-top:1px solid rgba(255,255,255,.16)}
 @media(max-aspect-ratio:17/10) and (min-width:761px){
- .flight-art img{height:min(100%,55vw);top:46%;transform:translateY(-46%);mask-image:linear-gradient(transparent,#000 13%,#000 82%,transparent);object-position:60% center}
- .flight-art{background:linear-gradient(155deg,#132e46,#47617a 34%,#14283b 65%,#06101a)}
- .flight-copy h1{font-size:6.25vw}
+  .flight-art img{height:min(100%,55vw);top:46%;transform:translateY(-46%);mask-image:linear-gradient(transparent,#000 13%,#000 82%,transparent);object-position:60% center}
+  .flight-copy h1{font-size:6.1vw}
 }
-@media(max-width:1000px){:root{--edge:4vw}.flight-copy p{max-width:43vw}.fly-button{font-size:14px;min-height:49px;padding:0 18px}}
+@media(max-width:1000px){.flight-copy p{max-width:44vw}.fly-button{min-height:50px;padding:0 20px;font-size:15px}}
 @media(max-width:760px){
- :root{--edge:6vw;--header-height:68px}
- .flight-brand{font-size:16px;gap:8px}.flight-brand img{width:32px}
- .flight-layout{min-height:100svh}
- .flight-art{background:#091723}
- .flight-art img{height:min(58vh,85vw);min-height:285px;object-position:90% center;mask-image:linear-gradient(#000 66%,transparent)}
- .flight-art:after{background:linear-gradient(#06121fd6,transparent 18%,transparent 28%,#091723 55%)}
- .flight-copy{padding:clamp(170px,calc(min(58vh,85vw) - 108px),335px) 0 32px;margin:auto 0}
- .flight-copy h1{font-size:clamp(41px,11.8vw,68px)}
- .flight-copy p{font-size:15px;max-width:440px;margin-top:16px}
- .flight-actions{gap:10px;margin-top:24px}
- .fly-button{padding:0 14px;gap:7px;min-height:48px;font-size:14px}
- .fly-button svg{width:17px;height:17px}
- .flight-base{min-height:76px}
+  :root{--header-height:64px}
+  .flight-brand{gap:9px;font-size:17px}.flight-brand img{width:32px}
+  .flight-layout{min-height:100svh}
+  .flight-art img{height:min(58vh,85vw);min-height:285px;object-position:90% center;mask-image:linear-gradient(#000 66%,transparent)}
+  .flight-art::after{background:linear-gradient(rgba(8,10,12,.78),transparent 18%,transparent 28%,var(--night) 55%)}
+  .flight-copy{margin:auto 0 0;padding:clamp(170px,calc(min(58vh,85vw) - 108px),335px) 0 28px}
+  .flight-copy h1{font-size:clamp(40px,12.2vw,68px)}
+  .flight-copy p{max-width:440px;margin-top:14px;font-size:16px}
+  .flight-actions{gap:10px;margin-top:22px}
+  .flight-base{min-height:76px}
 }
-@media(max-width:380px){.fly-button{font-size:13px;padding:0 11px}.flight-actions{gap:7px}}
 @media(orientation:landscape) and (max-height:560px){
- :root{--header-height:54px;--edge:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
- .flight-layout{min-height:100svh}
- .flight-brand{font-size:15px;gap:8px}.flight-brand img{width:30px}
- .flight-art img{height:100%;min-height:0;top:0;transform:none;mask-image:none;object-position:60% center}
- .flight-art:after{background:linear-gradient(90deg,#071522de,#0715226e 40%,transparent 66%),linear-gradient(#06142199,transparent 28%,transparent 66%,#04121ee6)}
- .flight-copy{padding:12px 0}
- .flight-copy h1{font-size:clamp(30px,10.6svh,52px)}
- .flight-copy p{font-size:14px;max-width:min(45vw,390px);line-height:1.42;margin-top:10px}
- .flight-actions{margin-top:14px;gap:9px}
- .fly-button{min-height:42px;padding:0 13px;font-size:13px;gap:7px}
- .fly-button svg{width:16px;height:16px}
- .flight-base{min-height:58px}
+  :root{--header-height:52px;--edge:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+  .flight-layout{min-height:100svh}
+  .flight-brand{gap:8px;font-size:15px}.flight-brand img{width:28px}
+  .flight-art img{height:100%;min-height:0;top:0;transform:none;mask-image:none;object-position:60% center}
+  .flight-art::after{background:linear-gradient(90deg,rgba(8,10,12,.88),rgba(8,10,12,.45) 40%,transparent 66%),linear-gradient(rgba(8,10,12,.6),transparent 28%,transparent 66%,rgba(8,10,12,.9))}
+  .flight-copy{margin-block:auto;padding:10px 0}
+  .flight-copy h1{font-size:clamp(30px,10.6svh,52px)}
+  .flight-copy p{max-width:min(45vw,390px);margin-top:10px;font-size:14px;line-height:1.42}
+  .flight-actions{gap:9px;margin-top:14px}
+  .fly-button{min-height:44px;padding:0 16px;font-size:14px;gap:8px}.fly-button svg{width:17px;height:17px}
+  .flight-base{min-height:56px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

@@ -72,7 +72,7 @@ def svg(name):
     return f'<svg class="mv" viewBox="0 0 160 96" fill="none" aria-hidden="true">{DRAWINGS[name]}</svg>'
 
 
-CSS = '''.mv{display:block;width:100%;height:auto;--mv-line:rgba(255,255,255,.34);--mv-hot:#ff913e;--mv-cool:#46c8ff;stroke-linecap:round;stroke-linejoin:round}
+CSS = '''.mv{display:block;width:100%;height:auto;--mv-line:rgba(255,255,255,.34);--mv-hot:#ff7a1a;--mv-cool:#46c8ff;stroke-linecap:round;stroke-linejoin:round}
 .mv-l{stroke:var(--mv-line);stroke-width:1.3;stroke-dasharray:3 4}.mv-t{stroke:var(--mv-hot);stroke-width:2;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.9}
 .mv-b{stroke:#fff;stroke-width:2}.mv-r{stroke:#fff;stroke-width:1.4}circle.mv-r{fill:rgba(255,255,255,.16)}.mv-n,.mv-k{fill:var(--mv-hot)}
 .mv-g{stroke:rgba(255,255,255,.2);stroke-width:1.2}.mv-p{stroke:var(--mv-hot);stroke-width:2.6}.mv-c{stroke:var(--mv-cool);stroke-width:1.6;opacity:.75}

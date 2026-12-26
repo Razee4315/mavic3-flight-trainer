@@ -1,0 +1,9 @@
+/* The last word: drawings and footer. */
+.mv{--mv-hot:var(--pad)}
+.foot{padding-block:clamp(56px,6vw,88px) 40px;border-top:1px solid var(--night-rule)}
+.foot .cols{display:flex;flex-wrap:wrap;gap:40px clamp(40px,7vw,120px)}.foot .who{flex:1 1 300px}.foot .who p{max-width:26em;margin-top:14px;color:var(--mist)}
+.foot h2{font:var(--small);letter-spacing:0;color:var(--mist);margin-bottom:6px}.foot li a{display:block;padding:6px 0;text-decoration:none}.foot li a:hover{text-decoration:underline}
+.legal{margin-top:56px;padding-top:24px;border-top:1px solid var(--night-rule);font-size:15px}.legal.dim{margin-top:4px;padding:0;border:0;color:var(--mist)}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@media print{.top,.bar,.foot,.pause,.toc{display:none}body{background:#fff}}

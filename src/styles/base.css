@@ -1,0 +1,83 @@
+/* Tokens, resets and the small parts every screen shares. The font, the accent and the launch layout come
+   from docs/assets/launch.css, which the website uses too. */
+:root{
+  color-scheme:dark;
+  /* graphite, five steps, no blue in it */
+  --g-0:#0a0d0e;--g-1:#0e1113;--g-2:#181d20;--g-3:#22282c;--g-4:#343c41;
+  --ink:#f3f5f6;--ink-2:#c5cdd2;--ink-3:#a7b0b6;
+  --line:rgba(255,255,255,.12);--edge-in:inset 0 0 0 1px rgba(255,255,255,.10);
+  /* Over the picture: flat fills. A blur here would be worked out again on every frame. */
+  --hud:rgba(12,14,16,.62);--hud-hover:rgba(38,43,48,.88);--flight-card:rgba(14,17,20,.90);
+  /* Meaning. --signal (orange) is "do this now" and appears once per screen. */
+  --warn:#ffc83d;--red:#ff5a5f;--red-fill:#d92d34;--red-deep:#8f1d22;--green:#3ddc84;--cyan:#46c8ff;
+  /* type: 12 13 14 15 17 20 26 */
+  --t-12:600 12px/16px var(--flight-font);--t-13:500 13px/18px var(--flight-font);--t-14:600 14px/20px var(--flight-font);
+  --t-15:500 15px/22px var(--flight-font);--t-17:700 17px/22px var(--flight-font);--t-20:700 20px/24px var(--flight-font);--t-26:700 26px/30px var(--flight-font);
+  /* corners: keys 5, controls 8, flight cards 14, sheets 18 */
+  --r-1:5px;--r-2:8px;--r-3:14px;--r-4:18px;
+  --quick:.16s;--move:.24s;--arrive:.42s;--ease:cubic-bezier(.2,.7,.2,1);--spring:cubic-bezier(.2,1.25,.35,1);
+  --sl:max(16px,env(safe-area-inset-left,0px));--sr:max(16px,env(safe-area-inset-right,0px));
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--g-0);color:var(--ink);font:var(--t-15);overflow:hidden;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+b{font-weight:600;color:#fff}
+:is(button,select,input,summary,a,.scroll):focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px rgba(0,0,0,.75)}
+.unseen{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#icons{position:absolute}
+.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+kbd,.kcap{display:inline-block;min-width:20px;padding:4px 6px;border-radius:var(--r-1);background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.35);
+  color:var(--ink);font:600 12px/1 var(--key-font);text-align:center;white-space:nowrap;vertical-align:1px;font-synthesis:none}
+.btn .key-tip,#rcShow kbd,#rcDock kbd{margin-left:8px;padding:3px 5px}
+.touch-ui .key-tip{display:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-2);background:var(--g-3);box-shadow:var(--edge-in);color:var(--ink);font:600 15px/1.2 var(--flight-font);text-decoration:none;transition:background var(--quick)}
+.btn:hover{background:var(--g-4)}
+.btn.primary{background:var(--signal);color:var(--on-signal);box-shadow:none}
+.btn.primary:hover{background:var(--signal-hover)}
+.btn.danger{background:var(--red-fill);color:#fff;box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.icon{width:44px;padding:0}
+.btn .i{width:20px;height:20px}
+.mini{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:var(--r-2);color:var(--ink-2);transition:background var(--quick)}
+.mini .i{width:18px;height:18px}
+.mini:hover{color:#fff;background:rgba(255,255,255,.12)}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+
+/* a switch with a thumb that slides under the chosen button */
+.seg{position:relative;display:inline-flex;padding:3px;border-radius:var(--r-2);background:rgba(12,14,16,.55);box-shadow:var(--edge-in)}
+.seg button{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 13px;border-radius:6px;color:var(--ink-2);font:600 13px/1.1 var(--flight-font);transition:color var(--quick)}
+.seg button[aria-pressed=true]{color:#111416}
+.seg button:hover:not([aria-pressed=true]){color:#fff}
+.seg .i{width:18px;height:18px}
+.seg>i{position:absolute;left:0;top:3px;bottom:3px;width:40px;border-radius:6px;background:var(--ink);transition:transform var(--move) var(--ease),width var(--move) var(--ease),background var(--quick)}
+.seg:not(:has([aria-pressed]))>i{opacity:0}
+
+select{height:40px;padding:0 34px 0 12px;border:0;border-radius:var(--r-2);appearance:none;color:var(--ink);font:500 14px/1.2 var(--flight-font);cursor:pointer;box-shadow:var(--edge-in);
+  background:var(--g-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c5cdd2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 8px center/20px no-repeat}
+option{background:var(--g-2);color:var(--ink)}
+input[type=range]{height:24px;margin:0;appearance:none;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+input[type=checkbox]{appearance:none;flex:none;position:relative;width:44px;height:26px;margin:0;border-radius:13px;background:var(--g-4);cursor:pointer;transition:background var(--move) var(--ease)}
+input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform var(--move) var(--ease)}
+input[type=checkbox]:checked{background:var(--ink)}
+input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--g-1)}
+
+/* progress: a thin bar, and one dash per step */
+.fbar{height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.fbar i{display:block;height:100%;width:0;border-radius:2px;background:var(--green)}
+.dots{display:flex;gap:3px}
+.dots i{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.dots i.done:not(.fresh){background:var(--green)}
+.dots i.cur{background:var(--signal)}
+.dots i.fresh::after{content:"";position:absolute;inset:0;background:var(--green);transform-origin:left;animation:grow var(--arrive) var(--ease) both}
+
+@media(max-width:720px),(max-height:530px){:root{--sl:max(10px,env(safe-area-inset-left));--sr:max(10px,env(safe-area-inset-right))}.mini{width:40px;height:40px}}
+@media(min-width:1241px) and (min-height:531px){:root{--sl:max(24px,env(safe-area-inset-left,0px));--sr:max(24px,env(safe-area-inset-right,0px))}}

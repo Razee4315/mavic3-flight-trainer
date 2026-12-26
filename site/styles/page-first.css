@@ -1,0 +1,3 @@
+/* First screen of every inner page. Also written into the <head>. */
+.crumbs{padding-top:24px;font-size:15px;color:var(--ink-3)}.crumbs ol{display:flex;flex-wrap:wrap}.crumbs li+li:before{content:"/";margin:0 .55em}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.lead{padding-block:clamp(28px,4vw,56px) clamp(32px,4vw,56px)}.lead h1{max-width:13em;font-size:clamp(38px,26px + 3.1vw,80px);line-height:1}.lead .lede{max-width:32em;margin-top:24px;color:var(--ink-2)}.lead .acts{margin-top:28px}

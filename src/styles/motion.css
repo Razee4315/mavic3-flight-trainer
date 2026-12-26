@@ -1,0 +1,53 @@
+/* Movement. 160 ms for a press, 240 ms for a switch, 420 ms for something arriving. One hint moves at a time.
+   Only opacity, translate and scale are animated, so nothing here makes the browser lay the page out again. */
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes fadeUp{from{translate:0 14px;opacity:0}}
+@keyframes cardIn{from{translate:0 -10px;opacity:0}}
+@keyframes dropIn{from{translate:0 -48px;opacity:0}}
+@keyframes slideR{from{translate:-56px 0;opacity:0}}
+@keyframes slideL{from{translate:56px 0;opacity:0}}
+@keyframes rcIn{from{translate:0 48px;opacity:0}}
+@keyframes riseIn{from{translate:0 24px;opacity:0;scale:.99}}
+@keyframes stepIn{from{translate:14px 0;opacity:0}}
+@keyframes push{0%{transform:none;opacity:0}18%{opacity:.95}62%{transform:translate(var(--dx),var(--dy));opacity:.95}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(1.5);opacity:0}}
+@keyframes coachPulse{0%{box-shadow:0 0 0 0 rgba(255,122,26,.8)}70%,100%{box-shadow:0 0 0 14px rgba(255,122,26,0)}}
+@keyframes passGlow{from{box-shadow:0 0 0 0 rgba(61,220,132,.8)}to{box-shadow:0 0 0 20px rgba(61,220,132,0)}}
+@keyframes count{0%{transform:scale(1.7);opacity:0}28%{transform:none;opacity:1}76%{opacity:1}100%{transform:scale(.8);opacity:0}}
+@keyframes starIn{from{transform:scale(0) rotate(-70deg)}}
+@keyframes leave{to{opacity:0}}
+@keyframes copyOut{to{transform:translateX(-40px);opacity:0}}
+@keyframes drift{from{transform:scale(1.1)}to{transform:scale(1.02)}}
+
+/* launch screen: in once, out when a flight starts */
+#menu.enter .flight-copy h1 span{display:inline-block;animation:fadeUp .7s var(--ease) both}
+#menu.enter .flight-copy h1 span:last-child{animation-delay:.07s}
+#menu.enter .launch-nav{animation:fadeUp .6s var(--ease) .1s both}
+#menu.enter .flight-copy p{animation:fadeUp .6s var(--ease) .2s both}
+#menu.enter .flight-actions{animation:fadeUp .6s var(--ease) .28s both}
+#menu.enter .flight-base{animation:fadeUp .6s var(--ease) .36s both}
+#menu.leaving[hidden]{display:block!important;pointer-events:none;animation:leave .5s var(--ease) forwards}
+#menu.leaving .flight-copy{animation:copyOut .45s var(--ease) forwards}
+
+/* the instruments arrive together, inside 600 ms */
+#app.hud-in #topbar{animation:dropIn .5s var(--ease) both}
+#app.hud-in #leftrail{animation:slideR .5s var(--ease) both}
+#app.hud-in #rightrail>*{animation:slideL .5s var(--ease) both}
+#app.hud-in #nav{animation:fadeUp .5s var(--ease) .06s both}
+#app.hud-in :is(.fcard,#rcWrap,#keybar){animation:rcIn .5s var(--ease) .06s both}
+#app.hud-in .fcard{animation-name:cardIn}
+
+#lStep{animation:stepIn var(--arrive) var(--ease) both}
+#lesson.pass{animation:passGlow .7s ease-out}
+#modal .card,#panel .sheet{animation:riseIn var(--arrive) var(--ease) both}
+.dlg[open]{animation:riseIn var(--arrive) var(--ease) both}
+.stars .on{animation:starIn .55s var(--spring) both;animation-delay:calc(.2s + var(--i)*.18s)}
+#loader{animation:fadeIn .3s ease-out both}
+@keyframes fadeIn{from{opacity:0}}
+#loader.out{animation:leave .6s var(--ease) both}
+#loader img{animation:drift 6s var(--ease) both}
+#loader i{animation:grow 1.6s var(--ease) both}
+
+.mv.held *{animation-play-state:paused}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#menu.leaving[hidden]{display:none!important}}

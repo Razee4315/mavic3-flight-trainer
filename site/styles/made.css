@@ -1,0 +1,57 @@
+/* Only for /how-it-was-made/. Written into that page's <head> by how_it_was_made.py; every rule starts with .made, so no other page can feel it. */
+.made .lead{padding-bottom:clamp(28px,3.4vw,48px)}
+.made .chapter{padding-block:clamp(72px,8.6vw,128px)}.made .chapter:not(.dark)+.chapter:not(.dark){padding-top:0}
+.made .tell{display:grid;grid-template-columns:5fr 7fr;gap:20px clamp(24px,5vw,88px);align-items:start}
+.made .tell h2{font-size:clamp(30px,24px + 1.9vw,54px);line-height:1.04}
+.made .tell p{max-width:36em;color:var(--fg-2)}.made .tell p+p,.made .tell ul+p{margin-top:14px}
+.made .chapter figure{margin-top:clamp(32px,4vw,56px)}
+.made figcaption,.made .aside{margin-top:12px;max-width:44em;font-size:15px;line-height:1.5;color:var(--fg-3)}
+.made .chapter img{width:100%}.made .dark a{color:var(--snow)}
+@media(max-width:820px){.made .tell{grid-template-columns:1fr}}
+/* The opening while the lead picture is a studio shot: words on the left, picture on the right, all in the first screen. */
+.made .opening .lead{width:auto;margin:0}
+@media(min-width:1000px){.made .opening{display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,4vw,72px);align-items:center;padding-bottom:clamp(32px,4vw,56px)}.made .opening .lead h1{font-size:clamp(38px,20px + 2.9vw,68px)}}
+/* two pictures on one spot, with a line to drag. A tall picture never gets taller than the window. */
+.made .chapter .cmp{max-width:min(var(--most,1360px),max(320px,calc(var(--shape,1.45)*(100svh - 132px))))}
+.made .cmp{--at:50%;position:relative;display:grid;overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.made .cmp>*{grid-area:1/1}.made .cmp img{width:100%;pointer-events:none}
+.made .cmp .over{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+.made .cmp .grip{position:absolute;top:0;bottom:0;left:var(--at);width:2px;margin-left:-1px;background:var(--snow);outline:1px solid var(--ink);pointer-events:none}
+.made .cmp .grip svg{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;padding:12px;background:var(--ink);color:var(--snow);border-radius:50%}
+.made .cmp input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.made .cmp input:focus-visible~.grip svg{outline:3px solid var(--ink);outline-offset:3px}
+.made .cmp b{align-self:end;z-index:1;margin:12px;padding:5px 10px;background:var(--ink);color:var(--snow);font:600 15px/1.3 var(--font);border-radius:4px;pointer-events:none}.made .cmp .l{justify-self:start}.made .cmp .r{justify-self:end}
+html:not(.js) .made .cmp{cursor:auto}html:not(.js) .made .cmp input,html:not(.js) .made .cmp .grip svg{display:none}
+/* old and new outlines */
+.made .shapes{display:grid;grid-template-columns:5fr 7fr;gap:32px clamp(24px,5vw,88px);align-items:center;margin-top:clamp(36px,4.4vw,64px)}
+.made .shapes .profiles{order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px clamp(12px,2.4vw,40px);margin:0}
+.made .shapes .profiles svg{display:block;width:100%;height:auto;overflow:visible}.made .shapes .profiles p{font:var(--small);color:var(--fg)}
+.made .ship{fill:var(--ink);fill-rule:evenodd}.made .was .ship{fill:var(--ink-3)}.made .ring{fill:none;stroke:var(--ink-3);stroke-width:1}.made .mid{stroke:var(--field);stroke-width:1.6}.made .floor{stroke:var(--ink);stroke-width:1.6}
+@media(max-width:820px){.made .shapes{grid-template-columns:1fr}.made .shapes .profiles{order:0}}
+.made .table{margin-top:0}.made .table td{font-variant-numeric:tabular-nums}.made .tell .table{max-width:none}
+/* steps */
+.made .stages{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(32px,3.4vw,48px) 16px;margin-top:clamp(32px,4vw,56px)}
+.made .stages li{grid-column:span 2}.made .stages li:nth-child(n+4){grid-column:span 3}.made .stages p{margin-top:12px;max-width:30em;font-size:16px;line-height:1.5;color:var(--fg-2)}
+@media(max-width:820px){.made .stages{grid-template-columns:1fr}.made .stages li,.made .stages li:nth-child(n+4){grid-column:auto}}
+/* numbered parts */
+.made .apart{display:grid;grid-template-columns:7fr 5fr;gap:32px clamp(24px,4vw,72px);align-items:center;margin-top:clamp(32px,4vw,56px)}
+.made .apart figure{position:relative;margin:0}.made .apart figure span{position:absolute;display:grid;place-items:center;width:28px;height:28px;margin:-14px 0 0 -14px;background:var(--ink);color:var(--snow);font:700 14px/1 var(--font);border-radius:50%;outline:2px solid var(--field)}
+.made .apart ol{counter-reset:n}.made .apart li{position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line);color:var(--fg-2);line-height:1.45;counter-increment:n}.made .apart li:last-child{border-bottom:1px solid var(--line)}
+.made .apart li:before{content:counter(n);position:absolute;left:0;top:13px;font-weight:700;color:var(--fg)}.made .apart li strong{font-weight:650;color:var(--fg)}
+@media(max-width:820px){.made .apart{grid-template-columns:1fr}.made .apart figure span{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:12px}}
+/* triangles as areas */
+.made .areas{display:flex;align-items:flex-end;gap:clamp(20px,3vw,48px);margin:0}.made .versus>*,.made .pair>*,.made .shapes>*,.made .apart>*{min-width:0}.made .areas svg{flex:0 1 300px;width:46%;min-width:0;height:auto}.made .areas dl{display:grid;gap:16px}
+.made .areas dt{color:var(--fg-2)}.made .areas dd{font:600 clamp(24px,18px + 1.5vw,40px)/1.1 var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.made .versus{display:grid;grid-template-columns:5fr 7fr;gap:40px clamp(24px,5vw,88px);align-items:end;margin-top:clamp(36px,4.4vw,64px)}@media(max-width:820px){.made .versus{grid-template-columns:1fr}}
+/* milliseconds */
+.made .bars{width:100%;border-collapse:collapse}.made .bars th,.made .bars td{padding:9px 16px 9px 0;text-align:left;font-weight:400;vertical-align:middle;color:var(--fg-2);line-height:1.35}.made .bars th[scope=row]{width:36%;font-weight:600;color:var(--fg)}.made .bars thead th{font:var(--small);color:var(--fg-3)}
+.made .bars .num{width:4.6em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--fg)}
+.made .bars i{display:flex;gap:2px;height:16px}.made .bars i u{display:block;height:100%;background:var(--ink-3);border-radius:0 4px 4px 0}.made .bars i u+u{background:var(--ink)}
+.made .pair{display:grid;grid-template-columns:7fr 5fr;gap:40px clamp(24px,5vw,88px);margin-top:clamp(36px,4.4vw,64px);align-items:start}@media(max-width:820px){.made .pair{grid-template-columns:1fr}}
+.made .kit{columns:2;column-gap:clamp(24px,5vw,88px)}.made .kit li{break-inside:avoid;padding:12px 0;border-top:1px solid var(--line);color:var(--fg-2);line-height:1.45}.made .kit strong{font-weight:650;color:var(--fg)}@media(max-width:820px){.made .kit{columns:1}}
+.made .sources{margin-top:20px}.made .chapter .acts{margin-top:32px}
+
+.made .macro-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,2vw,28px)}
+.made .macro-pair img{display:block;width:100%;height:auto}
+.made .macro-pair figcaption{max-width:60ch}
+@media(max-width:820px){.made .macro-pair{grid-template-columns:minmax(0,1fr)}}

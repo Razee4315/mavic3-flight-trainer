@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.m3d binary
+*.pdf binary
+*.avif binary
+*.webp binary
+*.mp4 binary
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.glb binary
+*.bin binary
+*.hdr binary
