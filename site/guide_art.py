@@ -18,7 +18,7 @@ def top(): return picture('drone-top', '56px')
 
 
 def slider(name, low, high, value, unit, step=1):
-    return f'<label class="g-range"><span>{name}</span><output>{value}{unit}</output><input type="range" min="{low}" max="{high}" step="{step}" value="{value}"></label>'
+    return f'<label class="g-range"><span>{name}</span><output>{value}{unit}</output><input aria-label="{name}" type="range" min="{low}" max="{high}" step="{step}" value="{value}"></label>'
 
 
 # ---------------------------------------------------------------- flight modes
@@ -29,12 +29,12 @@ def mph(v): return f'{v * 2.23694:.0f} mph'
 
 def mode_switch():
     """The three-way switch. Pure HTML and CSS: radio buttons change the lean, the figures and the sensing."""
-    keys = ''.join(f'<label><input type="radio" name="flight-mode" value="{k}"{" checked" if k == "n" else ""}><span>{a}, {name}</span></label>' for k, a, name, *_ in MODES)
+    keys = ''.join(f'<label><input type="radio" name="flight-mode" aria-label="{name}" value="{k}"{" checked" if k == "n" else ""}><span>{name}</span></label>' for k, _, name, *_ in MODES)
     air = ''.join(f'<i style="top:{y}%;animation-delay:{-d}s"></i>' for y, d in ((14, .1), (27, .55), (41, .3), (63, .8), (78, .2), (90, .62)))
     reads = ''.join(f'<dl class="g-read g-{k}">' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in (('Top speed', f'{v} m/s'), ('Climb', f'{up} m/s'), ('Descent', f'{down} m/s'), ('Lean', f'{tilt}°'), ('Sees obstacles', 'Yes' if sees else 'No'))) + '</dl>'
                     for k, _, _, v, up, down, tilt, sees in MODES)
-    return (f'<div class="g-demo g-modes dark"><fieldset class="g-switch"><legend>Move the switch</legend>{keys}</fieldset>'
-            f'<div class="g-lean"><svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="g-sight" d="M575 88a190 190 0 0 1 0 124M640 58a285 285 0 0 1 0 184M705 28a380 380 0 0 1 0 244M225 88a190 190 0 0 0 0 124M160 58a285 285 0 0 0 0 184M95 28a380 380 0 0 0 0 244"/></svg><div class="g-air">{air}</div>{side()}</div>{reads}</div>')
+    return (f'<div class="g-demo g-modes"><fieldset class="g-switch"><legend class="sr">Flight mode</legend>{keys}</fieldset>'
+            f'<div class="g-lean"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path class="g-sight" d="M575 88a190 190 0 0 1 0 124M640 58a285 285 0 0 1 0 184M705 28a380 380 0 0 1 0 244M225 88a190 190 0 0 0 0 124M160 58a285 285 0 0 0 0 184M95 28a380 380 0 0 0 0 244"/></svg><div class="g-air">{air}</div>{side()}</div>{reads}</div>')
 
 
 # Measured in the simulator (game/site-shots/measure_stops.py): full speed, no wind, both sticks let go. Distance every tenth of a second.
@@ -50,18 +50,21 @@ def stopping():
                     for (k, (v, t, path)), name in zip(STOPS.items(), ('Cine', 'Normal', 'Sport')))
     rule = ''.join(f'<span class="mono" style="left:{(8 + m) / 42 * 100:.2f}%">{m}{" m" if m == 30 else ""}</span>' for m in (0, 10, 20, 30))
     data = json.dumps({k: [v, path] for k, (v, _, path) in STOPS.items()}, separators=(',', ':'))
-    return (f"<div class=\"g-demo g-stop dark\" data-demo=\"stop\" data-traces='{data}'>{lanes}<div class=\"g-rule\" aria-hidden=\"true\">{rule}</div>"
+    return (f"<div class=\"g-demo g-stop\" data-demo=\"stop\" data-traces='{data}'>{lanes}<div class=\"g-rule\" aria-hidden=\"true\">{rule}</div>"
             f'<div class="g-row"><button type="button" class="g-btn g-live">Fly in and let go</button><p>Sticks released at the dashed line, in real time. Measured in the simulator, full speed, no wind.</p></div></div>')
 
 
 # ---------------------------------------------------------------- ATTI
 def ring():
     blow = ''.join(f'<i style="left:{x}%;top:{y}%;animation-delay:{-d}s"></i>' for x, y, d in ((6, 22, 0), (30, 12, .7), (58, 20, .25), (80, 40, 1), (16, 52, 1.2), (42, 70, .5), (70, 78, .9), (8, 84, .35), (88, 88, .1)))
-    return f'''<div class="g-demo g-ring dark" data-demo="ring">
-<div class="g-sky"><div class="g-blow" aria-hidden="true">{blow}</div><span class="g-arrow">Wind 7 m/s, down and to the right</span><div class="g-ringmark"></div>{picture('drone-top', '120px')}</div>
+    return f'''<div class="g-demo g-ring" data-demo="ring">
+<div class="g-sky"><div class="g-blow" aria-hidden="true">{blow}</div><span class="g-arrow"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M2 6h28m-8-5 8 5-8 5" transform="rotate(20 2 6)"/></svg> Wind 7 m/s<span class="sr">, down and to the right</span></span>
+<div class="g-ringmark"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" pathLength="10" stroke-dasharray="10" stroke-dashoffset="10"/></svg></div>
+<svg class="g-drift" viewBox="-18 -13.5 36 27" aria-hidden="true"><polyline points="0,0"/></svg>
+<span class="g-scale" aria-hidden="true">6 m</span>{picture('drone-top', '120px')}</div>
 <div class="g-side g-live"><div class="g-stick" tabindex="0" role="application" aria-label="Right stick. Drag it, or use the arrow keys."><i></i></div>
 <div><button type="button" class="g-btn">Start</button><label class="g-check"><input type="checkbox"> Satellites on</label><dl class="g-count"><div><dt>In the ring</dt><dd>0.0 s</dd></div><div><dt>Best</dt><dd>0.0 s</dd></div></dl></div></div>
-<p class="g-say" role="status"><b>Stay inside the ring for ten seconds.</b> You are above the drone, looking down. Drag the orange stick or use the arrow keys.</p>
+<p class="g-say" role="status"><b>Stay inside the ring for ten seconds.</b> You are above the drone, looking down. Drag the stick or use the arrow keys.</p>
 </div>'''
 
 
@@ -77,7 +80,7 @@ LAMPS = [  # colour, second colour, pattern, words for the pattern, meaning. Pag
 
 # ---------------------------------------------------------------- Return to Home
 def way_home():
-    """First picture: 84 m away at 24 m, return height 60 m. guide-demos.js redraws it at the size of the screen."""
+    """First picture: 100 m away at 24 m, return height 60 m. guide-demos.js redraws it at the size of the screen."""
     X = lambda m: 34 + m * 700 / 125; Y = lambda m: 340 - m * 300 / 80
     tree = lambda x, h: f'<path class="g-thing" d="M{X(x):.0f} {Y(h):.0f}L{X(x + 2.6):.0f} {Y(1.5):.0f}H{X(x - 2.6):.0f}Z"/>'
     w = 92; h = w * 380 / 900
@@ -85,8 +88,8 @@ def way_home():
 <path class="g-level" d="M{X(0):.0f} {Y(60):.0f}H{X(125):.0f}"/><text x="{X(125):.0f}" y="{Y(60) - 8:.0f}" text-anchor="end">Return height 60 m</text>{tree(26.6, 14)}{tree(33.4, 15)}{tree(30, 17)}
 <path class="g-thing" d="M{X(76):.0f} {Y(41):.0f}L{X(79.2):.0f} {Y(26):.0f}V{Y(12):.0f}H{X(92):.0f}V{Y(0):.0f}H{X(72.8):.0f}V{Y(26):.0f}Z"/><path class="g-ground" d="M0 {Y(0):.0f}H768"/><path class="g-homepad" d="M{X(-3):.0f} {Y(0):.0f}H{X(3):.0f}"/><text x="{X(0):.0f}" y="364" text-anchor="middle">Home</text>
 <path class="g-route" d="M{X(100):.0f} {Y(24):.0f}V{Y(60):.0f}H{X(0):.0f}V{Y(0):.0f}"/><image href="{url('drone-side', 300, 'webp')}" width="{w}" height="{h:.0f}" x="{-w / 2:.0f}" y="{-h * .62:.0f}" transform="translate({X(100):.0f} {Y(24):.0f}) scale(-1 1)"/></svg>'''
-    return (f'<div class="g-demo g-home dark" data-demo="home">{pic}<p class="g-say" role="status"><b>100 m away: it climbs to 60 m, then flies home.</b> It clears the tallest thing on the way by 19 m.</p>'
-            f'<div class="g-ranges g-live">{slider("Distance from home", 2, 120, 100, " m")}{slider("Height when you press", 3, 100, 24, " m")}{slider("Return height you set", 20, 120, 60, " m", 5)}</div><button type="button" class="g-btn g-live">Send it home</button></div>')
+    return (f'<div class="g-demo g-home" data-demo="home">{pic}<p class="g-say" role="status"><b>100 m away: it climbs to 60 m, then flies home.</b> It clears the tallest thing on the way by 19 m.</p>'
+            f'<div class="g-ranges g-live">{slider("Distance from home", 2, 120, 100, " m")}{slider("Starting height", 3, 100, 24, " m")}{slider("Return height", 20, 120, 60, " m", 5)}</div><button type="button" class="g-btn g-live">Send it home</button></div>')
 
 
 # ---------------------------------------------------------------- the first ten minutes
@@ -102,7 +105,8 @@ def hill():
     cuts = ''.join(f'<path class="g-cut" d="M{x} 0V178"/>' for x in (200, 400, 600, 800))
     marks = ''.join(f'<span aria-hidden="true" style="left:{t * 10}%;top:{Y(h) / 184 * 100:.1f}%">{h} m</span>' for t, h in ((1.35, 3), (2.85, 10), (5.1, 5), (7.1, 4)))
     names = ''.join(f'<li><b>{n}</b>Minutes {m}</li>' for m, n, _ in PLAN)
-    return (f'<div class="g-plan"><div class="g-peak"><svg class="g-hill" viewBox="0 0 1000 184" preserveAspectRatio="none" role="img" aria-label="Height over ten minutes: hover at 3 m, climb to 10 m and back, turn at 5 m, fly at 4 m, land twice"><path class="g-fill" d="M0 178L{line}V178Z"/>{cuts}<path class="g-line" d="M{line}"/><path class="g-base" d="M0 178H1000"/></svg>{marks}</div>'
+    axis = ''.join(f'<span>{m}</span>' for m in (0, 2, 4, 6, 8, '10 min'))
+    return (f'<div class="g-plan"><div class="g-peak"><svg class="g-hill" viewBox="0 0 1000 184" preserveAspectRatio="none" role="img" aria-label="Height over ten minutes: hover at 3 m, climb to 10 m and back, turn at 5 m, fly at 4 m, land twice"><path class="g-fill" d="M0 178L{line}V178Z"/>{cuts}<path class="g-line" d="M{line}"/><path class="g-base" d="M0 178H1000"/></svg>{marks}</div><div class="g-minutes" aria-hidden="true">{axis}</div>'
             f'<ol class="g-steps">{names}</ol></div>')
 
 
@@ -190,7 +194,7 @@ def flown(name, view, thing='', turn=0):
     out += '<path class="g-path" d="M' + 'L'.join(f'{a:g} {b:g}' for a, b in P) + '"/>'
     cone = f'<g><path class="g-eye" d="M0 0L{reach} {-reach * .42:.0f}V{reach * .42:.0f}Z"/>{"" if view == "side" else glyph}{spin}</g>'
     out += f'<g>{cone}{glyph if view == "side" else ""}{move}</g>'
-    out += f'<text x="0" y="12">{"From the side" if view == "side" else "From above"}</text>'
+    out += f'<text x="8" y="15">{"From the side" if view == "side" else "From above"}</text>'
     return f'<svg class="g-map" viewBox="0 0 {W} {H}" fill="none" aria-hidden="true">{out}</svg>'
 
 
@@ -199,11 +203,11 @@ def two_sticks(turn, up, right, ahead):
         m = math.hypot(a, b); a, b = (a / m, b / m) if m > 1 else (a, b)
         push = f'<line class="g-push" x1="{x}" y1="38" x2="{x + a * 24:.1f}" y2="{38 - b * 24:.1f}"/>' if m > .02 else ''
         return f'<circle cx="{x}" cy="38" r="34"/><line x1="{x - 34}" y1="38" x2="{x + 34}" y2="38"/><line x1="{x}" y1="4" x2="{x}" y2="72"/>{push}<circle class="g-knob" cx="{x + a * 24:.1f}" cy="{38 - b * 24:.1f}" r="9"/>'
-    return f'<svg class="g-two-sticks" viewBox="0 0 200 76" aria-hidden="true">{one(40, turn, up, "Left")}{one(152, right, ahead, "Right")}</svg>'
+    return f'<svg class="g-two-sticks" viewBox="0 0 192 98" aria-hidden="true">{one(40, turn, up, "Left")}{one(152, right, ahead, "Right")}<text x="40" y="93">Left</text><text x="152" y="93">Right</text></svg>'
 
 
 def shot(name, title, view, thing, rows, turn=0):
     """One camera move: clip, path and sticks. rows: [(name, text)]."""
     f = facts(name); listing = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in rows); frame_at = guide_shots.POSTER.get('move-' + name, 0) / 30
     return (f'<figure class="g-move" data-name="{esc(title)}" data-still="{frame_at:.2f}"{clip("move-" + name)}><div class="g-clip">{picture("move-" + name, "(min-width: 1100px) 860px, 100vw")}</div>'
-            f'<div class="g-how"><div>{flown(name, view, thing, turn)}{two_sticks(*f["sticks"])}</div><dl>{listing}</dl></div></figure>')
+            f'<div class="g-how"><div class="g-pathview">{flown(name, view, thing, turn)}{two_sticks(*f["sticks"])}</div><dl>{listing}</dl></div></figure>')

@@ -11,7 +11,7 @@ PUBLISHED = '2026-12-26'
 
 
 # ---------------------------------------------------------------- flight modes
-H_MODES = 'Mavic 3 flight modes: what C, N and S change'
+H_MODES = 'Mavic 3 flight modes'
 
 
 @page('guides/mavic-3-flight-modes/', 'Mavic 3 Flight Modes: Cine, Normal and Sport',
@@ -22,7 +22,7 @@ def flight_modes(p):
     speed = [(f'{name} ({a})', f'{v} m/s', kmh(v), mph(v), f'{up} m/s', f'{down} m/s', f'{tilt}°', 'On' if sees else '<strong>Off</strong>') for _, a, name, v, up, down, tilt, sees in MODES]
     speed.append(('Sport in the EU', '19 m/s', kmh(19), mph(19), '8 m/s', '6 m/s', '35°', '<strong>Off</strong>'))
     return frame(article(p, H_MODES,
-        'The switch on the remote picks one of three speeds: Cine at 5 m/s, Normal at 15 m/s and Sport at 21 m/s. Sport also turns obstacle sensing off and needs at least 30 m to stop, so learn in Cine and use Normal for most flights.',
+        'Cine, Normal and Sport change the speed and stopping distance of the drone. Compare the three settings before you try them in free flight.',
         [('compare', 'Three modes, side by side', f'''
 <p>The mode sets four limits at once: how fast the drone may fly, how fast it may climb and sink, how far it may lean, and whether it looks out for obstacles. The sticks do the same job in every mode. A full push just asks for more.</p>
 {mode_switch()}
@@ -63,7 +63,7 @@ def flight_modes(p):
 
 
 # ---------------------------------------------------------------- ATTI mode
-H_ATTI = 'ATTI mode: when the drone stops holding its place'
+H_ATTI = 'Flying in ATTI mode'
 
 
 @page('guides/atti-mode/', 'ATTI Mode Explained: Flying a DJI Drone Without GPS',
@@ -80,7 +80,7 @@ def atti_mode(p):
              ('Seeing obstacles', 'Not reliably', 'On this drone, ATTI starts when the cameras cannot help either.')]
     lamps = [(f'<span class="g-lampname"><span class="g-lamp {cls}" style="--l:{a}{";--l2:" + b if b else ""}"></span><span>{name}</span></span>', what) for a, b, cls, name, what in LAMPS]
     return frame(article(p, H_ATTI,
-        'In ATTI mode the drone still stays level and holds its height, but it no longer holds its place, so it drifts with the wind. A Mavic 3 goes into it by itself when neither satellites nor its cameras can tell it where it is.',
+        'When the drone loses position hold, it can drift even with both sticks centred. Try the crosswind demo, then practise holding your position in lesson 11.',
         [('try', 'Feel it first', f'''
 <p>This is the whole problem in one picture. Without satellites, a drone is like a puck on ice. Leaning starts it moving, and only leaning the other way stops it.</p>
 {ring()}
@@ -125,7 +125,7 @@ def atti_mode(p):
 
 
 # ---------------------------------------------------------------- Return to Home
-H_RTH = 'Return to Home, step by step'
+H_RTH = 'Return to Home'
 
 
 @page('guides/return-to-home/', 'DJI Return to Home: How It Works and What Height to Set',
@@ -144,7 +144,7 @@ def return_to_home(p):
            ('The height limit is lower', 'It never climbs above the maximum altitude set in DJI Fly. Raise that limit, within the law, or lower the return height.'),
            ('A stick was held down', 'Pulling the left stick all the way down during the climb cancels Return to Home.')]
     return frame(article(p, H_RTH,
-        'Hold the Return to Home button until the remote beeps, and a Mavic 3 flies back to its home point and lands. Before take-off, set the return height above the tallest thing around you, because that height is what carries it over the trees.',
+        'Set the return height and watch the route back to the landing pad. Change the distance and obstacles to see how the path changes.',
         [('try', 'Set a height and press the button', f'''
 <p>Move the three sliders and send the drone home. Watch what happens when it is closer than 50 m, and when the church is taller than your return height.</p>
 {way_home()}

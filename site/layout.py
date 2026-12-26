@@ -13,6 +13,11 @@ def line_icon(path, box=24, width=1.9):
 
 
 ICON = {
+    'play': '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5.7a1.7 1.7 0 0 1 2.5-1.5l11 6.3a1.7 1.7 0 0 1 0 3l-11 6.3A1.7 1.7 0 0 1 6 18.3Z"/></svg>',
+    'download': line_icon('M12 3v12m-5-5 5 5 5-5M4 15v4q0 1 1 1h14q1 0 1-1v-4'),
+    'search': line_icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 5.5 5.5', width=1.85),
+    'menu': line_icon('M3 8h18M3 16h18'), 'close': line_icon('M5 5l14 14M5 19 19 5'),
+    'chev': line_icon('M9 5l7 7-7 7'), 'plus': line_icon('M4 12h16M12 4v16'),
     'pause': line_icon('M8 5v14M16 5v14', width=2.6),
     'up': line_icon('M12 20V4m-6 6 6-6 6 6', width=2.2), 'down': line_icon('M12 4v16m-6-6 6 6 6-6', width=2.2),
     'left': line_icon('M20 12H4m6-6-6 6 6 6', width=2.2), 'right': line_icon('M4 12h16m-6-6 6 6-6 6', width=2.2),
@@ -40,7 +45,10 @@ def link(slug, text, cls='more', otherwise=''):
     return f'<a class="{cls}" href="{href(slug)}">{text}</a>' if exists(slug) else otherwise
 
 
-def button(text, to, cls='btn'): return f'<a class="{cls}" href="{to}">{text}</a>'
+def button(text, to, cls='btn'):
+    if cls == 'btn' and to.startswith(app()) and '<svg' not in text:
+        text = f'{ICON["play"]}<span>{text}</span>'
+    return f'<a class="{cls}" href="{to}">{text}</a>'
 
 
 def offline_size():
@@ -89,7 +97,7 @@ def css(*names): return ''.join((HERE / 'styles' / f'{n}.css').read_text(encodin
 
 def stylesheet():
     """docs/assets/site.css: everything below the first screen, for all pages."""
-    return '/* Built from site/styles/ and site/maneuvers.py by build.py. */\n' + squeeze(css('home', 'pages', 'guides') + maneuvers.CSS + css('last')) + '\n'
+    return '/* Built from site/styles/ and site/maneuvers.py by build.py. */\n' + squeeze(css('home', 'pages', 'guides') + maneuvers.CSS + css('last', 'navigation')) + '\n'
 
 
 def sheet_link():
@@ -143,9 +151,13 @@ WORDS = {  # the frame's own text in each language
 }
 
 
+def wordmark():
+    return '<span class="brand-type">Mavic 3 <span>Flight Trainer</span></span>'
+
+
 def brand(p):
     home = 'uk/' if p.lang == 'uk' else ''
-    return f'<a class="brand" href="{BASE}{home}"{" aria-current=page" if p.slug == home else ""}><img src="{BASE}assets/logo.svg" alt="" width="34" height="28"><span>{NAME}</span></a>'
+    return f'<a class="brand" href="{BASE}{home}"{" aria-current=page" if p.slug == home else ""}><img src="{script("logo.svg")}" alt="" width="36" height="30">{wordmark()}</a>'
 
 
 def named(p, q, name):
@@ -156,16 +168,69 @@ def named(p, q, name):
 
 def header(p):
     w = WORDS[p.lang]
-    items = ''.join(f'<a href="{BASE}{q.slug}"{" aria-current=page" if q.slug == p.slug else ""}{named(p, q, q.nav)[1]}>{named(p, q, q.nav)[0]}</a>' for q in sorted(pages.PAGES.values(), key=lambda q: (q.order, q.slug)) if q.nav)
-    return (f'<header class="top"><div class="wrap">{brand(p)}<button class="menu-btn" type="button" popovertarget="menu">{w["menu"]}</button>'
-            f'<nav id="menu" popover aria-label="{w["main"]}">{items}<button class="shut" type="button" popovertarget="menu" popovertargetaction="hide">{w["close"]}</button></nav></div></header>')
+    uk = p.lang == 'uk'
+    search, get = ('Пошук', 'Завантажити') if uk else ('Search', 'Download')
+    items = ''
+    for q in sorted(pages.PAGES.values(), key=lambda q: (q.order, q.slug)):
+        if not q.nav: continue
+        here = ' aria-current="page"' if p.slug == q.slug else ' class="ancestor"' if (q.slug, q.nav) in p.parents else ''
+        text, attrs = named(p, q, q.nav)
+        items += f'<a href="{BASE}{q.slug}"{here}{attrs}>{text}</a>'
+    offline = f'<a class="get" href="{BASE}download/">{ICON["download"]}{get}</a>'
+    fly = f'<a class="btn launch" href="{app()}">{ICON["play"]}{w["fly"]}</a>'
+    return (f'<header class="top" id="top"><div class="wrap">{brand(p)}'
+            f'<nav id="menu" popover aria-label="{w["main"]}"><div class="nav-core">{items}</div>'
+            f'<div class="mobile-links">{fly}{offline}</div>'
+            f'<button class="shut" type="button" aria-label="{w["close"]}" popovertarget="menu" popovertargetaction="hide">{ICON["close"]}</button></nav>'
+            f'<div class="utilities"><button class="find-open" type="button" aria-label="{search}" aria-haspopup="dialog" title="{search}">{ICON["search"]}</button>'
+            f'{offline if not p.slug else fly}</div>'
+            f'<button class="menu-btn" type="button" popovertarget="menu" aria-label="{w["menu"]}">{ICON["menu"]}</button></div></header>')
+
+
+def finder(p):
+    search, hint, close = ('Пошук', 'Уроки, пульт, посібники…', 'Закрити') if p.lang == 'uk' else ('Search', 'Find a lesson, control or guide', 'Close search')
+    return (f'<dialog id="finder" aria-label="{search}" data-src="{script("topics.json")}" data-base="{BASE}">'
+            f'<div class="find-head">{ICON["search"]}<input autofocus type="search" spellcheck="false" autocomplete="off" aria-label="{search}" placeholder="{hint}">'
+            f'<form method="dialog"><button aria-label="{close}">{ICON["close"]}</button></form></div>'
+            '<p class="find-count" role="status"></p><ul class="matches"></ul></dialog>'
+            f'<script src="{script("navigation.js")}" defer></script>')
+
+
+def search_index():
+    """A local index, loaded on demand. Links use the same slugs and lesson numbers as the UI."""
+    from learn import items
+    from info import groups
+    entries = [
+        ('app/', 'Start flying', 'Simulator', 'begin start first guided flight coach game launch'),
+        ('lessons/', 'Flying lessons', 'Course', 'learn basics course programs progress training'),
+        ('controls/#keyboard', 'Keyboard and gamepad', 'Controls', 'keys bindings shortcuts xbox playstation joysticks'),
+        ('app/#fly=free&place=valley', 'Free flight', 'Simulator', 'practice practise airfield fly alone sandbox'),
+        ('download/', 'Download the simulator', 'Offline', 'save download install play without internet'),
+        ('controls/#sticks', 'Try the sticks', 'Controls', 'touch practice move pitch yaw roll throttle steer'),
+        ('app/#fly=race', 'Time trial', 'Simulator', 'race game gates against clock challenge'),
+        ('features/#not-modelled', 'Simulator limits', 'Features', 'differences real drone'),
+        ('how-it-was-made/', 'How we made it', 'Project', 'behind the scenes build making blender model parts texture mesh wireframe drone'),
+        ('#inside', 'Take the model apart', 'Project', 'assembly how made hinges motor gimbal parts exploded'),
+        ('faq/#devices', 'Check my device', 'FAQ', 'requirements support webgl mobile browser compatible phone slow graphics'),
+        ('app/#fly=coach', 'Start a guided flight', 'Simulator', 'coach beginner new learn tutorial how fly'),
+    ]
+    taken = {e[0] for e in entries}
+    for q in pages.PAGES.values():
+        if not q.index or q.slug in taken: continue
+        group = 'Guide' if q.group == 'guides' and q.slug != 'guides/' else 'Page'
+        entries.append((q.slug, q.crumb or NAME, group, f'{q.title} {q.teaser} {q.desc}'))
+    entries.extend((f'lessons/#lesson-{i}', t, f'Lesson {i}', d) for i, t, d in items())
+    for group, title, questions in groups():
+        for i, (q, a) in enumerate(questions, 1):
+            entries.append((f'faq/#{group}-{i}', q, 'FAQ', title + ' ' + html.unescape(re.sub('<[^>]+>', '', a))))
+    return json.dumps(entries, ensure_ascii=False, separators=(',', ':'))
 
 
 def flight_bar(p, links, name='Flight Trainer', go=None):
     """The sticky line of section links. Put it straight after the first screen; it needs no script to stick."""
     w = WORDS[p.lang]
     items = ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in links)
-    return f'<nav class="bar" aria-label="{w["here"]}"><div class="wrap"><b>{name}</b><ul>{items}</ul>{button(w["fly"], go or app(fly="coach"))}</div></nav>'
+    return f'<nav class="bar" aria-label="{w["here"]}"><div class="wrap"><b>{name}</b><ul>{items}</ul>{button(w["fly"], go or app())}</div></nav>'
 
 
 def crumbs(p):
@@ -178,12 +243,15 @@ def footer(p):
     w = WORDS[p.lang]
     def column(name, group, extra=''):
         items = ''.join(f'<li><a href="{BASE}{q.slug}"{named(p, q, q.crumb or q.nav)[1]}>{named(p, q, q.crumb or q.nav)[0]}</a></li>' for q in pages.listed(group)) + extra
-        return f'<div><h2>{name}</h2><ul>{items}</ul></div>' if items else ''
+        return f'<div class="foot-links"><h2>{name}</h2><ul id="foot-{group}">{items}</ul></div>' if items else ''
     slug, code, label = w['other']
-    return (f'<footer class="foot dark"><div class="wrap"><div class="cols"><div class="who">{brand(p)}<p>{w["line"]}</p></div>'
+    back = 'На початок' if p.lang == 'uk' else 'Back to top'
+    fly = button(w['fly'], app(), 'foot-fly')
+    return (f'<footer class="foot dark"><div class="wrap"><div class="cols"><div class="who">{brand(p)}<p>{w["line"]}</p>{fly}</div>'
             + column(w['learn'], 'learn') + column(w['guides'], 'guides')
             + column(w['project'], 'project', f'<li><a href="{REPO}" rel="noopener">GitHub</a></li><li><a href="{BASE}{slug}" lang="{code}" hreflang="{code}">{label}</a></li>')
-            + f'</div><p class="legal">{w["unofficial"]}</p><p class="legal dim">© {max(q.updated for q in pages.PAGES.values())[:4]} {NAME}</p></div></footer>')
+            + f'</div><div class="legal"><p>© {max(q.updated for q in pages.PAGES.values())[:4]} {NAME}</p><p>{w["unofficial"]}</p>'
+            + f'<a href="#top">{back}{ICON["up"]}</a></div></div></footer>')
 
 
 START = "(d=>{d.className='js'+(navigator.connection&&navigator.connection.saveData?' save':'')})(document.documentElement)"
@@ -229,8 +297,8 @@ def render(p):
 {alternates}{head}<link rel="preload" href="{BASE}assets/fonts/{font}" as="font" type="font/woff2" crossorigin>
 <script>{START}</script>
 <style>{squeeze(font_css() + first)}</style>
-{'' if home else sheet_link() + chr(10)}<meta name="theme-color" content="{'#8fc0e4' if home else '#e9eced'}">
-<link rel="icon" type="image/svg+xml" href="{BASE}assets/logo.svg">
+{'' if home else sheet_link() + chr(10)}<meta name="theme-color" content="{'#d9ebfb' if home else '#ffffff'}">
+<link rel="icon" type="image/svg+xml" href="{script("logo.svg")}">
 <meta property="og:type" content="{'article' if p.group == 'guides' else 'website'}">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:locale" content="{'uk_UA' if p.lang == 'uk' else 'en_US'}">
@@ -244,24 +312,49 @@ def render(p):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{share}">
 {ld}</head>
-<body class="{'home' if home else 'inner'}{' ' + p.theme if p.theme else ''}">
+<body class="{'home' if home else 'inner'}{' ' + p.theme if p.theme else ''}" data-page="{p.slug.strip('/').split('/')[-1]}">
 <a class="skip" href="#main">{WORDS[p.lang]['skip']}</a>
 {header(p)}
 <main id="main">
 {crumbs(p)}{together(body)}
 </main>
 {together(footer(p))}
-<script>{MENU}</script>
+<script>{MENU}</script>\n{finder(p)}
 </body>
 </html>
 '''
 
 
 # ---------------------------------------------------------------- parts for inner pages and guides
+RENDERS = {
+    'rc-n1': (1296, 1192, 'RC-N1 remote showing the airfield on its phone screen'),
+    'airframe-above': (1360, 732, 'Mavic 3 with the arms extended and propellers still'),
+    'airframe-overhead': (1280, 832, 'An overhead view of the four arms and propellers'),
+    'airframe-optics': (1680, 1120, 'The two cameras and their gimbal under the nose'),
+    'airframe-rotor': (1680, 1120, 'Close-up of the motor and folding propeller blades'),
+    'airframe-detail': (1680, 1120, 'The front arms, camera and vision sensors'),
+}
+
+
+def render_art(name, first=True):
+    w, h, alt = RENDERS[name]
+    return (f'<img width="{w}" height="{h}" src="{media.url(name, ext="webp")}" alt="{esc(alt)}" '
+            f'{"fetchpriority=high" if first else "loading=lazy"} decoding="async">')
+
+
 def intro(h1, answer, actions='', shot=None):
-    """Heading, the short answer, and something to do, all inside the first screen."""
-    return (f'<div class="wrap lead"><h1>{h1}</h1><p class="lede">{answer}</p>{f"<div class={chr(34)}acts{chr(34)}>{actions}</div>" if actions else ""}</div>'
-            + (f'<figure class="wrap lead-shot{" cut" if media.SHOTS[shot].alpha else ""}">{media.picture(shot, "(min-width: 1500px) 1360px, 92vw", first=True)}</figure>' if shot else ''))
+    primary = f'<div class="acts">{actions}</div>' if actions else ''
+    lead = f'<h1>{h1}</h1><p class="lede">{answer}</p>{primary}'
+    if not shot:
+        return f'<div class="wrap lead">{lead}</div>'
+    if shot in RENDERS:
+        art = render_art(shot)
+        style = ' detail' if shot in ('airframe-optics','airframe-detail','airframe-rotor') else ' cut'
+    else:
+        art = media.picture(shot, '(min-width: 1550px) 720px, (min-width: 901px) 48vw, 92vw', first=True)
+        style = ' cut' if media.SHOTS[shot].alpha else ''
+    return (f'<div class="wrap opener"><div class="lead">{lead}</div>'
+            f'<figure class="lead-shot{style}" data-art="{shot}">{art}</figure></div>')
 
 
 def table(head, rows, note='', row_heads=True, label='', stack=False):
@@ -281,7 +374,12 @@ def when(date):
 
 
 def note(text): return f'<p class="note">{text}</p>'
-def qa(qs, level=3): return '<div class="qa">' + ''.join(f'<div><h{level}>{q}</h{level}><p>{a}</p></div>' for q, a in qs) + '</div>'
+def qa(qs, level=3, prefix=''):
+    out = []
+    for n, (q, a) in enumerate(qs, 1):
+        ident = f' id="{prefix}-{n}"' if prefix else ''
+        out.append(f'<details{ident}><summary><h{level}>{q}</h{level}></summary><p>{a}</p></details>')
+    return '<div class="qa">' + ''.join(out) + '</div>'
 def figure(name, caption='', sizes='(min-width: 1024px) 720px, 92vw'): return f'<figure>{media.picture(name, sizes)}{f"<figcaption>{caption}</figcaption>" if caption else ""}</figure>'
 
 
@@ -293,6 +391,25 @@ def practise(*lessons):
 def rows(items):
     """A plain list of pages. items: [(slug, title, line)]"""
     return '<ul class="rows">' + ''.join(f'<li><a href="{BASE}{s}"><h3>{t}</h3><p>{l}</p></a></li>' for s, t, l in items) + '</ul>'
+
+
+def reading_list(links):
+    """Thumbnails come from the flight recordings and the actual model."""
+    covers = {
+        'first-drone-flight': 'guide-first', 'drone-maneuvers': 'move-orbit', 'mode-1-vs-mode-2': 'remote',
+        'return-to-home': 'landing', 'rc-n1-simulator': 'made-remote-finished',
+        'dji-flight-simulator-alternative': 'place-lake', 'mavic-3-flight-modes': 'move-push',
+        'atti-mode': 'move-down', 'drone-test-flying-skills': 'place-city', 'cinematic-drone-moves': 'move-reveal'
+    }
+    def item(page):
+        key = covers.get(page.slug.strip('/').split('/')[-1], 'place-valley')
+        if key.startswith('move-'):
+            cover = f'<img loading="lazy" src="{media.url(key, 640, "webp")}" alt="" width="640" height="360">'
+        else:
+            cover = media.picture(key, '(min-width: 1000px) 420px, (min-width: 620px) 43vw, 91vw', alt='')
+        return (f'<li><a href="{BASE}{page.slug}"><span class="cover">{cover}</span>'
+                f'<h3><span>{esc(page.crumb or page.title)}</span>{ICON["chev"]}</h3><p>{esc(page.teaser)}</p></a></li>')
+    return '<ul class="reading">' + ''.join(map(item, links)) + '</ul>'
 
 
 def article(p, h1, answer, sections, action='', shot=None, sources=(), related=()):

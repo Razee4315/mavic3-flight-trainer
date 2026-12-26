@@ -379,8 +379,8 @@ function renderCoach() {
     $('#coachDesc').innerHTML = touchSticksOn() ? 'Hold <b>Takeoff</b> on the left for one second.' : 'Hold <kbd>T</kbd> or the <b>Takeoff</b> button for one second.';
     ring.hidden = false; ring.style.setProperty('--p', 0); $('#coachRingTxt').textContent = touchSticksOn() ? '↑' : 'T';
   } else if (st === 1) {
-    $('#coachTitle').textContent = 'Hands off';
-    $('#coachDesc').innerHTML = `Let go of everything. GPS holds the drone still, even in wind.`;
+    $('#coachTitle').textContent = 'Hover in place';
+    $('#coachDesc').innerHTML = `Release the controls and let GPS hold the drone in place.`;
     ring.hidden = false; barW.hidden = false;
     $('#coachRingTxt').textContent = '2.5s'; $('#coachBar').style.width = '0%';
   } else if (st === 2) {
@@ -397,14 +397,14 @@ function renderCoach() {
   }
 }
 function completeCoach() {
-  exitCoach();
+  exitCoach(); S.coachDone = true; saveS();
   sfx.done(); say('First flight complete');
   APP.paused = true;
   showModal({
-    eyebrow: 'First flight complete', title: 'You can take off, steer and land',
-    body: `<p>GPS held the hover, you flew through the ring, and the drone is down in one piece. Flight school goes on from here, one skill at a time.</p>`,
+    eyebrow: 'First flight complete', title: 'Your first landing',
+    body: `<p>You hovered, flew through the ring and landed. Next, try the remote controls with the motors locked.</p>${notKept()}`,
     buttons: [
-      { label: 'Go to flight school', cls: 'primary', fn: () => startLesson('remote') },
+      { label: 'Start lesson 1', cls: 'primary', fn: () => startLesson('remote') },
       { label: 'Fly on my own', fn: () => { resetDrone(); APP.paused = false; toast('Free flight', 'ok'); } },
       { label: 'Menu', fn: () => toggleMenu(true) }
     ]

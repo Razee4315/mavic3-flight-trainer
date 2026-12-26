@@ -4,7 +4,7 @@ from layout import intro, qa, app, button, article_ld, key, line_icon
 from media import picture
 from guide_kit import MODES, LONG, MANUAL, TODAY, layout_drawing, stacked, live, related, sources
 
-H1 = 'Mode 1 or Mode 2: which drone stick layout to use'
+H1 = 'Mode 1 or Mode 2?'
 UPDOWN = line_icon('M12 3v18m-5-13 5-5 5 5m-10 8 5 5 5-5', width=2)
 ACROSS = line_icon('M3 12h18m-13-5-5 5 5 5m8-10 5 5-5 5', width=2)
 PAD = '<svg class="land-it" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="106" fill="#ff7a1a"/><circle cx="110" cy="110" r="88" fill="none" stroke="#f3f5f6" stroke-width="4"/><path d="M78 68v84M142 68v84M78 110h64" stroke="#f3f5f6" stroke-width="16" fill="none"/></svg>'
@@ -54,6 +54,6 @@ def stick_modes(p):
     toc = '<nav class="toc" aria-label="Contents"><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t, _ in parts) + '</ol></nav>'
     text = ''.join(f'<section aria-labelledby="{i}"><h2 id="{i}">{t}</h2>{b}</section>' for i, t, b in parts)
     text += sources([('Mavic 3 user manual v2.3, stick modes on pages 57 to 59, settings on page 65', MANUAL), ('RC Airplane World on transmitter modes in the UK', 'https://www.rc-airplane-world.com/rc-transmitter-modes'), ('Model Flight on Mode 1 in Australia', 'https://www.modelflight.com.au/blog/rc-transmitter-modes'), ('A DJI forum answer with the menu path', 'https://forum.dji.com/thread-202956-1-1.html')], p)
-    return (intro(H1, 'Use Mode 2 unless your teacher or club flies another. It is the DJI default: the left stick climbs and turns, the right stick flies forward and sideways. In Mode 1, climbing moves to the right hand and flying forward to the left.', button('Practise the sticks in lesson 1', app(lesson=1)))
+    return (intro(H1, 'In Mode 2, the left stick controls height. In Mode 1, the right stick does. Try both layouts below to see which feels familiar.', button('Fly lesson 1', app(lesson=1)), 'remote-front')
             + demo() + f'<div class="wrap doc with-toc">{toc}<div class="prose">{text}</div></div>' + related('controls/', 'guides/drone-maneuvers/', 'rc-n1-simulator/') + live())
 

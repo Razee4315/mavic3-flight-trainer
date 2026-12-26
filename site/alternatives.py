@@ -12,7 +12,7 @@ DRONEXL = 'https://dronexl.co/2026/05/04/dji-drone-simulator/'
 DROHNEN = 'https://www.drohnen.de/108162/drone-simulator-en/'
 LUMIPAD = 'https://www.lumipaddrones.com/simulator/'
 STAFF = 'https://forum.dji.com/thread-301420-1-1.html'
-H1 = "DJI's Flight Simulator has ended. Here is what works now"
+H1 = 'DJI Flight Simulator alternatives'
 out = lambda url, text: f'<a href="{url}" rel="noopener">{text}</a>'
 
 
@@ -23,7 +23,7 @@ out = lambda url, text: f'<a href="{url}" rel="noopener">{text}</a>'
       schema=lambda p: [article_ld(p, H1, TODAY)])
 def alternatives(p):
     pick = cases([
-        ('A computer and no remote', f'A browser simulator. {button("Start this one now", app(fly="coach"), "plain")}, with the keyboard or a gamepad. {out(DROHNEN, "drohnen.de")} and {out(LUMIPAD, "Lumipad")} are free too.'),
+        ('A computer and no remote', f'A browser simulator. {button("Start this one now", app(), "plain")}, with the keyboard or a gamepad. {out(DROHNEN, "drohnen.de")} and {out(LUMIPAD, "Lumipad")} are free too.'),
         ('A phone and an RC-N2 or RC-N3 remote', f"DJI Simulator, DJI's current app. It is made for exactly this. {out(CURRENT, 'DJI has it for iPhone and Android')}."),
         ('An RC-N1 remote', f'It is not on the list for DJI\'s app. On a Windows PC a community program can turn it into a gamepad. {button("See the RC-N1 page", href("rc-n1-simulator/"), "plain")}.'),
         ('A DJI RC 2 or RC Pro 2', f'Look at the top of the DJI Fly screen first. {out(DRONEXL, "DroneXL shows the simulator")} built into both.'),
@@ -61,14 +61,14 @@ def alternatives(p):
         ('Can I still download DJI Flight Simulator?', 'Not from DJI. The company named 30 June 2024 as the last day for downloads and support.'),
         ('Is this site connected to DJI?', 'No. It is not made, sponsored or endorsed by DJI.'),
     ])
-    return article(p, H1, 'DJI stopped supporting its Windows Flight Simulator on 30 June 2024 and no longer offers the download. Its current app, DJI Simulator, runs on phones and needs an RC-N2 or RC-N3 remote. To practise on a computer, or without a remote, use a browser simulator.', [
+    return article(p, H1, 'Compare ways to practise with a computer, phone or remote. This browser trainer works with a keyboard or touchscreen, so you can start without a controller.', [
         ('pick', 'Pick by what you have', pick),
         ('status', "What happened to DJI's simulators", '<p>There have been several, and the names are easy to mix up. When an older guide sends you to the DJI simulator, it means the first one in this list. This is how things stood on ' + TODAY_TEXT + '.</p>' + line + status),
         ('compare', 'Four you can use today', '<p>All four are free and are about camera drones, the kind that stops and hovers when you let go.</p>' + compare
          + "<p>If you own an RC-N2 or RC-N3, DJI's app is the natural choice, because it comes from the company that made the drone and the remote. If you want a leaderboard, other languages or EU rules, take drohnen.de. If you want to learn the Mavic 3 step by step, or fly without internet, start here.</p>"),
         ('problems', 'Trouble with the old software', problems),
         ('questions', 'Questions', questions)],
-        button('Start flying', app(fly='coach')) + button('Find your set-up', '#pick', 'more'), 'place-city',
+        button('Start flying', app()) + button('Find your set-up', '#pick', 'more'), 'place-city',
         [('DJI Flight Simulator, download page (now forwards to the home page)', FLIGHT), ('DJI Virtual Flight, download page and notice', VIRTUAL), ('DJI Simulator, download page', CURRENT), ('DJI Simulator on the App Store', STORE),
          ("DJI's announcement of Flight Simulator, October 2018", 'https://www.dji.com/media-center/announcements/dji-expands-drone-ecosystem'), ('DJI staff on supported remotes, DJI forum', STAFF), ('DroneXL on the simulator in the RC 2, May 2026', DRONEXL), ('DroneXL on the first remote update with a simulator, May 2025', 'https://dronexl.co/2025/05/15/dji-fly-app-and-rc-2-firmware-update/'),
          ("TechRadar on DJI's browser game, May 2023", 'https://www.techradar.com/news/djis-drone-simulator-lets-you-fly-through-a-futuristic-city-heres-how-to-play-it'), ('drohnen.de simulator', DROHNEN), ('Lumipad simulator', LUMIPAD), ('FPV SkyDive on Steam', 'https://store.steampowered.com/app/1278060/')],

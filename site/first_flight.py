@@ -5,7 +5,7 @@ from facts import DRAWN
 from guide_art import frame, stack, hill, ticks, drawing, paper, PAUSE_ART
 from flight_guides import MANUAL, SPECS, HUB, PUBLISHED
 
-H_FIRST = 'Your first drone flight, minute by minute'
+H_FIRST = 'Your first drone flight'
 SHEET = 'guides/first-drone-flight/first-drone-flight-checklist.pdf'
 # The printed sheet uses the same lists: site/print/make_pdfs.py reads them from here.
 AT_HOME = ['Charge the drone battery, the remote and the phone.', 'Install DJI Fly, sign in, and load the map of the place while you have internet.', 'Update the drone and the remote at home, not in the field.',
@@ -31,7 +31,7 @@ def first_flight(p):
     where = [('A wide, flat field you may fly from', 'Within 5 m of walls and roofs'), ('Grass, or a landing mat on dust', 'Over people, roads or railways'), ('Early in the day, when few people are out', 'Near an airport, or inside a closed zone'),
              ('Wind you can feel but that leaves the branches still', 'Beside power lines, masts or large metal structures'), ('A helper who watches for people', 'Over water. DJI asks for at least 3 m of height there')]
     return frame(article(p, H_FIRST,
-        'Go to a wide open field on a calm day, work through a short checklist, and fly for ten minutes no higher than 10 m with the tail of the drone towards you. If anything feels wrong, let go of both sticks: with a good satellite signal, a Mavic 3 stops and hovers.',
+        'Practise a ten-minute flight, from the first hover to a gentle landing. Follow the five exercises in order and save the checklist for the field.',
         [('plan', 'The ten-minute plan', f'''
 <p>Five small tasks, two minutes each. None of them needs more than one stick at a time.</p>
 {hill()}
@@ -68,12 +68,12 @@ def first_flight(p):
              ('Should I take off by hand or use auto take-off?', 'Auto take-off the first time. It climbs to 1.2 m and waits for you, so you start with both hands free. Start the motors with the sticks once that feels easy.'),
              ('Can I catch the drone in my hand?', 'Not on a first flight. DJI says not to take off from your hand either. Use the ground.'),
              ('Do I need a licence?', f'That depends on the country, but at 895 g a Mavic 3 is heavy enough for registration and an online test in the US, the UK and the EU. {link("guides/drone-test-flying-skills/", "What each test asks for", "")}')]))],
-        button('Rehearse it in lesson 2', app(lesson=2)) + f'<a class="more" href="#checklist">Checklist and PDF</a>', 'guide-first',
+        button('Fly lesson 2', app(lesson=2)) + f'<a class="more" href="#checklist">Checklist and PDF</a>', 'guide-first',
         [MANUAL, SPECS], ['guides/drone-maneuvers/', 'guides/return-to-home/', 'guides/mode-1-vs-mode-2/', 'guides/drone-test-flying-skills/']))
 
 
 # ---------------------------------------------------------------- drone tests
-H_TESTS = 'Do drone tests include flying? What to practise for each'
+H_TESTS = 'Which tests include flying?'
 
 
 @page('guides/drone-test-flying-skills/', 'Flying Skills for Drone Tests: US, UK, EU, Canada',
@@ -101,8 +101,8 @@ def test_skills(p):
         (14, 'Keep clear of obstacles', 'UK A2', 'A street, a cable that sensors miss, and people below.')]
     listing = ''.join(f'<div class="g-skill">{drawing(DRAWN[n - 1])}<div><h3>{name}</h3><p>{look} <em>Named in: {where}.</em></p><a class="more" href="{app(lesson=n)}">Fly lesson {n}</a></div></div>' for n, name, where, look in skills)
     return frame(article(p, H_TESTS,
-        'Most do not. The US tests and the first step in the UK and the EU are theory only, the A2 certificate asks you to practise by yourself and declare it, and Canada\'s advanced certificate includes a flight in front of a reviewer.',
-        [('glance', 'Which tests include flying', f'''
+        'Compare drone tests in the US, UK, EU and Canada. Find the flying skills each one covers and practise them in the simulator.',
+        [('glance', 'By country and certificate', f'''
 {stack(('Where', 'The test', 'Flying part', 'Good to know'), tests, 'Checked on 26 December 2026 against the official sources at the end of this page. Rules change, so read the page of your own authority before you book anything.')}
 <p>This table is about the tests, not about where you may fly. An 895 g Mavic 3 needs registration in the US, and a Flyer ID and an Operator ID in the UK.</p>'''),
          ('skills', 'The flying skills they name, and where to rehearse them', f'''

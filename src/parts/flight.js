@@ -181,7 +181,9 @@ function startMotors() {
   if (D.motors) return;
   D.motors = true; D.spool = 0; D.needCenter = true; D.centerToastT = 0;
   D.downT = 0; D.stopProg = 0; D.cscCut = false;
-  sfx.start(); toast('Motors started', 'ok');
+  sfx.start();
+  // Automatic takeoff already has a status readout and a spoken cue.
+  if (D.auto?.type !== 'takeoff') toast('Motors started', 'ok');
 }
 function stopMotors(msg = 'Motors stopped') {
   const wasGround = !D.airborne;
@@ -295,7 +297,7 @@ function scanRadar() {
 const cancelTip = () => touchSticksOn() ? 'Tap Hover to cancel.' : 'Press Space to cancel.';
 function startAuto(type) {
   if (D.crashed) return;
-  if (type === 'takeoff') { if (D.airborne) return; if (D.locked) { toast('Motors are locked in this lesson', 'warn'); return; } D.auto = { type, t: 0 }; if (!D.motors) startMotors(); say('Taking off'); toast('Taking off', 'ok'); }
+  if (type === 'takeoff') { if (D.airborne) return; if (D.locked) { toast('Motors are locked in this lesson', 'warn'); return; } D.auto = { type, t: 0 }; if (!D.motors) startMotors(); say('Taking off'); }
   else if (type === 'land') { if (!D.airborne) return; D.auto = { type, t: 0 }; say('Landing'); toast(`Landing. ${cancelTip()}`); }
   else if (type === 'rth') {
     if (!D.gps) { toast('Cannot return home without GPS', 'crit'); return; }
@@ -314,7 +316,7 @@ function autoUpdate(h, inp) {
   if (A.type === 'takeoff') {
     inp.thr = inp.pit = inp.rol = inp.yaw = 0;
     A.vy = 1.2; A.vd = { x: 0, z: 0 };
-    if (D.airborne && D.agl >= 1.15) endAuto(`Takeoff complete — hovering at ${U.d(1.2).toFixed(1)} ${U.ud()}`);
+    if (D.airborne && D.agl >= 1.15) endAuto(COACH.active ? null : `Takeoff complete — hovering at ${U.d(1.2).toFixed(1)} ${U.ud()}`);
   } else if (A.type === 'land') {
     inp.pit = inp.rol = inp.yaw = 0;
     if (inp.thr > 0.5) { endAuto('Landing cancelled'); return; }

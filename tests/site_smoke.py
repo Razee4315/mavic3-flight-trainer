@@ -1,4 +1,4 @@
-"""Open the built website in Chrome. Needs Playwright and Chrome: python tests/site_smoke.py [pages] [plain] [calm] [home] [inner] [guides] [app]"""
+"""Open the built website in Chrome. Needs Playwright and Chrome: python tests/site_smoke.py [pages] [plain] [calm] [home] [navigation] [inner] [guides] [app]"""
 import functools
 import http.server
 import sys
@@ -67,8 +67,10 @@ def without_javascript(browser, address, errors):
     """Everything on the home page can be read, and nothing is pinned, when scripts do not run."""
     page = tab(browser, errors, (1440, 900), java_script_enabled=False)
     page.goto(address)
-    for text in ["Learn to fly", "Front arms", "Pilot’s view", "Downtown", "Meet the remote", "Tilts the camera.", "Run", "Is it an FPV simulator?"]:
+    for text in ["Learn to fly", "Front arms", "Pilot’s view", "Downtown", "Meet the remote", "Tilts the camera.", "The simulator runs with JavaScript", "Is it an FPV simulator?"]:
         assert any(item.is_visible() for item in page.get_by_text(text).all()), f"{text!r} is not visible without JavaScript"
+    assert page.locator(".hero .btn").is_hidden()
+    assert page.locator("#inside input").is_hidden()
     assert page.locator(".pre .step p").evaluate_all("l => l.every(p => p.offsetHeight > 10)")
     assert page.locator(".place").nth(2).evaluate("e => getComputedStyle(e).position") == "relative"
     page.context.close()
@@ -80,6 +82,12 @@ def less_motion(browser, address, errors):
     scroll_through(page)
     assert page.locator("video").count() == 0, "a clip was added for someone who asked for less motion"
     assert page.locator(".pre").evaluate("e => e.offsetHeight") < 1000
+    slider = page.locator("#inside input[type=range]")
+    slider.focus()
+    page.keyboard.press("Home")
+    assert "assembly-000.webp" in page.locator(".build-film img").get_attribute("src")
+    page.keyboard.press("End")
+    assert "assembly-072.webp" in page.locator(".build-film img").get_attribute("src")
     page.locator(".step button").nth(2).click()
     assert page.locator(".step button[aria-pressed=true]").inner_text() == "Rear arms"
     page.context.close()
@@ -137,6 +145,7 @@ def home_works(browser, address, errors):
     assert page.locator(".picks [aria-pressed=true]").inner_text() == "Downtown"
     assert page.locator(".place[inert]").count() == 2
     assert "city" in page.locator(".place.active a").get_attribute("href")
+    page.locator(".units").get_by_role("button", name="Advanced").click()
     page.locator(".book li a").nth(8).focus()
     assert page.locator(".log .side figcaption").inner_text().startswith("Seven gates")
     page.get_by_role("button", name="Gimbal wheel").click()
@@ -158,6 +167,103 @@ def home_works(browser, address, errors):
     page.locator(".picks button").nth(1).tap()
     page.wait_for_function("document.querySelector('.place.active').id === 'lake'")
     page.context.close()
+
+
+def navigation(browser, address, errors):
+    """Common first visits, saved progress, and a real seek through the assembly movie."""
+    page = tab(browser, errors, (1280, 800))
+    page.set_default_timeout(16000)
+    page.goto(address)
+    assert page.locator(".hero .btn").get_attribute("href") == pages.BASE + "app/"
+    page.locator(".hero .peek").click()
+    clip = page.locator(".build-view video")
+    page.wait_for_function("document.querySelector('.build-view video')?.currentTime > .02")
+    page.wait_for_function("document.querySelector('.build-view video')?.ended")
+    slider = page.locator(".build-controls input")
+    slider.focus()
+    page.keyboard.press("Home")
+    for _ in range(24):
+        page.keyboard.press("ArrowRight")
+    page.wait_for_function("""() => {
+        const v = document.querySelector('.build-view video');
+        return v.paused && Math.abs(v.currentTime - 1) < .04 && !v.seeking;
+    }""")
+    page.locator(".build-play").click()
+    page.wait_for_function("document.querySelector('.build-view video').currentTime > 1.04")
+    page.locator(".build-play").click()
+    assert clip.evaluate("v=>v.paused")
+    page.locator(".story-link").click()
+    divider = page.locator(".opening input[type=range]")
+    divider.focus()
+    page.keyboard.press("ArrowRight")
+    assert divider.input_value() == "51"
+    assert divider.evaluate("e => e.closest('.cmp').style.getPropertyValue('--at')") == "51%"
+    # Search with punctuation, open a collapsed answer, and follow a keyboard result.
+    page.keyboard.press("/")
+    if not page.locator("#finder").is_visible():
+        page.locator(".top .find-open").click()
+    search = page.locator("#finder input")
+    search.fill("won’t take off")
+    page.locator(".matches a").first.wait_for()
+    assert "faq/#start-" in page.locator(".matches a").first.get_attribute("href")
+    search.press("Enter")
+    page.locator(".qa details:target[open]").wait_for()
+    assert "take off" in page.locator(".qa details:target summary").inner_text()
+    page.locator(".lead .find-open").click()
+    search.fill("keyboard")
+    search.press("ArrowDown")
+    assert page.locator(".matches a:focus").get_attribute("href").endswith("controls/#keyboard")
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/controls/#keyboard")
+    page.keyboard.press("/")
+    search.fill("lesson 12")
+    page.wait_for_function("document.querySelector('.matches a')?.href.endsWith('lessons/#lesson-12')")
+    search.press("Escape")
+    assert page.locator("#finder").is_hidden()
+    page.evaluate("localStorage.setItem('mavic3-trainer-v1', JSON.stringify({done:{remote:true,hover:true,yaw:true,box1:true}}))")
+    page.goto(address)
+    assert page.locator(".units [aria-pressed=true]").inner_text() == "Orientation"
+    assert page.locator(".lesson-links .btn").get_attribute("href").endswith("#lesson=5")
+    page.locator(".units button").nth(3).click()
+    assert page.locator(".book .current li").first.get_attribute("data-n") == "14"
+    page.goto(address + "lessons/#lesson-5")
+    assert page.locator(".course-score progress").evaluate("e => e.value === 4 && e.max === 16")
+    page.locator("#lesson-5 summary").click()
+    assert page.locator("#lesson-5 dl").is_visible()
+    page.context.close()
+
+    phone = tab(browser, errors, (390, 844), has_touch=True, is_mobile=True, reduced_motion="reduce")
+    phone.goto(address + "guides/")
+    phone.locator(".topics").get_by_text("Equipment", exact=True).tap()
+    assert phone.locator(".library .reading li:visible").count() == 2
+    phone.locator(".topics").get_by_text("All guides", exact=True).tap()
+    assert phone.locator(".library .reading li:visible").count() >= 10
+    phone.goto(address + "guides/first-drone-flight/")
+    phone.locator(".toc-toggle").tap()
+    phone.locator(".toc a").first.tap()
+    assert not phone.locator(".toc a").first.is_visible()
+    phone.goto(address + "features/#sensing")
+    for w in (320,390,768,1440):
+        phone.set_viewport_size({"width":w,"height":844})
+        assert phone.locator(".sensor-plan").evaluate("""el => {
+            const frame = el.getBoundingClientRect();
+            const label = el.querySelector('.lab').getBoundingClientRect();
+            return label.width < frame.width * .36 && label.left >= frame.left && label.height > 7;
+        }"""), f"Oversized or invisible sensor labels at {w}"
+    # Short landscape phones should show the aircraft between two reachable thumbsticks.
+    phone.set_viewport_size({"width": 568, "height": 320})
+    phone.goto(address + "#sticks")
+    phone.locator("#sticks .try-btn").tap()
+    phone.locator("#sticks .stage.live canvas").wait_for()
+    phone.wait_for_function("""() => {
+        const limit = document.querySelector('.bar').getBoundingClientRect().bottom;
+        const [left, right] = [...document.querySelectorAll('#sticks .stick')].map(el => el.getBoundingClientRect());
+        const frame = document.querySelector('#sticks .stage').getBoundingClientRect();
+        return [left, right].every(r => r.top >= limit && r.bottom <= innerHeight)
+            && frame.top + frame.height * .2 > limit && frame.bottom - frame.height * .1 < innerHeight
+            && left.right < innerWidth / 2 && right.left > innerWidth / 2;
+    }""", timeout=5000)
+    phone.context.close()
 
 
 def inner_pages(browser, address, errors):
@@ -192,7 +298,7 @@ def inner_pages(browser, address, errors):
     page.goto(address + "features/")
     assert page.locator(".mode-say.n").is_visible() and not page.locator(".mode-say.s").is_visible()
     page.get_by_role("radio", name="Sport").check(force=True)
-    assert page.locator(".mode-say.s").is_visible() and page.locator(".plan .stop.s").is_visible() and not page.locator(".mode-say.n").is_visible()
+    assert page.locator(".mode-say.s").is_visible() and page.locator(".sensor-plan .stop.s").is_visible() and not page.locator(".mode-say.n").is_visible()
     page.evaluate("localStorage.setItem('mavic3-trainer-v1', JSON.stringify({done: {remote: true}, stars: {remote: 2}, best: {remote: 61.9}}))")
     page.goto(address + "lessons/")
     assert page.locator("#lesson-1 .yours").inner_text() == "You have 2 of 3 stars, best time 1:01."
@@ -296,7 +402,7 @@ def hosted_app(browser, address, errors):
     page.context.close()
 
 
-PARTS = {"pages": every_page, "plain": without_javascript, "calm": less_motion, "home": home_works, "inner": inner_pages, "guides": guides_work, "app": hosted_app}
+PARTS = {"pages": every_page, "plain": without_javascript, "calm": less_motion, "home": home_works, "navigation": navigation, "inner": inner_pages, "guides": guides_work, "app": hosted_app}
 
 if __name__ == "__main__":
     server = Server(("127.0.0.1", 0), functools.partial(Handler, directory=str(ROOT / "docs")))

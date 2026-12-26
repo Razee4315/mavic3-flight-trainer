@@ -1,3 +1,48 @@
-/* First screen of every inner page. Also written into the <head>. */
-.crumbs{padding-top:24px;font-size:15px;color:var(--ink-3)}.crumbs ol{display:flex;flex-wrap:wrap}.crumbs li+li:before{content:"/";margin:0 .55em}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
-.lead{padding-block:clamp(28px,4vw,56px) clamp(32px,4vw,56px)}.lead h1{max-width:13em;font-size:clamp(38px,26px + 3.1vw,80px);line-height:1}.lead .lede{max-width:32em;margin-top:24px;color:var(--ink-2)}.lead .acts{margin-top:28px}
+/* Consistent entry points for the course, hardware and illustrated field guides. */
+.inner .top{border-bottom:1px solid var(--rule)}
+.crumbs{padding-top:clamp(20px,2.2vw,36px);font:var(--small);font-size:14px;font-weight:530;color:var(--ink-3);line-height:1.6}
+.crumbs ol{display:flex;flex-wrap:wrap}.crumbs li+li:before{content:"";display:inline-block;width:6px;height:6px;border:solid #7f90a2;border-width:1.4px 1.4px 0 0;transform:rotate(45deg);margin:0 14px 2px 11px}.crumbs a{text-decoration:none}.crumbs a:hover{color:var(--blue-deep);text-decoration:underline}
+.lead{padding-block:clamp(32px,4.7vw,76px) clamp(44px,5.7vw,84px)}
+.lead h1{font-size:clamp(46px,5.05vw,82px);letter-spacing:-.056em;line-height:1.025;margin-left:-.045em;max-width:15em}
+.lead .lede{max-width:34em;margin-top:23px;color:var(--ink-2);line-height:1.55}
+.lead .acts{margin-top:30px}.lead .acts .btn{flex-shrink:0;max-width:100%}
+.opener{display:grid;grid-template-columns:minmax(0,5.4fr) minmax(0,6.6fr);align-items:center;gap:clamp(34px,4.6vw,74px);padding-block:clamp(30px,3.6vw,62px) clamp(46px,5.45vw,90px)}
+.opener .lead{padding:0}.opener .lead .lede{max-width:27em}
+.lead-shot{background:var(--field-2);overflow:hidden;border-radius:var(--curve);isolation:isolate}
+.lead-shot picture,.lead-shot img{display:block;width:100%}
+.lead-shot img{height:auto;aspect-ratio:1.48;object-fit:cover;object-position:54% 50%}
+.lead-shot.cut{background:none;overflow:visible}
+.lead-shot.cut img{aspect-ratio:auto;object-fit:contain;max-height:clamp(375px,34vw,536px);filter:drop-shadow(0 22px 20px rgba(20,44,77,.1))}
+.lead-shot.detail{background:linear-gradient(135deg,#e5eff9,#c0d4e7)}
+.lead-shot.detail img{object-position:50% 0}
+.lead-shot[data-art=remote-front] img{max-height:clamp(340px,30vw,480px)}
+.lead-shot[data-art=place-city] img,.lead-shot[data-art=place-valley] img,.lead-shot[data-art=place-lake] img{object-position:63% 50%}
+.opener .lead h1{max-width:11em}
+[data-page=uk] .lead h1,[data-page=dji-flight-simulator-alternative] .lead h1{font-size:clamp(42px,4.65vw,72px)}
+[data-page=faq] .lead .find-open:not(.js *){display:none}
+.missing .error-code{font-weight:710;font-size:18px;color:var(--blue);margin-bottom:16px}
+@media(min-width:901px) and (max-width:1220px){
+ .opener{gap:3.5vw;grid-template-columns:1fr 1fr}.opener .lead .lede{font-size:18px}
+ .opener .lead .acts{gap:8px 16px}.opener .lead .btn{min-height:49px;padding-inline:19px}
+ .opener .lead-shot:not(.cut) img{aspect-ratio:1.23}
+ .opener .lead .more{font-size:15px}
+}
+@media(max-width:900px){
+ .opener{display:flex;flex-direction:column;gap:32px;align-items:stretch}
+ .opener .lead h1,.lead h1{font-size:clamp(42px,7.6vw,64px);max-width:14em;line-height:1.05}
+ .opener .lead .lede{max-width:35em}.lead .lede{margin-top:17px;font-size:clamp(17px,2.65vw,20px)}
+ .lead .acts{margin-top:23px}.lead-shot img{aspect-ratio:2.06}
+ .lead-shot.cut img{max-height:min(300px,56vw)}
+ .lead-shot[data-art=rc-n1] img{max-height:min(340px,67vw)}
+ .lead-shot.detail img{object-position:50% 30%}
+}
+@media(max-width:600px){
+ .crumbs{padding-top:18px;font-size:13.5px}
+ .opener .lead h1,.lead h1{font-size:clamp(37px,10.7vw,52px);letter-spacing:-.049em}
+ .lead .acts{gap:6px 16px}.lead .acts .btn,.lead .acts .more{font-size:15px}
+ .lead .acts .btn{padding-inline:19px}.lead .lede{line-height:1.5}.lead-shot img{aspect-ratio:1.64}
+ .opener{padding-bottom:38px;gap:28px}
+ .lead-shot[data-art=remote-front] img{max-height:76vw}
+}
+@media(max-width:370px){.lead .acts{gap:6px 14px}.lead .acts .btn{padding-inline:15px}.lead .acts :is(.btn,.more){font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.opener .lead-shot.cut{animation:arrive .7s var(--ease) both}@keyframes arrive{from{transform:translateY(12px)}}}

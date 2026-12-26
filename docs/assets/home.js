@@ -179,25 +179,127 @@ loaded.then(wake);
   }
 }
 
+/* The assembly is a native render of the model. A single small in-memory film
+   also permits frame seeking on simple file servers without range responses. */
+{
+  const view = $('.build-view[data-src]');
+  if (view) {
+    const film = $('.build-film', view), poster = $('img', film), controls = $('.build-controls', view);
+    const scrub = $('input', controls), play = $('.build-play', controls);
+    const frames = Array.from({length:4}, (_,i) => view.getAttribute('data-frame-' + i));
+    const names = ['Assembled drone', 'Arms and propellers', 'Camera and motors', 'Exploded view'];
+    let player, url, loading = false, seen = false, autoplay = true, resume = false, manual = false;
+    const icon = on => {
+      play.setAttribute('aria-label', on ? 'Pause assembly animation' : 'Play assembly animation');
+      play.classList.toggle('playing', on);
+    };
+    const set = n => {
+      const index = Math.max(0, Math.min(3, Math.round(n / 24)));
+      scrub.value = n;
+      scrub.style.setProperty('--part', n / 72 * 100 + '%');
+      scrub.setAttribute('aria-valuetext', names[index] + ', ' + Math.round(n / 72 * 100) + '%');
+      if (!player) poster.src = frames[index];
+    };
+    function still() {
+      player?.pause();
+      player?.remove();
+      player = null;
+      if (url) URL.revokeObjectURL(url);
+      url = null;
+      play.hidden = true;
+      scrub.step = 24;
+      set(Math.round(scrub.value / 24) * 24);
+    }
+    const follow = () => {
+      if (!player || player.paused) return;
+      set(Math.min(72, Math.round(player.currentTime * 24)));
+      requestAnimationFrame(follow);
+    };
+    function run() {
+      if (!player || document.hidden || calm.matches) return;
+      autoplay = resume = false;
+      if (player.ended || +scrub.value >= 72) player.currentTime = 0;
+      player.play().catch(() => icon(false));
+    }
+    const update = () => {
+      if (!player) return;
+      if (document.hidden || !seen) {
+        if (!player.paused) { resume = true; player.pause(); }
+      } else if (autoplay || resume) run();
+    };
+    async function load() {
+      if (player || loading || calm.matches || thrifty) return;
+      loading = true;
+      try {
+        const response = await fetch(view.dataset.src);
+        if (!response.ok) throw Error();
+        const data = await response.blob();
+        if (calm.matches) return;
+        url = URL.createObjectURL(data);
+        player = el('video', { muted:true, playsInline:true, tabIndex:-1, preload:'auto' });
+        player.setAttribute('aria-hidden','true');
+        player.onloadedmetadata = () => {
+          if (!player) return;
+          player.currentTime = +scrub.value / 24;
+          player.defaultPlaybackRate = player.playbackRate = .78;
+          play.hidden = false; scrub.step = 1; update();
+        };
+        player.onloadeddata = () => player?.classList.add('loaded');
+        player.onplaying = () => { icon(true); follow(); };
+        player.onpause = () => icon(false);
+        player.onended = () => set(72);
+        player.onerror = still;
+        film.append(player);
+        player.src = url;
+      } catch { still(); } finally { loading = false; }
+    }
+    const change = () => {
+      manual = true; autoplay = resume = false;
+      const value = +scrub.value;
+      if (player) { player.pause(); player.currentTime = value / 24; }
+      set(value);
+    };
+    scrub.addEventListener('input', change);
+    play.onclick = () => {
+      if (!player) return;
+      manual = true; autoplay = resume = false;
+      if (player.paused) run(); else player.pause();
+    };
+    play.hidden = true; controls.hidden = false; scrub.step = 24;
+    set(films ? 0 : 72);
+    new IntersectionObserver(list => {
+      seen = list.at(-1).intersectionRatio >= .5;
+      if (seen) load();
+      update();
+    }, {threshold:.5}).observe(view);
+    document.addEventListener('visibilitychange', update);
+    calm.addEventListener('change', () => {
+      if (calm.matches) { still(); if (!manual) set(72); }
+      else if (seen) load();
+    });
+  }
+}
+
 /* ---------- two sticks ---------- */
 {
   const stage = $('.stage'), deck = $('.deck'), lede = $('.sticks .lede'), { model, script } = stage.dataset;
   // Creating the WebGL scene while scrolling can stall the video and the
   // location selector. Keep the poster until the pilot chooses to practise.
   if (model && 'DecompressionStream' in window && 'WebGL2RenderingContext' in window) {
-    const go = el('button', { type: 'button', className: 'try-btn', textContent: 'Activate sticks' });
+    const go = el('button', { type: 'button', className: 'btn try-btn', textContent: 'Try the sticks' });
     $('.sticks .foot-link').prepend(go);
     const pads = $$('.stick', deck);
     const start = async pad => {
       if (go.disabled) return;
       go.disabled = true;
       go.textContent = 'Loading…';
-      if (stage.getBoundingClientRect().top < 0) {
-        stage.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
+      if (stage.getBoundingClientRect().top < 64 || deck.getBoundingClientRect().bottom > innerHeight) {
+        stage.parentElement.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
       }
       try {
         await (await import(script)).start(stage, deck, calm);
-        lede.textContent = lede.dataset.live;
+        lede.textContent = matchMedia('(hover:none) and (pointer:coarse)').matches
+          ? 'Drag a stick. Let go to hover.' : lede.dataset.live;
         go.remove();
         if (pad) pad.focus({ preventScroll: true });
       } catch {
@@ -239,16 +341,71 @@ loaded.then(wake);
   addEventListener('hashchange', () => { if (fromHash() >= 0) select(fromHash()); });
 }
 
-/* ---------- lessons: the map follows the row ---------- */
+/* Each group fits in a single view. Native horizontal scroll keeps keyboard focus,
+   swipes, and zoom working. Without JavaScript the entire course is a list. */
 {
-  const book = $('.book'), rows = $$('.book li'), side = $('.log .side'), says = $('figcaption', side), sheets = $$('picture.sheet', side), routes = $$('svg.sheet', side); let now = '2';
+  const book = $('.book'), rows = $$('.book li'), side = $('.log .side'), says = $('figcaption', side);
+  const groups = $$('.part', book), units = $('.units'), tabs = $$('button', units);
+  const sheets = $$('picture.sheet', side), routes = $$('svg.sheet', side);
+  let now, selected = -1, queued = false;
   const show = n => {
-    if (n === now) return; now = n; const route = routes.find(s => s.dataset.n === n);
-    rows.forEach(r => r.classList.toggle('on', r.dataset.n === n)); routes.forEach(s => s.classList.toggle('on', s === route)); sheets.forEach(s => s.classList.toggle('on', s.dataset.base === route.dataset.base)); says.textContent = route.dataset.says;
+    if (n === now) return;
+    const route = routes.find(s => s.dataset.n === n);
+    if (!route) return;
+    now = n;
+    rows.forEach(r => r.classList.toggle('on', r.dataset.n === n));
+    routes.forEach(s => s.classList.toggle('on', s === route));
+    sheets.forEach(s => s.classList.toggle('on', s.dataset.base === route.dataset.base));
+    says.textContent = route.dataset.says;
+    side.dataset.label = 'Lesson ' + n;
   };
-  rows.forEach(r => { r.addEventListener('pointerenter', () => show(r.dataset.n)); r.addEventListener('focusin', () => show(r.dataset.n)); });
-  rows[1].classList.add('on');
-  scenes.push({ el: book, draw() { if (book.matches(':hover') || book.contains(document.activeElement)) return; const y = innerHeight * .45; const r = rows.find(r => r.getBoundingClientRect().bottom > y) || rows.at(-1); show(r.dataset.n); } });
+  const choose = (i, scroll = true, selectedRow) => {
+    if (!groups[i]) return;
+    if (selected !== i) {
+      tabs.forEach((tab, j) => tab.setAttribute('aria-pressed', String(i === j)));
+      selected = i;
+      groups.forEach((group,j) => {
+        group.inert = i !== j;
+        group.classList.toggle('current', i === j);
+      });
+      show(selectedRow || groups[i].dataset.route);
+    }
+    if (scroll) book.scrollTo({left: groups[i].offsetLeft, behavior:'instant'});
+  };
+  units.hidden = false;
+  book.classList.add('grouped');
+  rows.forEach(r => {
+    r.addEventListener('pointerenter', () => { if (groups[selected]?.contains(r)) show(r.dataset.n); });
+    r.addEventListener('focusin', () => {
+      choose(groups.indexOf(r.closest('.part')), true, r.dataset.n);
+      show(r.dataset.n);
+    });
+  });
+  tabs.forEach((tab,i) => { tab.onclick = () => choose(i); });
+  book.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (book.clientWidth) choose(Math.round(book.scrollLeft / book.clientWidth), false);
+    });
+  }, {passive:true});
+  let save;
+  try { save = JSON.parse(localStorage.getItem('mavic3-trainer-v1')); } catch {}
+  let start = 0, next;
+  const done = rows.filter(r => save?.done?.[r.dataset.id]);
+  if (done.length) {
+    for (const row of done) {
+      row.classList.add('complete');
+      $('a',row).append(el('span', {className:'sr',textContent:'Completed'}));
+    }
+    next = rows.find(r => !done.includes(r));
+    if (next) {
+      start = groups.indexOf(next.closest('.part'));
+      $('.lesson-links').prepend(el('a', {className:'btn', href:$('a',next).href, textContent:'Resume lesson ' + next.dataset.n}));
+    }
+  }
+  choose(start, true, next?.dataset.n);
 }
 
 /* ---------- the remote: a line from each name to its part ---------- */
@@ -256,22 +413,27 @@ loaded.then(wake);
   const grid = $('.rc .grid'), shot = $('.rc .shot'), parts = $$('.part-row'), wide = matchMedia('(min-width:901px)'); let open = 0;
   const ns = 'http://www.w3.org/2000/svg', ink = document.createElementNS(ns, 'svg'), line = document.createElementNS(ns, 'path'), dot = document.createElementNS(ns, 'circle');
   ink.setAttribute('class', 'ink'); ink.setAttribute('aria-hidden', 'true'); dot.setAttribute('r', 11); ink.append(line, dot); grid.append(ink);
+  const pin = el('span', {className:'target-pin'});
+  pin.setAttribute('aria-hidden','true');
+  shot.append(pin);
   const draw = () => {
-    const [x, y] = (parts[open].dataset.at || '').split(' ').map(Number), ok = wide.matches && x >= 0; ink.style.display = ok ? '' : 'none'; if (!ok) return;
+    const [x, y] = (parts[open].dataset.at || '').split(' ').map(Number), ok = wide.matches && x >= 0;
+    pin.style.left = x * 100 + '%'; pin.style.top = y * 100 + '%';
+    ink.style.display = ok ? '' : 'none'; if (!ok) return;
     const g = grid.getBoundingClientRect(), s = shot.getBoundingClientRect(), b = $('h3', parts[open]).getBoundingClientRect(), list = parts[open].getBoundingClientRect();
-    const range = document.createRange(); range.selectNodeContents($('h3', parts[open])); const text = range.getBoundingClientRect();
+    const range = document.createRange(); range.selectNodeContents($('button', parts[open]) || $('h3', parts[open])); const text = range.getBoundingClientRect();
     const px = s.left - g.left + x * s.width, py = s.top - g.top + y * s.height, sy = b.top - g.top + b.height / 2, sx = text.right - g.left + 14, ex = Math.max(sx, list.right - g.left), a = Math.atan2(py - sy, px - ex);
     line.setAttribute('d', `M${sx} ${sy}H${ex}L${px - 11 * Math.cos(a)} ${py - 11 * Math.sin(a)}`); dot.setAttribute('cx', px); dot.setAttribute('cy', py);
   };
-  const lay = () => { // buttons where a line can be drawn, plain open text everywhere else
+  const lay = () => {
     parts.forEach((p, i) => {
       const h = $('h3', p), t = $('p', p), b = $('button', h); t.id = 'part-' + i;
-      if (wide.matches && !b) { const n = el('button', { type: 'button', textContent: h.textContent }); n.setAttribute('aria-controls', t.id); n.onclick = () => { open = i; lay(); }; h.replaceChildren(n); }
-      if (!wide.matches && b) h.textContent = b.textContent;
-      t.hidden = wide.matches && i !== open; $('button', h)?.setAttribute('aria-expanded', i === open);
+      if (!b) { const n = el('button', { type: 'button', textContent: h.textContent }); n.setAttribute('aria-controls', t.id); n.onclick = () => { open = i; lay(); }; h.replaceChildren(n); }
+      t.hidden = i !== open; $('button', h)?.setAttribute('aria-expanded', i === open);
     }); draw();
   };
   wide.addEventListener('change', lay); new ResizeObserver(draw).observe(grid); lay();
+  document.fonts.ready.then(draw);
 
   const corners = (shot.dataset.screen || '').split(' ').map(Number);
   if (films && roomy && shot.dataset.clip && corners.length === 8) near(shot, () => loaded.then(() => {

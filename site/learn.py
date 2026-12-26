@@ -4,7 +4,7 @@ import inner_shots, lesson_maps, maneuvers
 from drawings import sticks
 from media import picture
 from pages import page, SITE, HERE
-from layout import intro, app, button, link, esc, qa, flight_bar, script, LD
+from layout import ICON, intro, app, button, link, esc, qa, flight_bar, script, LD
 from inner import sources
 from facts import LESSONS, COUNT, MINUTES, DRAWN
 
@@ -87,17 +87,16 @@ def plate(n):
 def lesson(n, title, what, info):
     d = DETAIL[n - 1]; par, third = info[DRAWN[n - 1]]
     near = ''.join(link(GUIDES[k][0], GUIDES[k][1]) for k in d['more'])
-    return (f'<article class="lesson" id="lesson-{n}" data-id="{DRAWN[n - 1]}">{plate(n)}<div class="txt"><h3><span class="mono">{n}</span><span>{esc(title)}</span></h3><p>{d["goal"]}</p>'
-            f'<dl><dt>Watch out for</dt><dd>{d["slip"]}</dd><dt>Three stars</dt><dd>Finish every step, beat {par // 60}:{par % 60:02d}, and {third}.</dd></dl>'
-            f'<div class="acts"><a class="more go" href="{app(lesson=n)}">Fly lesson {n}</a>{near}</div></div>'
+    return (f'<article class="lesson" id="lesson-{n}" data-id="{DRAWN[n - 1]}">{plate(n)}<div class="txt"><h3><span class="mono">{n:02}</span><span>{esc(title)}</span></h3><p>{d["goal"]}</p>'
+            f'<details class="criteria"><summary>Tips and scoring</summary><dl><dt>Watch out for</dt><dd>{d["slip"]}</dd><dt>Three stars</dt><dd>Finish every step, beat {par // 60}:{par % 60:02d}, and {third}.</dd></dl></details>'
+            f'<div class="acts"><a class="btn go" href="{app(lesson=n)}">{ICON["play"]}Fly lesson {n}</a>{near}</div></div>'
             f'<div class="aside"><div>{sticks(d["L"], d["R"])}<p>{moves(d["L"], d["R"])}</p></div><div><b>{"Height" if d["high"][0].isdigit() else "Where"}</b><p>{d["high"]}</p></div></div></article>')
 
 
-START = [('You have never held a remote', 1, 'Start at lesson 1 and go down the list.'), ('You can hover, but turning confuses you', 5, 'Lessons 5 to 7 are about which way the drone is facing.'),
-         ('You fly already and want better footage', 8, 'Orbits in lesson 8, the zoom shot in lesson 13, a moving car in lesson 15.'), ('You want to know what to do when something goes wrong', 11, 'No GPS in lesson 11, Return to Home in lesson 12.')]
+START = [('Learn the remote', 1), ('Practise turns', 5), ('Film an orbit', 8), ('Handle a crosswind', 11)]
 ASKED = [
     ('Can you learn to fly a drone online?', 'The stick work, yes. Your thumbs learn the same movements, and you can repeat a mistake as often as you like. Judging distance against a real sky, wind on your face and people nearby are things you only learn outside.'),
-    ('How long does it take?', f'All {COUNT} lessons take about {MINUTES} minutes once. Do not count the hours, though. Repeat a lesson until you have flown it cleanly three times in a row, then take the next one.'),
+    ('How long does it take?', f'Allow about {MINUTES} minutes to fly all {COUNT} lessons once. Repeat any flight until the movements feel familiar.'),
     ('Do I need my own drone or remote?', 'No. A keyboard is enough, and an Xbox or PlayStation gamepad feels closer to the real sticks.'),
     ('Do the lessons work for other drones?', 'The sticks do the same job on any camera drone that is flown in Mode 2. The speeds, the sensors and the remote on screen are those of the DJI Mavic 3 and its RC-N1.'),
     ('Do they count as training for a certificate?', 'No. There is no certificate, and nothing here replaces a test or a training record that your country asks for.'),
@@ -116,14 +115,11 @@ def lessons(p):
         for title, what, *_ in ls:
             n += 1; rows += lesson(n, title, what, info)
         groups += f'<section class="lesson-group wrap" aria-labelledby="{g.lower()}"><div class="head"><h2 id="{g.lower()}">{g}</h2><span>Lessons {n - len(ls) + 1} to {n}, about {minutes} minutes</span></div>{rows}</section>\n'
-    begin = ''.join(f'<li><b>{a}</b><span>{b} <a href="#lesson-{k}">See lesson {k}</a></span></li>' for a, k, b in START)
-    lead = lesson_maps.MAPS[8]
-    return ('<div class="wrap lead-grid">' + intro(f'{COUNT} drone flying lessons you can play right now',
-                  'You can learn the stick work of a camera drone online, for free, before you own one. Each lesson is one short flight in the browser, and a coach on screen shows which stick to move next.',
-                  button('Start lesson 1', app(lesson=1)))
-            + f'<figure class="map"><div class="plate">{picture("map-" + lead["base"], "(min-width: 1500px) 440px, (min-width: 901px) 32vw, 92vw", first=True)}{lesson_maps.svg(8, "on").replace("<svg ", "<svg preserveAspectRatio=\'xMidYMid slice\' ", 1)}</div><figcaption>Lesson 8, from above: {lead["caption"][0].lower() + lead["caption"][1:]}</figcaption></figure></div>'
-            + flight_bar(p, [(g.lower(), g) for g, *_ in LESSONS] + [('asked', 'Questions')], name='Lessons', go=app(lesson=1))
-            + f'<section class="wrap band" aria-labelledby="where"><h2 id="where">Where to start</h2><ul class="start-at">{begin}</ul></section>\n{groups}'
-            + f'<section class="band" aria-labelledby="asked"><div class="wrap"><h2 id="asked">Before you start</h2>{qa(ASKED)}</div></section>'
+    begin = ''.join(f'<li><a href="#lesson-{n}"><span>{label}</span><small>Lesson {n}{ICON["chev"]}</small></a></li>' for label, n in START)
+    return (intro(f'Learn to fly in {COUNT} lessons', 'Start with the remote, make your first takeoff and work up to a downtown flight. Each lesson shows you which stick to move next.',
+                  button('Start lesson 1', app(lesson=1)) + button('Choose a lesson', '#where', 'more'), 'place-valley')
+            + flight_bar(p, [(g.lower(), g) for g, *_ in LESSONS] + [('asked', 'Questions')], name='Lessons')
+            + f'<section class="wrap band quick-start" aria-labelledby="where"><h2 id="where">Pick a starting point</h2><ul class="start-at">{begin}</ul></section>\n{groups}'
+            + f'<section class="band" aria-labelledby="asked"><div class="wrap"><h2 id="asked">Lesson questions</h2>{qa(ASKED)}</div></section>'
             + sources(p, [], ('controls/', 'guides/drone-maneuvers/', 'guides/first-drone-flight/', 'download/', 'features/'))
             + f'<script src="{script("pages.js")}" defer></script>')

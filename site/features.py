@@ -47,20 +47,20 @@ def features(p):
     views = ''.join(f'<figure>{picture(k, "(min-width: 1500px) 668px, (min-width: 701px) 45vw, 92vw")}<figcaption><b>{n}</b>{t}</figcaption></figure>' for k, n, t in VIEWS)
     ruler = lambda metres, says, span='': f'<div class="ruler" style="--go:{metres / 18 * 100:.1f}%{span}" role="img" aria-label="{says}">{"<s></s>" if span else ""}<i></i>{picture("drone-top", "56px", alt="")}</div>'
     span = f';--from:{DRIFT["least"] / 18 * 100:.1f}%;--to:{(18 - DRIFT["most"]) / 18 * 100:.1f}%'
-    return (intro('What the simulator gets right, and what it leaves out',
-                  "Speed, lean, braking, wind, sensing and Return to Home follow the figures DJI publishes for the Mavic 3. The air, the weather and the paperwork are simpler than the real thing.",
-                  button('Start flying', app(fly='coach')) + button('See what is missing', '#not-modelled', 'more'), 'view-chase')
+    return (intro('Inside the simulator',
+                  'See how the Mavic 3 responds to wind, braking and obstacles. Compare the flight model with the real aircraft, then explore the camera views.',
+                  button('Start flying', app()) + button('Simulator limits', '#not-modelled', 'more'), 'airframe-detail')
             + flight_bar(p, [('figures', 'Figures'), ('sensing', 'Sensing'), ('wind', 'Wind'), ('views', 'Views'), ('by-itself', 'Automatic'), ('not-modelled', 'Limits')], name='Features')
             + f'''
 <section class="band" aria-labelledby="figures"><div class="wrap">
-<h2 id="figures">We measured it against the manual</h2>
+<h2 id="figures">Flight performance</h2>
 <p>We flew the simulator's own flight code in every mode, in still air at 90 m, and wrote down what it did. The wind row was flown in a 12 m/s wind.</p>
 {table(('Figure', 'DJI publishes', 'The simulator does'), FIGURES, f'Measured {day(MEASURED)}. The published figures are for sea level without wind.', label='Published and measured figures', stack=True)}
 {link('guides/mavic-3-flight-modes/', 'What Cine, Normal and Sport change')}
 </div></section>
 <section class="band dark" aria-labelledby="sensing"><div class="wrap split sense">
-<div><h2 id="sensing">How far it sees, and how far it needs to stop</h2>
-<p>The grey area is how far the sensors measure exactly, drawn to scale. The orange line is the distance the drone covers after you let go of the stick at full speed.</p>
+<div><h2 id="sensing">Sensors and braking</h2>
+<p>The shaded area shows sensor range. The orange line shows how far the trainer travels after you release the stick at full speed.</p>
 <fieldset class="pick"><legend class="sr">Flight mode</legend>{pick}</fieldset>
 <p class="mode-say c"><b>Cine, 5 m/s.</b> It stops in about 3 m. The sensors are on, on every side.</p>
 <p class="mode-say n"><b>Normal, 15 m/s.</b> It stops in about 17 m. The sensors are on, and 17 m is just inside the 20 m they measure ahead.</p>

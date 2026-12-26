@@ -1,5 +1,5 @@
 <title>Fly the Mavic 3 Simulator Online | Mavic 3 Flight Trainer</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://razee4315.github.io/mavic3-flight-trainer/app/">
 <meta name="description" content="Fly a DJI Mavic 3 in a free 3D simulator. Guided lessons, a busy city, a lake and an alpine airfield, with keyboard, gamepad or touch sticks.">
 <meta property="og:title" content="Fly the Mavic 3 Simulator Online">
@@ -20,13 +20,20 @@
 
 <!-- One icon family: 24 grid, 1.75 line, round ends. Fills only for play, pause and stars. -->
 <svg id="icons" width="0" height="0" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 6 4 2.5 5.2v14C6 18 10 19 12 20.5c2-1.5 6-2.5 9.5-1.3v-14C18 4 14 5 12 6.5v14"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.7"/><path d="m4 18 5-4 2.5 2 5-6 4.5 6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M6 7.8C3.6 8.7 2 10 2 11.9c0 3.3 4.5 5.5 10 5.5s10-2.2 10-5.5c0-1.9-1.8-3.4-4.8-4.3M8.5 14.1 12 17.4l-3.5 3.3"/><path d="m9 8 3-4 3 4-3-1z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><path d="M8.8 9.2a3.2 3.2 0 1 1 5 2.7c-1.2.8-1.8 1.4-1.8 2.6M12 18v.01"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="M8.8 9.2a3.2 3.2 0 1 1 5 2.7c-1.2.8-1.8 1.4-1.8 2.6M12 18v.01"/></symbol>
   <symbol id="i-clean" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="3.5"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3z"/></symbol>
@@ -55,7 +62,7 @@
   <p id="spoken" class="unseen" role="status"></p>
 
   <header id="topbar">
-    <button id="btnMenu" class="top-pill" aria-label="Open menu" title="Menu (Esc)"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <button id="btnMenu" class="top-pill" aria-label="Open menu" title="Pause and open the flight menu (Esc)"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button>
     <div id="modeWrap">
       <button id="modeBadge" aria-expanded="false" aria-controls="modeMenu" title="Flight mode: Cine, Normal or Sport (1 / 2 / 3)">Normal</button>
       <div id="modeMenu" role="group" aria-label="Flight mode" hidden>
@@ -76,7 +83,7 @@
     <div class="ind pro-only" id="indGps" title="GPS satellites in use"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l7-7 3 3-7 7zM13 13l4 4M9 15l-3 3M15 9l3-3M17 17a3 3 0 0 0 3-3"/></svg><b id="satN">20</b><span class="bars" id="gpsBars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
     <button id="btnHudMode" class="top-pill" title="Switch between the Beginner and the DJI Fly style display"><span id="hudModeLbl">Beginner</span></button>
     <button id="btnClean" class="top-pill" aria-label="Camera only" title="Camera only (B). Tap the picture or press B to come back."><svg class="i" aria-hidden="true"><use href="#i-clean"/></svg></button>
-    <button id="btnHelp" class="top-pill" aria-label="Controls and help" title="Controls, shortcuts and glossary"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg></button>
+    <button id="btnHelp" class="top-pill" aria-label="Controls and help" title="Controls, shortcuts and field guide"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span></button>
   </header>
 
   <!-- Left column: one card at a time, then the flight buttons and the instruments. They share the height, so they cannot cover each other. -->
@@ -178,7 +185,7 @@
   <div id="gimbalScale" style="opacity:0"><div class="track"></div><div class="zero" style="top:22%"></div><div class="knob" id="gKnob"></div><span id="gVal">0°</span></div>
 
   <div id="count" hidden></div>
-  <div id="loader" hidden><div><img alt="" width="720" height="450"><b></b><i></i></div></div>
+  <div id="loader" role="status" hidden><div><img alt="" width="720" height="450"><span>Preparing your flight</span><b></b><i></i></div></div>
   <button id="photoCount" data-panel="photos" hidden></button>
 
   <div id="rcWrap" class="lbl-clean" role="group" aria-label="3D remote. Drag the sticks and press the buttons.">
@@ -199,59 +206,78 @@
   <div id="touchR" class="tstick" hidden><span id="tRlbl"></span><i></i></div>
   <div id="flash"></div>
 
-  <div id="menu" class="flight-cover enter">
-    <svg id="callouts" aria-hidden="true"><path pathLength="1"/><circle r="4" opacity="0"/></svg><div id="calloutText" aria-hidden="true"></div>
+  <div id="menu" class="flight-cover">
     <div class="flight-layout">
       <header class="launch-nav">
-        <div class="flight-brand"><img src="../docs/assets/logo.svg" alt=""><span>Mavic 3 <em>Flight Trainer</em></span></div>
+        <a class="flight-brand"><img src="../docs/assets/logo.svg" alt="" width="38" height="32"><span>Mavic 3 <em>Flight Trainer</em></span></a>
         <nav aria-label="Simulator">
-          <button id="btnShowLessons" disabled>Lessons</button>
-          <button data-panel="controls" disabled>Controls</button>
-          <button data-panel="guide" disabled>Field guide</button>
-          <button data-panel="photos" disabled>Gallery</button>
-          <button data-panel="about" disabled>About</button>
+          <button data-panel="controls" disabled><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg>Controls</button>
+          <button data-panel="guide" disabled><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Field guide</button>
+          <button data-panel="photos" disabled><svg class="i" aria-hidden="true"><use href="#i-gallery"/></svg>Gallery</button>
+          <button data-panel="about" disabled><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>About</button>
           <button data-panel="settings" disabled class="gear" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Settings</span></button>
         </nav>
       </header>
-      <section class="flight-copy">
-        <h1><span>Mavic 3</span><br><span>Flight Trainer</span></h1>
-        <p id="launchText">Learn the controls with a guided first flight, or take off on your own.</p>
+      <section class="flight-copy" aria-labelledby="launchTitle">
         <div class="flight-actions">
+          <h1 id="launchTitle">Your first flight</h1>
+          <p id="launchText">Follow four steps to take off, hover, fly through a ring and land.</p>
           <button id="btnResume" class="fly-button primary" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Resume flight</button>
-          <button id="btnStart" class="fly-button primary" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Start first flight</span></button>
-          <button id="btnFree" class="fly-button" disabled>Free flight</button>
-          <button id="btnRace" class="text-button" disabled><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg>Time trial</button>
+          <button id="btnStart" class="fly-button primary" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Start guided flight</span></button>
+          <button id="btnFree" class="flight-option" disabled aria-haspopup="dialog">
+            <svg class="i" aria-hidden="true"><use href="#i-free"/></svg><span><b>Free flight</b><small>Choose a place to fly solo.</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>
+          </button>
+          <div class="more-flights">
+            <button id="btnShowLessons" disabled aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span>Flight school</span><small id="courseCount"></small><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+            <button id="btnRace" disabled><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg><span>Time trial</span><small id="raceBest"></small><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
         </div>
-        <p id="bootStatus" role="status">Loading the simulator…</p>
       </section>
       <div class="flight-base">
-        <div class="preferences">
-          <div id="todPick" class="seg" role="group" aria-label="Time of day"><i></i>
+        <p id="inputStatus"></p>
+        <div class="preferences"><label>Display<select id="hudChoice" disabled><option value="beginner">Beginner</option><option value="pro">Pro</option></select></label>
+          <label class="stk">Sticks<select id="stickChoice" disabled><option value="1">Mode 1</option><option value="2" selected>Mode 2</option><option value="3">Mode 3</option></select></label></div>
+      </div>
+      <section id="preview" aria-label="Aircraft preview">
+        <div class="boot-cover">
+          <img src="./textures/place-valley.webp" alt="" width="720" height="450">
+          <p id="bootStatus" role="status">Loading the simulator…</p>
+        </div>
+        <span id="previewLocation"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Alpine airfield</span></span>
+        <button id="tour" disabled aria-label="Aircraft tour" aria-pressed="false" aria-controls="partGuide"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Aircraft tour</span></button>
+        <div id="partGuide" hidden>
+          <svg id="callouts" aria-hidden="true"><path/><circle r="4"/></svg>
+          <div id="calloutText">
+            <button id="prevPart" aria-label="Previous part"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+            <div aria-live="polite"></div>
+            <button id="nextPart" aria-label="Next part"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        <div id="todPick" class="seg" role="group" aria-label="Time of day"><i></i>
             <button data-tod="day"><svg class="i" aria-hidden="true"><use href="#i-day"/></svg><span>Day</span></button>
             <button data-tod="golden"><svg class="i" aria-hidden="true"><use href="#i-golden"/></svg><span>Golden hour</span></button>
             <button data-tod="dusk"><svg class="i" aria-hidden="true"><use href="#i-dusk"/></svg><span>Dusk</span></button></div>
-          <label>Display<select id="hudChoice" disabled><option value="beginner">Beginner</option><option value="pro">Pro</option></select></label>
-          <label class="stk">Sticks<select id="stickChoice" disabled><option value="1">Mode 1</option><option value="2">Mode 2</option><option value="3">Mode 3</option></select></label>
-          <button id="courseCount" type="button" disabled></button>
-        </div>
-        <p id="inputStatus"></p>
-      </div>
+        <span id="orbitHint"><svg class="i" aria-hidden="true"><use href="#i-orbit"/></svg>Drag to rotate</span>
+      </section>
       <dialog id="places" class="dlg" aria-labelledby="placeHeading">
-        <header class="dlg-head"><h2 id="placeHeading">Where do you want to fly?</h2><button class="btn icon" id="closePlaces" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
-        <div id="placeList">
-          <button data-place="valley"><img src="./textures/place-valley.webp" alt="" width="720" height="450"><b>Alpine airfield</b><span>Open grass, a village and mountains. The easiest place to start.</span></button>
-          <button data-place="lake"><img src="./textures/place-lake.webp" alt="" width="720" height="450"><b>Lakeside</b><span>Skim the water and follow the shore. Watch for the power line.</span></button>
-          <button data-place="city"><img src="./textures/place-city.webp" alt="" width="720" height="450"><b>Downtown</b><span>Traffic, people and tight gaps between towers.</span></button>
-        </div>
-        <div class="air"><div class="seg" id="todPick2" role="group" aria-label="Time of day"><i></i><button data-tod="day">Day</button><button data-tod="golden">Golden hour</button><button data-tod="dusk">Dusk</button></div>
+        <header class="dlg-head"><h2 id="placeHeading">Choose a place to fly</h2><button class="btn icon" id="closePlaces" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+        <div class="air"><div id="todPick2" class="seg" role="group" aria-label="Time of day"><i></i>
+            <button data-tod="day"><svg class="i" aria-hidden="true"><use href="#i-day"/></svg><span>Day</span></button>
+            <button data-tod="golden"><svg class="i" aria-hidden="true"><use href="#i-golden"/></svg><span>Golden hour</span></button>
+            <button data-tod="dusk"><svg class="i" aria-hidden="true"><use href="#i-dusk"/></svg><span>Dusk</span></button></div>
           <label for="airWind">Wind<input type="range" id="airWind" min="0" max="12" step="1"><output id="airWindV"></output></label></div>
+        <div id="placeList">
+          <button data-place="valley"><img src="./textures/place-valley.webp" alt="" width="720" height="450"><b>Alpine airfield</b><span>Wide open grass and a mountain village. Good for beginners.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button data-place="lake"><img src="./textures/place-lake.webp" alt="" width="720" height="450"><b>Lakeside</b><span>Skim the water and follow the shore. Watch for the power line.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button data-place="city"><img src="./textures/place-city.webp" alt="" width="720" height="450"><b>Downtown</b><span>Navigate narrow streets, moving traffic and tall towers.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        </div>
       </dialog>
       <dialog id="training" class="dlg" aria-labelledby="courseHeading">
-        <header class="dlg-head"><h2 id="courseHeading">Flight school</h2><span id="courseSum"></span><button class="btn icon" id="closeTraining" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+        <header class="dlg-head"><h2 id="courseHeading">Flight lessons</h2><span id="courseSum"></span><button class="btn icon" id="closeTraining" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
         <div class="cbar"><i id="courseBar"></i></div>
         <div id="lessonScroll">
-          <button id="trialCard" class="trial"></button>
           <div id="lessonList"></div>
+          <button id="trialCard" class="trial"></button>
         </div>
       </dialog>
     </div>
@@ -263,12 +289,21 @@
   </div>
 
   <div id="panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
-    <div class="sheet"><header class="dlg-head"><h2 id="pTitle"></h2><button id="pClose" class="btn icon" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header><div id="pBody" class="scroll" tabindex="0" role="region" aria-labelledby="pTitle"></div></div>
+    <div class="sheet"><header class="dlg-head"><h2 id="pTitle"></h2><button class="btn" id="switchGuide" hidden>Field guide</button><button id="pClose" class="btn icon" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header><div id="pBody" class="scroll" tabindex="0" role="region" aria-labelledby="pTitle"></div></div>
   </div>
 </div>
 
 <script>
+// The local, self-contained edition has no parent website.
+const homeLink = document.querySelector('.flight-brand');
+if (location.protocol.startsWith('http') && !homeLink.querySelector('img').getAttribute('src').startsWith('data:')) {
+  homeLink.href = '../';
+  homeLink.title = 'Back to the website';
+  homeLink.setAttribute('aria-label', 'Back to the Mavic 3 Flight Trainer website');
+}
 function showBootError() {
+  clearTimeout(slowLoad);
+  document.getElementById('preview').classList.add('failed');
   const status = document.getElementById('bootStatus');
   if (status.hidden) return;
   let graphics = false;
@@ -278,11 +313,14 @@ function showBootError() {
 }
 window.addEventListener('error', showBootError);
 window.addEventListener('unhandledrejection', showBootError);
-// The page is one 4 MB file. Say so when it is slow, and notice when the connection dropped before the end.
-const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Still loading. This is a 4 MB download, so a slow connection can take a minute.'; }, 6000);
+// A slow connection and an interrupted download need different advice.
+const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Still loading the simulator. Slower connections can take a minute.'; }, 6000);
 document.addEventListener('DOMContentLoaded', () => {
   clearTimeout(slowLoad);
-  if (!window.trainerLoaded) document.getElementById('bootStatus').textContent = 'The download stopped before the end. Check your connection, then reload this page.';
+  if (!window.trainerLoaded) {
+    document.getElementById('preview').classList.add('failed');
+    document.getElementById('bootStatus').textContent = 'The download stopped before the end. Check your connection, then reload this page.';
+  }
 });
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>

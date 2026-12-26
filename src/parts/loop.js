@@ -61,20 +61,24 @@ function renderMenu(now) {
   // Full rate while something is happening, then ease off. Slow machines settle at 15 fps.
   if (opening && dt) { INTRO.gaps += dt; INTRO.n++; }
   nextMenuDraw = still && !DAY.from ? Infinity : opening ? 0 : now + (INTRO.n && INTRO.gaps / INTRO.n > .042 ? 1000/15 : 1000/31);
-  const w = innerWidth, h = innerHeight, portrait = w < h && w <= 760; padStakes.visible = APP.started;
+  const w = innerWidth, h = innerHeight, r = preview.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  padStakes.visible = APP.started;
+  INTRO.sx = .5 - (r.left + .5*r.width) / w;
+  INTRO.sy = .5 - (r.top + .5*r.height) / h;
   if (APP.started) {
-    // Freeze the actual flight camera, without rendering controls into the background.
+    // Center the paused flight inside the same preview window.
     menuCam.copy(cam);
-    menuCam.clearViewOffset(); updateWorldAnim(dt, skyUniforms.uTime.value);
+    menuCam.setViewOffset(w,h,INTRO.sx*w,INTRO.sy*h,w,h);
+    updateWorldAnim(dt,skyUniforms.uTime.value);
   } else {
-    const e = launchSequence(dt, w, h, still), t = still ? 0 : INTRO.t;
-    pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3); pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
-    const angle = .63 + .13*Math.sin(t*.18) + (1-e)*.94 + pointer.sx*.20;
-    const d = (portrait ? .84 : Math.max(.93,1.9/(w/h))) * lerp(.72, 1, e);
-    menuCam.position.set(Math.sin(angle)*d,.258 + .017*Math.sin(t*.29) + (1-e)*.12 + pointer.sy*.07,-Math.cos(angle)*d);
-    menuCam.lookAt(0,.128,0);
-    menuCam.fov = portrait ? 65 : 34;
-    menuCam.setViewOffset(w,h,portrait ? 0 : -.225*w,portrait ? .204*h : 0,w,h);
+    const e = launchSequence(dt,still), t = still ? 0 : INTRO.t, inspect = INTRO.part >= 0;
+    const angle = inspect ? PARTS[INTRO.part][3] : INTRO.angle + (1-e)*.74;
+    const d = lerp(.69,.93,e), span = Math.min(.79*r.width,1.55*r.height);
+    menuCam.position.set(Math.sin(angle)*d,.243 + (1-e)*.094,-Math.cos(angle)*d);
+    menuCam.lookAt(0,.092,0);
+    menuCam.fov = 2 * Math.atan(.24*h / (span*d)) / DEG;
+    menuCam.setViewOffset(w,h,INTRO.sx*w,INTRO.sy*h,w,h);
     VIEW.beauty = true;
     updateWorldAnim(still ? .066 : dt,t);
     updateDroneVisual(still ? 0 : dt,t);
@@ -93,6 +97,8 @@ function renderMenu(now) {
   else drawLaunch();
   PIPE.show(PIPE.hdr, 0, 0, w, h);
   COURSE.group.visible = guides;
+  pointAtPart(r);
+  if (!preview.classList.contains('live')) preview.classList.add('live');
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -259,7 +265,7 @@ $('#bootStatus').textContent = 'Preparing the aircraft…';
 await Promise.all([PIPE.compile(scene, cam), PIPE.compile(rcScene, rcCam, PIPE.overlayTarget(2, 2))]);
 ENV.now(); MIRROR.take(true);
 $('#bootStatus').hidden = true;
-$$('#btnStart, #btnFree, #btnRace, #btnShowLessons, #courseCount, #btnLaunchCoach, #hudChoice, #stickChoice, .launch-nav [data-panel]').forEach(b => b.disabled = false);
+$$('#btnStart, #btnFree, #btnRace, #btnShowLessons, #tour, #btnLaunchCoach, #hudChoice, #stickChoice, .launch-nav [data-panel]').forEach(b => b.disabled = false);
 window.removeEventListener('error', showBootError);
 window.removeEventListener('unhandledrejection', showBootError);
 // The website links to app/#lesson=3 so that search engines see one page, not twenty. ?lesson=3 keeps working.

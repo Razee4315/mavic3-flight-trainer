@@ -40,7 +40,7 @@ def sensing(words, stops):
     labels = f'<text x="-1.6" y="-21.4" text-anchor="end" class="lab">{words["ahead"]}</text><text x="0" y="19" text-anchor="middle" class="lab">{words["behind"]}</text><text x="-13" y="-1.6" text-anchor="middle" class="lab">{words["side"]}</text><text x="13" y="-1.6" text-anchor="middle" class="lab">{words["side"]}</text>'
     stop = ''.join(f'<g class="stop {m}"><path d="M0 0V-{d}"/><path d="M-1.6 -{d}H1.6"/><text x="2.2" y="-{d - (.4 if d > 9 else -2.2)}">{t}</text></g>' for m, (d, t) in stops.items())
     craft = f'<image href="{media.url("drone-top", 240, "webp")}" x="-2.6" y="-2.6" width="5.2" height="5.2" transform="rotate(-90)"/>'
-    return f'<svg class="plan" viewBox="-31 -31.5 62 58" role="img" aria-label="{esc(words["title"])}">{rings}{seen}{scale}{labels}{stop}{craft}</svg>'
+    return f'<svg class="sensor-plan" viewBox="-31 -31.5 62 58" role="img" aria-label="{esc(words["title"])}">{rings}{seen}{scale}{labels}{stop}{craft}</svg>'
 
 
 # ---------------------------------------------------------------- starting the motors

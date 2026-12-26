@@ -106,6 +106,7 @@ def build(out: pathlib.Path, offline_bytes=0):
     import layout
     check(pages)
     save(out / 'assets/site.css', layout.stylesheet())
+    save(out / 'assets/topics.json', layout.search_index())
     for p in pages:
         save(out / p.file, layout.render(p))
     # The simulator is built by build.py, so its date is the newest one in the list.

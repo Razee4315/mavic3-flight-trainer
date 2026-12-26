@@ -10,7 +10,7 @@ PYTHON = 'https://github.com/IvanYaky/DJI_RC-N1_SIMULATOR_FLY_DCL'
 ASSISTANT = 'https://www.dji.com/global/downloads/softwares/dji-assistant-2-consumer-drones-series'
 VIGEM = 'https://github.com/nefarius/ViGEmBus'
 LUMIPAD = 'https://www.lumipaddrones.com/simulator/'
-H1 = 'Practise with your own DJI RC-N1 remote'
+H1 = 'Using your own RC-N1'
 out = lambda url, text: f'<a href="{url}" rel="noopener">{text}</a>'
 
 # The bottom edge of the remote, drawn from our own measurements (millimetres): two slots for the sticks, the USB-C port between them.
@@ -77,11 +77,11 @@ def rc_n1(p):
         ('Which drones use the RC-N1?', 'The Mavic 3 manual names the Mini 2, Mavic Air 2, Air 2S and Mavic 3.'),
         ('Will this change anything on my remote?', 'We cannot promise that it will not, because we have not tried it. The code of the Python project asks the remote to report its sticks in a simulator mode and then only reads. It does not write firmware. If you are unsure, use the simulator with a gamepad.'),
     ])
-    return article(p, H1, 'The DJI RC-N1 does not show up as a gamepad when you plug it into a computer, so this simulator cannot see it by itself. On Windows, a free community program can make it look like an Xbox 360 gamepad, and those work here.', [
+    return article(p, H1, 'A PC won’t see the DJI RC-N1 as a gamepad over USB. Check your controller below, then follow the Windows setup or practise with a keyboard instead.', [
         ('why', 'Why the computer does not see it', why), ('port', 'The right port and the right cable', cable), ('helper', 'Connect it on Windows with a helper program', bridge),
         ('check', 'Check what your browser sees', check), ('direct', 'Simulators that read it without a helper', direct), ('others', 'Other remotes', others),
         ('without', 'No remote with you?', without), ('trouble', 'If it does not connect', trouble), ('questions', 'Questions', questions)],
-        button('Fly without the remote', app(lesson=1)) + button('Check your controller', '#check', 'more'), None,
+        button('Check my controller', '#check') + button('Use a keyboard', app(lesson=1), 'more'), 'rc-n1',
         [('DJI_RCNx_for_drone_simulators, project page', RCNX), ('DJI_RC-N1_SIMULATOR_FLY_DCL, project page', PYTHON), ('DJI Assistant 2 (Consumer Drones Series)', ASSISTANT), ('ViGEmBus, retired in 2023', VIGEM),
          ('Mavic 3 user manual v2.3, pages 11, 12, 57 and 81', MANUAL), ('DJI Simulator and the remotes it supports', 'https://www.dji.com/global/downloads/djiapp/dji-simulator'), ('DroneXL on the simulator in the RC 2', 'https://dronexl.co/2026/05/04/dji-drone-simulator/'), ('Lumipad simulator', LUMIPAD),
          ('Web Serial in browsers', 'https://caniuse.com/web-serial')],

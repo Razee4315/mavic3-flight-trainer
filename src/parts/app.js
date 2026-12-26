@@ -303,13 +303,21 @@ function pausePress() {
   sfx.beep(700);
 }
 const HOLD = { rth: { t: 0, on: false, fired: false, btn: '#btnRth' }, to: { t: 0, on: false, fired: false, btn: '#btnTakeoff' } };
-function holdStart(k) { initAudio(); const H = HOLD[k]; if (H.on) return; H.on = true; H.t = 0; H.fired = false; }
+function holdStart(k) { initAudio(); const H = HOLD[k]; if (H.on) return; H.on = true; H.t = 0; H.at = performance.now(); H.fired = false; }
 function holdEnd(k, screen) { const H = HOLD[k]; if (!H.on) return; H.on = false; if (!H.fired) { if (k === 'rth' && screen && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? 'Hold for 1 s to return home' : 'Take off first, then hold to return home'); else if (k === 'rth') pausePress(); else toast(D.airborne ? 'Hold for 1 s to land' : 'Hold for 1 s to take off'); } H.t = 0; }
 function updateHolds(dt) {
   for (const k in HOLD) {
     const H = HOLD[k];
-    if (H.on) { H.t += dt; if (H.t >= 1 && !H.fired) { H.fired = true; sfx.beep(1300); if (k === 'rth') startAuto('rth'); else startAuto(D.airborne ? 'land' : 'takeoff'); } }
-    $(H.btn + ' .prog').style.setProperty('--p', H.on && !H.fired ? Math.min(1, H.t) : 0);
+    // Physics caps long frames for stability. A slow renderer must not also
+    // stretch the time a pilot has to hold a button. Count each clock once.
+    if (H.on) H.t += dt;
+    const age = H.on ? Math.max(H.t, (performance.now() - H.at) / 1000) : 0;
+    if (age >= 1 && !H.fired) {
+      H.fired = true;
+      sfx.beep(1300);
+      startAuto(k === 'rth' ? 'rth' : D.airborne ? 'land' : 'takeoff');
+    }
+    $(H.btn + ' .prog').style.setProperty('--p', !H.fired ? Math.min(1, age) : 0);
   }
 }
 const fmtT = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

@@ -1,6 +1,12 @@
 # Launch photography
 
-Two simulator textures began as generated images of mountains and turf. The original prompts and processing notes follow. The website uses renders of the models and screenshots of the simulator, listed in `site/media.py`.
+Two simulator textures began as generated images of mountains and turf. The original prompts and processing notes follow. The site pairs the models with an illustrated alpine backdrop and uses screenshots of the simulator, catalogued in `site/media.py`.
+
+## alpine.webp
+
+The home page layers a render of the aircraft over a separate landscape. The latter was created with the built-in image generator, exported as WebP, and includes neither the drone nor the text. The aircraft and the assembly sequence use our own Blender model.
+
+> Use case: photorealistic-natural. A single, extremely photorealistic, wide landscape 16:9 high-resolution aerial photograph for a premium camera aircraft launch campaign. This is a CLEAN BACKGROUND PLATE ONLY, no graphic design or objects. Far above the Swiss Alps early in the morning in spring. A vast expanse of clean, luminous ice blue sky covering the top 60 to 65 percent of the composition, fading to porcelain white at the horizon, with the faintest feathers of cirrus on the far right. The sun is outside the frame on the upper left. Below, far beneath the camera, a succession of rugged, beautiful craggy high Alpine mountain ridges with glistening ridgelines lightly streaked with snow, cool blue shadows, strata of blue atmospheric haze, low silky white clouds threading between deep valleys, a strong sense of crisp altitude, sunlit mist. A more distinct dramatic foreground mountain face at lower RIGHT, diagonal ridge rising from bottom center toward right edge, sprinklings of bright ice, graphite stone and steel-blue detail. A calm quiet low snowscape in the left bottom corner, broad distant range in the center lower quarter. All mountains are in the bottom 40% of the frame. The left and middle sky are open clean pale air with a fine soft gradient and no notable objects above that horizon, for separate product and type overlays. Gorgeous, fresh and light, high-end professional medium format camera, 65mm lens, naturally detailed, subtle filmic colors, gentle warm sun-kissed tips against blue palette, high dynamic range without dramatic HDR. No lens effects, no visible sun disc, no pure blown white, no aircraft, NO DRONE, no people, birds, structures, text, logo or watermark. Edge-to-edge photography, no border.
 
 ## ridge.webp
 

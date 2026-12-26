@@ -18,9 +18,22 @@ if (lessons.length) {
   for (const el of lessons) {
     const id = el.dataset.id; if (!done[id]) continue; count++;
     const n = Math.min(3, Math.max(1, Math.round(stars[id]) || 1)), note = document.createElement('p'); note.className = 'yours';
-    note.textContent = `You have ${n} of 3 stars${Number.isFinite(best[id]) ? `, best time ${time(best[id])}` : ''}.`; $('.txt', el).append(note);
+    note.textContent = `You have ${n} of 3 stars${Number.isFinite(best[id]) ? `, best time ${time(best[id])}` : ''}.`; $('.txt', el).append(note); el.classList.add('complete');
   }
   const next = lessons.find(el => !done[el.dataset.id]), go = $('.lead .btn');
+  if (count) {
+    const progress = elProgress();
+    $('.lead').append(progress);
+    if (!next) { go.href = $('a.go', lessons[0]).href; go.textContent = 'Repeat lesson 1'; }
+  }
+  function elProgress() {
+    const group = document.createElement('div'), track = document.createElement('progress');
+    group.className = 'course-score';
+    track.value = count; track.max = lessons.length;
+    track.setAttribute('aria-label', 'Course completion');
+    group.append(track, document.createTextNode(count + ' of ' + lessons.length + ' complete'));
+    return group;
+  }
   if (count && next) { go.href = $('a.go', next).href; go.textContent = `Carry on with lesson ${next.id.split('-')[1]}`; }
 }
 
@@ -40,4 +53,16 @@ if (check) {
     const touch = navigator.maxTouchPoints > 0, keys = matchMedia('(any-hover:hover)').matches; row('hands', 'yes', touch && keys ? 'Keyboard, mouse or the two sticks on the screen.' : touch ? 'Two sticks on the screen.' : 'Keyboard and mouse.'); check.classList.add('ran');
   }, { rootMargin: '200px' }).observe(check);
   addEventListener('gamepadconnected', pad); addEventListener('gamepaddisconnected', pad);
+}
+
+// Keep every guide in the HTML. Narrow the shelf only in response to a choice.
+const shelf = $('.library');
+if (shelf) {
+  const group = $('.topics', shelf), tabs = $$('button', group), books = $$('.reading li', shelf);
+  const kinds = shelf.dataset.kinds.split('|');
+  group.hidden = false;
+  tabs.forEach((tab,i) => tab.onclick = () => {
+    tabs.forEach(b => b.setAttribute('aria-pressed', String(b === tab)));
+    books.forEach((item,j) => item.hidden = i !== 0 && kinds[j] !== tab.textContent);
+  });
 }

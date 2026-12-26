@@ -1,7 +1,7 @@
 # The offline file and how to use it. Size and checksum come from the file itself, so they are right after every build.
 import hashlib
 from pages import page, BASE, SITE, DOCS, REPO
-from layout import intro, table, qa, app, button, note, app_ld, OFFLINE, key
+from layout import intro, ICON, table, qa, app, button, note, app_ld, OFFLINE, key
 from facts import COUNT
 from guide_kit import steps, related, live, TODAY
 
@@ -33,7 +33,7 @@ def download(p):
     ('Save the file', 'Press the download button. If the browser asks whether to keep an HTML file, choose to keep it.'),
     ('Put it where you will find it', 'The desktop is fine. You can also copy it to a USB stick and take it to another computer.'),
     ('Double-click it', 'It opens in your default browser. If it opens in a text editor instead, right-click it, choose Open with, and pick Chrome or Edge.'),
-    ('Fly', f'Hold {key("T")} to take off. Press {key("Esc")} for the menu, the lessons and the settings.')])}
+    ('Fly', f'Choose <strong>Start guided flight</strong>. Hold {key("T")} for one second to take off, then follow the instructions on screen. Press {key("Esc")} to open the menu.')])}
 <p>On a Chromebook, open the file from the Files app. We have not been able to test that ourselves, so tell us if it does not work.</p>
 <h2 id="phone">On a phone or tablet</h2>
 <p>Use the <a href="{app()}">version on this site</a>. It is the same simulator with two sticks on the glass. Phones often show a saved HTML file as a preview, where it cannot run.</p>
@@ -56,6 +56,6 @@ def download(p):
 <h2 id="changes">What changed</h2>
 <p>Every change is listed with its date in the <a href="{REPO}/commits/main" rel="noopener">history on GitHub</a>.</p>
 {note('Unofficial. Not made or endorsed by DJI.')}'''
-    return (intro('Download the simulator and fly offline', f'This is a free Mavic 3 simulator in one HTML file of {size / 1e6:.1f} MB. Save it, open it in your browser and fly without internet, without an installer and without an account.',
-                  f'<a class="btn" href="{BASE}{OFFLINE}" download>Download, {size / 1e6:.1f} MB</a>' + button('Or fly it online now', app(fly='coach'), 'more'), 'place-lake')
+    return (intro('Fly offline', 'Save all 16 lessons and three flying locations in a single HTML file. Open the file in your browser whenever you want to practise.',
+                  f'<a class="btn" href="{BASE}{OFFLINE}" download>{ICON["download"]}<span>Download · {size / 1e6:.1f} MB</span></a>' + button('Fly online', app(), 'more'), 'place-lake')
             + f'<div class="wrap doc"><div class="prose">{body}</div></div>' + related('lessons/', 'rc-n1-simulator/', 'guides/drone-maneuvers/') + live())

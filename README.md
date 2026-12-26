@@ -22,7 +22,11 @@
 |---|---|---|
 | ![Flight practice at the airfield](docs/assets/media/place-valley-800.webp) | ![Looking down a city street at dusk](docs/assets/media/place-city-800.webp) | ![The lakeshore in evening light](docs/assets/media/place-lake-800.webp) |
 
-[Read the flight guides](https://razee4315.github.io/mavic3-flight-trainer/guides/) · [See how the 3D models were made](https://razee4315.github.io/mavic3-flight-trainer/how-it-was-made/)
+[Explore the 3D model](https://razee4315.github.io/mavic3-flight-trainer/#inside) · [Read the flight guides](https://razee4315.github.io/mavic3-flight-trainer/guides/) · [See how the 3D models were made](https://razee4315.github.io/mavic3-flight-trainer/how-it-was-made/)
+
+## Your first flight
+
+Open the [simulator](https://razee4315.github.io/mavic3-flight-trainer/app/) and select **Start guided flight**. Hold **T** or the on-screen **Takeoff** button for one second. The coach will guide you through hovering, flying through a ring and landing. Open **Menu** to resume a flight, choose a lesson or fly on your own.
 
 ## Run this copy
 
@@ -116,7 +120,7 @@ Choose **Start first flight** for a guided takeoff, hover, ring and landing, or 
 | `site/drill_plans.py`, `docs/assets/guides.js` | The twelve drills as numbers and drawings, and the script that flies them on the page, runs the stick mode demo and shows connected controllers |
 | `site/make_extras.py` | Makes the printed cheat sheet and the share pictures of the guides. Run it by hand after changing a drill or a picture; needs Playwright |
 | `site/how_it_was_made.py`, `site/first_flight.py`, `site/cinematic.py` | The studio, the first flight guide and the filmed maneuvers |
-| `site/media.py`, `site/lesson_maps.py` | Every picture and clip with size, alt text and camera, and the flight paths drawn over the aerial maps |
+| `site/media.py`, `site/lesson_maps.py` | Simulator media, camera settings and flight paths drawn over aerial maps |
 | `site/maneuvers.py` | Animated lesson diagrams shared by the simulator and the website |
 | `docs/` | Generated GitHub Pages site: the website, `docs/app/` (a light page plus stamped files) and `docs/download/` (the offline file) |
 | `tests/smoke.py` | Browser tests that fly the built trainer offline in Chrome |

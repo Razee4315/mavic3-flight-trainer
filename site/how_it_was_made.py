@@ -120,17 +120,18 @@ def body(p):
         if f.stat().st_size != REMOTE_BYTES['packed']: print(f'how-it-was-made: {f.name} has {f.stat().st_size} bytes, the page says {REMOTE_BYTES["packed"]}. Update REMOTE and REMOTE_BYTES')
     if shipped('drone') and not DRONE: print('how-it-was-made: the drone has shipped. Fill in DRONE')
 
-    top = (compare('made-before-front', 'made-after-front', 'Old', 'New', 'Share of the picture that shows the old drone, in percent', 'The same place, the same time of day and the same camera, in the old and in the new simulator. Drag the line.', True) if both else
-           compare('made-remote-old', 'made-remote-finished', 'Old', 'New', 'Share of the picture that shows the old remote, in percent', 'The old and the new remote from one camera, under one light. Drag the line.', True, '(min-width: 1500px) 760px, (min-width: 1000px) 54vw, 92vw'))
-    words = intro('How we built our 3D Mavic 3 and its remote',
-                 'We took the sizes DJI publishes, modelled every part in full detail, and then cut the models down until a web browser could draw them. Every picture here is our own, and every number comes from our logs or from DJI\'s published specifications.',
-                 button('Fly it now', app(fly='coach')))
-    out = [f'{words}<div class="wrap">{top}</div>' if both else f'<div class="wrap opening">{words}<div>{top}</div></div>',
+    top = compare('made-drone-wire', 'made-drone-finished', 'Wireframe', 'Finished',
+                  'Share of the aircraft shown as a wireframe, in percent',
+                  'One model, before and after applying materials.', True, '(min-width: 1500px) 760px, (min-width: 1000px) 51vw, 92vw')
+    words = intro('Building the Mavic 3',
+                 'Drag the divider to see the mesh under the surface. Here’s how we shaped the aircraft, built a working remote and made both run in a browser.',
+                 button('Explore the build', '#wrong') + button('Start flying', app(), 'more'))
+    out = [f'<div class="wrap opening">{words}<div>{top}</div></div>',
            flight_bar(p, [('wrong', 'Why'), ('measure', 'Measuring'), ('shape', 'Shaping'), ('wire', 'Wireframe'), ('apart', 'Parts'), ('smaller', 'Making it light'), ('speed', 'Speed')], 'How it was made')]
 
-    out.append(part('wrong', 'What was wrong with the first ones',
-        f"""<p>The first drone was put together from simple shapes in code. The flying was fine, the shape was not. The motors sat too far forward, so the rear arms never swept back the way they should. The body was a long, smooth egg on four tall table legs.</p>
-<p>The first remote had the right buttons in the wrong places. We moved the sticks {STICKS_MOVED} mm up into the top corners, put the main buttons in one row below them, made them black, and laid the phone flat. That matters in a trainer: your thumbs learn where things are.</p>""",
+    out.append(part('wrong', 'Why we rebuilt the models',
+        f"""<p>We built the first drone from simple shapes in code. The motors sat too far forward, so the rear arms couldn’t sweep back. The legs were too tall and the body was too round.</p>
+<p>The first remote had the right buttons in the wrong places. We moved the sticks {STICKS_MOVED} mm up into the top corners, put the main buttons in one row below them, made them black, and laid the phone flat. We wanted pilots to find the buttons by feel.</p>""",
         drawings() + (compare('made-drone-old', 'made-drone-finished', 'Old', 'New', 'Share of the picture that shows the old drone, in percent', 'The old and new models from a similar angle under studio light.') if ready('made-drone-finished') and both else '')))
 
     out.append(part('measure', 'Measuring',
@@ -143,18 +144,18 @@ def body(p):
              ('made-step-3', f'The shell at the eleventh pass, built from {BODY_PARTS} parts including vents and glass.'),
              ('made-step-4', 'A status light: small lamps behind a smoked window.'),
              ('made-step-5', 'A corner of the camera. The seam is a real gap between two shells, and the plastic has a grain.')]
-    out.append(part('shape', 'From a block to a body',
-        f"""<p>Nothing was drawn with a mouse. Each part is described by a Python script, and Blender builds it. The large shells start as a rule that says how far any point in space is from the surface. The computer then wraps a mesh around that rule.</p>
-<p>It sounds roundabout, but it makes changes cheap. We could soften one edge, cut a slot or widen a seam, run the script again, and compare. The body took {ROUNDS['body']} rounds, the arms {ROUNDS['arms']}, the camera {ROUNDS['camera']} and the remote {ROUNDS['remote']}.</p>""",
+    out.append(part('shape', 'Shaping the shell',
+        f"""<p>We wrote Python scripts that build each part in Blender. The large shells start as a rule that says how far any point in space is from the surface. The computer then wraps a mesh around that rule.</p>
+<p>That let us test one change at a time. We could soften one edge, cut a slot or widen a seam, run the script again, and compare. The body took {ROUNDS['body']} rounds, the arms {ROUNDS['arms']}, the camera {ROUNDS['camera']} and the remote {ROUNDS['remote']}.</p>""",
         '<ol class="stages">' + ''.join(f'<li>{media.picture(k, "(min-width: 1500px) 670px, (min-width: 821px) 45vw, 92vw" if i > 2 else "(min-width: 1500px) 442px, (min-width: 821px) 30vw, 92vw")}<p>{t}</p></li>' for i, (k, t) in enumerate(steps)) + '</ol>'))
 
     which = 'drone' if drone else 'remote'
     count = (DRONE or (0, 0))[1] if drone else REMOTE[1]
     more = compare('made-remote-wire', 'made-remote-finished', 'Wireframe', 'Finished', 'Share of the picture that shows the wireframe of the remote, in percent', 'The remote. The flat face needs only a few large triangles. The round edges and the sticks need many small ones.') if drone else ''
     out.append(part('wire', 'Under the surface',
-        f"""<p>This is the model the simulator loads. The export stores {n(count)} triangles across the model’s levels of detail. The colours, the shine and the soft shadows lie on top like a wrapper.</p>
+        f"""<p>This is the model the simulator loads. The export stores {n(count)} triangles across the model’s levels of detail. The surface textures supply colour, shine and soft shadows.</p>
 <p>Where a surface is flat, a few large triangles are enough. Where it curves, there are many small ones, because that is where your eye would notice a corner.</p>""",
-        compare(f'made-{which}-wire', f'made-{which}-finished', 'Wireframe', 'Finished', f'Share of the picture that shows the wireframe of the {which}, in percent', f'The {which} from one camera: its triangles on the left, the finished surface on the right.') + more, 'dark'))
+        compare(f'made-{which}-wire', f'made-{which}-clay', 'Wireframe', 'Clay', f'Share of the picture showing the wireframe of the {which}, in percent', 'The bare mesh and a matte grey render reveal the shape of the panels.') + more, 'dark'))
 
     out.append(part('light', 'Materials and light',
         f"""<p>Light falls differently on each grey surface. We mixed {MATERIALS} materials for the drone, each with its own colour, shine and grain. Look at the darker tail, the bare metal under the belly and the coated glass.</p>
@@ -165,7 +166,7 @@ def body(p):
         <figure>{media.picture("made-rotor","(min-width: 1500px) 670px, (min-width: 821px) 45vw, 92vw")}<figcaption>The two screws sit at the blade roots. In the simulator the propeller spins around the tilted motor shaft, while the landing leg stays fixed to the arm.</figcaption></figure></div>'''))
 
     marks = ''.join(f'<span style="left:{x * 100:.1f}%;top:{y * 100:.1f}%" aria-hidden="true">{i}</span>' for i, (_, (x, y), _) in enumerate(PARTS, 1))
-    out.append(part('apart', 'Pulled apart',
+    out.append(part('apart', 'Inside the remote',
         '<p>Every control of the real remote is a separate piece here, so it can move in the simulator too. The coach in lesson 1 points at each one, and you try it.</p>' + practise((1, 'Try every control in lesson 1')),
         f'<div class="apart"><figure>{media.picture("made-remote-apart", "(min-width: 1500px) 770px, (min-width: 821px) 53vw, 92vw")}{marks}</figure><ol>' + ''.join(f'<li><strong>{a}.</strong> {t}</li>' for a, _, t in PARTS) + '</ol></div>'
         + (f'<figure>{media.picture("made-drone-apart", sizes)}<figcaption>The drone with its arms, rotors, camera and gimbal separated.</figcaption></figure>' if ready('made-drone-apart') else '')))
@@ -181,7 +182,12 @@ def body(p):
             + ''.join(f'<tr><th scope="row">{a}</th><td><i aria-hidden="true">{f"<u style={chr(34)}width:{(v - w) / most * 100:.1f}%{chr(34)}></u><u style={chr(34)}width:{w / most * 100:.1f}%{chr(34)}></u>" if w else f"<u style={chr(34)}width:{v / most * 100:.1f}%{chr(34)}></u>"}</i></td><td class="num">{v} ms</td></tr>' for a, v, w in FRAME) + '</tbody></table>')
     head, lines = ('Quality', 'Old simulator', 'New renderer, test build'), SPEED
     if SPEED_FINAL: head, lines = (*head, 'Finished'), [(*r, SPEED_FINAL[r[0]]) for r in SPEED]
-    out.append(part('speed', 'Running on a weak laptop',
+    if both:
+        out.append(part('field-test', 'Back on the airfield',
+            '<p>We put the two versions in the same spot above the training field. Drag the divider to compare the proportions and the way the two scenes catch the light.</p>',
+            compare('made-before-front', 'made-after-front', 'First build', 'Current model',
+                    'Share of the picture showing the first build, in percent', 'Both versions use the same camera and location.')))
+    out.append(part('speed', 'Testing on a laptop',
         """<p>We test on a laptop with Intel HD Graphics 630, the graphics part built into its processor. A smooth 60 pictures a second leaves 16.7 milliseconds for each one. The old simulator needed about 30.</p>
 <p>The surprise was the phone on the remote. Copying its small screen to the graphics chip took 4.9 ms, more than drawing the whole remote. One setting, changed in one line, gave that time back.</p>""",
         f'<div class="pair"><div>{bars}<p class="aside">The old simulator at High quality over the airfield. The dark end of the second bar is the phone screen being copied.</p></div>'
@@ -193,7 +199,7 @@ def body(p):
            ('Three.js r160', 'draws everything in the browser. MIT licence.'),                                                             # src/vendor/three.module.min.js
            ('Poly Haven', 'photographs of three skies, asphalt, gravel and pebbles. Public domain (CC0).'),                                # site/photography.md
            ('MakeHuman', 'the starting point for the people in the city and the pilot. Public domain (CC0) parts.'),                       # pad/game/people/blender/setup1.sh, setup2.sh
-           ('An image generator', 'the mountains, the trees and the grass began as pictures from ChatGPT, which we then corrected. The site itself shows no generated photographs.'),   # site/photography.md
+           ('An image generator', 'we used ChatGPT to make the mountain backdrop on the home page and the source images for the mountain and grass textures in the simulator.'),   # site/photography.md
            ('Manrope', 'the typeface. SIL Open Font License.')] + ([AI_LINE] if AI_CREDIT else [])                                        # docs/assets/fonts/manrope.LICENSE
     out.append(part('tools', 'Tools and credits',
         f"""<p>{NAME} is an unofficial student project. It is not made, sponsored or approved by DJI. We left the maker's logos off both models on purpose.</p>

@@ -4,7 +4,7 @@ from layout import article, article_ld, table, qa, practise, button, link, app
 from guide_art import frame, shot, facts, slider, paper
 from flight_guides import MANUAL, HUB, PUBLISHED
 
-H = 'Eight cinematic drone moves and how to fly them'
+H = 'Eight cinematic drone moves'
 SHEET = 'guides/cinematic-drone-moves/cinematic-drone-moves-cheat-sheet.pdf'
 
 
@@ -62,8 +62,20 @@ def moves(p):
             laps = [(f'{r} m', *[f'{v / r * 57.2958:.1f}°, {2 * 3.14159 * r / v:.0f}\u00a0s' for v in (1.5, 3, 5)]) for r in (10, 15, 20, 30)]
             sections.append(('orbit-speed', 'How fast to turn on an orbit', f'''
 <p>There is a simple sum behind a clean orbit. Divide your speed by your distance from the subject, multiply by 57, and you have the turn in degrees each second. Move the sliders to see it.</p>
-<div class="g-demo dark" data-demo="orbit"><div class="g-ranges g-live">{slider('Distance from the subject', 5, 60, 20, ' m')}{slider('Speed sideways', .5, 5, 3, ' m/s', .5)}</div>
-<dl class="g-sum g-read g-n" style="display:flex;justify-content:flex-start;gap:16px 72px;flex-wrap:wrap"><div><dt>Turn</dt><dd>8.6° a second</dd></div><div><dt>One full circle</dt><dd>42 seconds</dd></div></dl></div>
+<div class="g-demo g-orbit" data-demo="orbit">
+<svg viewBox="-150 -138 300 276" role="img" aria-label="Flight path from above. The drone moves sideways and keeps the camera pointed at the subject.">
+<circle class="g-track" r="83"/><path class="g-compass" d="M-121 0H121M0 -121V121"/>
+<g class="g-orbiting">
+<path class="g-field" d="M0 83L-30 0H30Z"/>
+<path class="g-spoke" d="M0 83V0"/>
+<g class="g-orbiter" transform="translate(0 83)">
+<path class="g-indicator" d="M19 0h25m-6-5 6 5-6 5"/>
+<path class="g-aircraft" d="M0-15L10 10 0 6-10 10Z"/>
+</g></g>
+<circle class="g-person" r="6"/><circle class="g-anchor" r="12"/>
+</svg>
+<div class="g-orbit-tools"><div class="g-ranges g-live">{slider('Distance from the subject', 5, 60, 20, ' m')}{slider('Speed sideways', .5, 5, 3, ' m/s', .5)}</div>
+<dl class="g-sum g-read" aria-live="polite"><div><dt>Turn</dt><dd>8.6° a second</dd></div><div><dt>One full circle</dt><dd>42 seconds</dd></div></dl><button class="g-btn g-live" type="button">Fly the orbit</button></div></div>
 {table(('Distance', 'At 1.5 m/s', 'At 3 m/s', 'At 5 m/s'), laps, 'Degrees to turn each second, and the time for one full circle.')}
 <p>Close and fast needs a quick turn, and quick turns look nervous. If an orbit feels rushed, move further out before you slow down.</p>'''))
     sections += [('sheet', 'The cheat sheet', f'''
@@ -76,5 +88,5 @@ def moves(p):
             ('Which move should I learn first?', 'The push in. It needs one stick and teaches you to line up before you move. Learn the orbit last, because both hands work at once.'),
             ('Why is my footage jerky?', 'Usually the sticks are pushed and released too quickly. Take two seconds to reach full speed and two seconds to stop, and use Cine mode.')]))]
     return frame(article(p, H,
-        'Switch to Cine mode, start slower than feels right, and move only one or two sticks at a time. These eight moves cover most of what you see in drone films, and each one below has a clip, a path and the stick positions that made it.',
+        'Play each shot, follow its flight path and watch the sticks move in sync. Try one move at a time, starting with a slow push forward.',
         sections, button('Practise in lesson 13', app(lesson=13)), 'guide-moves', [MANUAL], ['guides/mavic-3-flight-modes/', 'guides/drone-maneuvers/', 'guides/first-drone-flight/']))

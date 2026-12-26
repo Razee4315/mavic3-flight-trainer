@@ -4,7 +4,7 @@ from layout import intro, table, qa, app, button, article_ld, href
 from guide_kit import related, sources, live, MANUAL, TODAY
 from drill_plans import DRILLS, plan, gate, numbers
 
-H1 = '12 drone maneuvers to practise, in order'
+H1 = '12 drone maneuvers'
 SHEET = 'guides/drone-maneuvers/drone-maneuvers-cheat-sheet.pdf'   # made by cheat_sheet.py
 CAA = 'https://regulatorylibrary.caa.co.uk/2019-947/Content/AMC-GM/AMC2%20UAS%20OPEN%20030%202%20b%20UAS.htm'
 
@@ -27,7 +27,7 @@ def drill(n, d):
       schema=lambda p: [article_ld(p, H1, TODAY)])
 def drills(p):
     sheet = DOCS / SHEET
-    pdf = f'<a class="more" href="{BASE}{SHEET}">Print the one-page sheet (PDF, {sheet.stat().st_size / 1000:.0f} kB)</a>' if sheet.is_file() else ''
+    pdf = f'<a class="more" href="{BASE}{SHEET}">Drill sheet (PDF, {sheet.stat().st_size / 1000:.0f} kB)</a>' if sheet.is_file() else ''
     overview = table(('Drill', 'Height and size', 'Sticks in Mode 2', 'You have it when'), [(f'<a href="#drill-{n}">{n}. {d.name}</a>', d.size, d.sticks, d.test) for n, d in enumerate(DRILLS, 1)], label='The twelve drills at a glance')
     body = ''.join(drill(n, d) for n, d in enumerate(DRILLS, 1))
     parts = [
@@ -44,8 +44,8 @@ def drills(p):
     ]
     text = ''.join(f'<section aria-labelledby="{i}"><h2 id="{i}">{t}</h2>{b}</section>' for i, t, b in parts)
     text += sources([('UK Civil Aviation Authority, practical self-training for the A2 category', CAA), ('Mavic 3 user manual v2.3, flight modes on page 14', MANUAL)], p)
-    return (intro(H1, 'Start with a steady hover, then climb, turn and fly a square. After that, face the drone towards you, circle something, and finish with a figure eight and a landing on a small pad. Every drill below has a size, a height, the stick moves and a test, and you can fly each one now.',
-                  button('Fly drill 1', app(lesson=2)) + pdf)
+    return (intro(H1, 'Start with a steady hover and work up to a figure eight. Play a drill to watch the stick movements, then fly it yourself.',
+                  button('Fly drill 1', app(lesson=2)) + pdf, 'airframe-overhead')
             + f'<div class="wrap over"><h2 class="sr">The list</h2>{overview}</div>'
             + f'<section class="wrap drills" aria-labelledby="drills"><h2 id="drills">See your thumbs before you fly</h2><p class="lede">Press the button under a drawing. The drone flies the drill, a little faster than you should, and the two sticks show what your thumbs would do.</p>{body}</section>'
             + f'<div class="wrap doc tight"><div class="prose">{text}</div></div>' + related('guides/mode-1-vs-mode-2/', 'lessons/', 'download/')

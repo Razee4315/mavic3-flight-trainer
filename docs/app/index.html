@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fly the Mavic 3 Simulator Online | Mavic 3 Flight Trainer</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://razee4315.github.io/mavic3-flight-trainer/app/">
 <meta name="description" content="Fly a DJI Mavic 3 in a free 3D simulator. Guided lessons, a busy city, a lake and an alpine airfield, with keyboard, gamepad or touch sticks.">
 <meta property="og:title" content="Fly the Mavic 3 Simulator Online">
@@ -15,84 +15,288 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
 <style>
-/* Shared by the website and the simulator's own launch screen: the font, the accent, the brand and the launch layout. */
+/* Simulator typography and the preflight screen. The offline edition embeds these two fonts. */
 @font-face{font-family:Manrope;src:url(../assets/fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
 /* Arrows and the star, drawn for this project, so key caps look the same on every computer. */
 @font-face{font-family:"Trainer Symbols";src:url(../assets/fonts/trainer-symbols.woff2) format("woff2");unicode-range:U+2190-2193,U+2605}
 :root{
   --flight-font:"Trainer Symbols",Manrope,system-ui,sans-serif;--num-font:var(--flight-font);--key-font:var(--flight-font);
-  --signal:#ff7a1a;--signal-hover:#ff9240;--on-signal:#111416;
-  --night:#0e1113;--snow:#f3f5f6;--mist:#a7b0b6;
-  --edge:clamp(24px,5.2vw,96px);--header-height:clamp(72px,9.4vh,96px)
+  --signal:#1261db;--signal-hover:#084db9;--on-signal:#fff;
+  --night:#101821;--steel:#526171;--snow:#f5f8fb;--rule:#dce3eb;--edge:clamp(20px,3.45vw,76px)
 }
-.flight-brand{display:inline-flex;align-items:center;gap:12px;color:var(--snow);font:700 19px/1.15 var(--flight-font);letter-spacing:-.025em;text-decoration:none;white-space:nowrap}
-.flight-brand img{width:38px;height:auto}
-.flight-brand em{font-style:normal;font-weight:500;opacity:.82}
-.flight-cover{position:relative;isolation:isolate;background:var(--night);color:var(--snow);font:500 16px/1.55 var(--flight-font)}
-.flight-art,.flight-art::after,.flight-art img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.flight-art{overflow:hidden;z-index:-1}
-.flight-art img{object-fit:cover;object-position:61% center}
-.flight-art::after{content:"";background:linear-gradient(90deg,rgba(8,10,12,.86),rgba(8,10,12,.5) 34%,transparent 64%),linear-gradient(rgba(8,10,12,.62),transparent 24%,transparent 64%,rgba(8,10,12,.9))}
-.flight-layout{display:flex;flex-direction:column;min-height:max(640px,100svh);margin-inline:max(var(--edge),calc((100vw - 1540px)/2))}
-.flight-copy{margin-block:auto;padding:44px 0 56px}
-.flight-copy h1{margin:0;color:#fff;font:600 min(6.1vw,11.4vh,112px)/1 var(--flight-font);letter-spacing:-.042em}
-.flight-copy p{max-width:min(38vw,470px);margin:22px 0 0;color:#dfe4e7;font-size:clamp(16px,1.3vw,20px);line-height:1.5;text-wrap:pretty}
-.flight-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:32px}
-.fly-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border:0;border-radius:8px;background:rgba(12,14,16,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;font:600 17px/1.2 var(--flight-font);letter-spacing:-.01em;text-decoration:none;transition:background .16s}
-.fly-button svg{width:20px;height:20px}
-.fly-button:hover{background:rgba(52,60,65,.85)}
-.fly-button.primary{background:var(--signal);color:var(--on-signal);box-shadow:none}
-.fly-button.primary:hover{background:var(--signal-hover)}
-.flight-base{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:clamp(84px,12svh,120px);border-top:1px solid rgba(255,255,255,.16)}
-@media(max-aspect-ratio:17/10) and (min-width:761px){
-  .flight-art img{height:min(100%,55vw);top:46%;transform:translateY(-46%);mask-image:linear-gradient(transparent,#000 13%,#000 82%,transparent);object-position:60% center}
-  .flight-copy h1{font-size:6.1vw}
-}
-@media(max-width:1000px){.flight-copy p{max-width:44vw}.fly-button{min-height:50px;padding:0 20px;font-size:15px}}
-@media(max-width:760px){
-  :root{--header-height:64px}
-  .flight-brand{gap:9px;font-size:17px}.flight-brand img{width:32px}
-  .flight-layout{min-height:100svh}
-  .flight-art img{height:min(58vh,85vw);min-height:285px;object-position:90% center;mask-image:linear-gradient(#000 66%,transparent)}
-  .flight-art::after{background:linear-gradient(rgba(8,10,12,.78),transparent 18%,transparent 28%,var(--night) 55%)}
-  .flight-copy{margin:auto 0 0;padding:clamp(170px,calc(min(58vh,85vw) - 108px),335px) 0 28px}
-  .flight-copy h1{font-size:clamp(40px,12.2vw,68px)}
-  .flight-copy p{max-width:440px;margin-top:14px;font-size:16px}
-  .flight-actions{gap:10px;margin-top:22px}
-  .flight-base{min-height:76px}
-}
-@media(orientation:landscape) and (max-height:560px){
-  :root{--header-height:52px;--edge:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
-  .flight-layout{min-height:100svh}
-  .flight-brand{gap:8px;font-size:15px}.flight-brand img{width:28px}
-  .flight-art img{height:100%;min-height:0;top:0;transform:none;mask-image:none;object-position:60% center}
-  .flight-art::after{background:linear-gradient(90deg,rgba(8,10,12,.88),rgba(8,10,12,.45) 40%,transparent 66%),linear-gradient(rgba(8,10,12,.6),transparent 28%,transparent 66%,rgba(8,10,12,.9))}
-  .flight-copy{margin-block:auto;padding:10px 0}
-  .flight-copy h1{font-size:clamp(30px,10.6svh,52px)}
-  .flight-copy p{max-width:min(45vw,390px);margin-top:10px;font-size:14px;line-height:1.42}
-  .flight-actions{gap:9px;margin-top:14px}
-  .fly-button{min-height:44px;padding:0 16px;font-size:14px;gap:8px}.fly-button svg{width:17px;height:17px}
-  .flight-base{min-height:56px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-/* Tokens, resets and the small parts every screen shares. The font, the accent and the launch layout come
-   from docs/assets/launch.css, which the website uses too. */
+/* The canvas carries right through to takeoff. A matte around the preview frames it while the pilot chooses a flight. */
+#menu{position:absolute;inset:0;z-index:30;overflow:auto;isolation:isolate;color:var(--night);color-scheme:light;touch-action:pan-y}
+#menu b{color:inherit}
+.flight-layout{--window:clamp(18px,1.9vw,42px);--cap:clamp(76px,10vh,104px);
+  display:grid;grid-template-columns:clamp(320px,36vw,620px) minmax(0,1fr);grid-template-rows:auto 1fr auto;
+  grid-template-areas:"brand brand" "actions preview" "prefs preview";padding:var(--st) max(var(--window),var(--sr)) calc(var(--sb) + var(--window)) max(var(--edge),var(--sl));min-height:100%;position:relative}
+.launch-nav{grid-area:brand;display:flex;gap:22px;align-items:center;justify-content:space-between;min-height:var(--cap);padding-right:max(0px,calc(var(--edge) - var(--window)))}
+.flight-brand{display:inline-flex;align-items:center;gap:12px;color:inherit;font:800 clamp(17px,1.38vw,24px)/1.15 var(--flight-font);letter-spacing:-.045em;text-decoration:none;white-space:nowrap}
+.flight-brand img{width:clamp(34px,2.55vw,48px);height:auto;object-fit:contain}
+.flight-brand em{font-style:normal;font-weight:580;letter-spacing:-.035em}
+.flight-brand[href]::before{content:"";width:.38em;height:.38em;border:solid var(--steel);border-width:0 0 1.6px 1.6px;transform:rotate(45deg);margin-right:2px}
+.launch-nav nav{display:flex;align-items:center;gap:clamp(16px,2.35vw,44px)}
+.launch-nav button,.more-flights button{display:inline-flex;align-items:center;gap:9px;min-height:44px;white-space:nowrap;color:inherit;font:640 15px/1.2 var(--flight-font);letter-spacing:-.014em;transition:color var(--quick),background var(--quick)}
+.launch-nav button .i{width:19px;height:19px;stroke-width:1.7}
+.launch-nav .gear{padding:0 17px;border-radius:12px;background:#eff3f7}
+:is(.launch-nav,.more-flights) button:hover:not(:disabled),.flight-brand[href]:hover{color:var(--signal)}
+.launch-nav .gear:hover:not(:disabled){background:#e8f1ff}
+.launch-nav button:disabled,.preferences :disabled,.flight-actions button:disabled{cursor:wait;opacity:.6}
+.flight-copy,.flight-base,.launch-nav{position:relative;z-index:1}
+.flight-copy{grid-area:actions;align-self:center;padding:clamp(20px,3vh,48px) var(--edge) 20px 0}
+.flight-base{grid-area:prefs;padding-right:var(--edge)}
+.flight-actions,.flight-base>*{max-width:480px;margin-inline:auto}
+.flight-copy h1{margin:0;letter-spacing:-.057em;font:750 clamp(36px,3.16vw,56px)/1.08 var(--flight-font);text-wrap:balance}
+.flight-copy p{margin:16px 0 clamp(22px,3vh,36px);color:var(--steel);font:500 clamp(16px,1.24vw,20px)/1.55 var(--flight-font);letter-spacing:-.01em;max-width:39ch;text-wrap:balance}
+.fly-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:clamp(54px,7vh,68px);padding:0 16px;border-radius:14px;background:var(--signal);color:#fff;font:700 clamp(16px,1.18vw,20px)/1.22 var(--flight-font);letter-spacing:-.016em;transition:background var(--quick)}
+.fly-button.primary:hover:not(:disabled){background:var(--signal-hover)}
+.fly-button:not(.primary){background:transparent;color:var(--signal);font-size:14px;min-height:42px}
+.fly-button:not(.primary):hover{background:var(--snow)}
+.fly-button:not(.primary) .i{display:none}
+.fly-button .i{width:18px;height:18px}
+.flight-option{width:100%;display:flex;align-items:center;gap:16px;border-radius:14px;background:var(--snow);box-shadow:inset 0 0 0 1px #dfe5ec;padding:clamp(14px,2.1vh,23px) clamp(15px,1.5vw,26px);margin-top:14px;text-align:left;transition:background var(--quick),box-shadow var(--quick)}
+.flight-option .i:first-child{transform:rotate(34deg);stroke-width:1.6;width:26px;height:26px}
+.flight-option b{display:block;font:720 clamp(16px,1.18vw,20px)/1.2 var(--flight-font);letter-spacing:-.02em}
+.flight-option small,.more-flights small{font:520 14px/1.4 var(--flight-font);color:var(--steel);letter-spacing:0}
+.flight-option small{display:block;margin-top:4px}
+.flight-option .i:last-child,.more-flights .i:last-child{width:18px;height:18px;color:var(--steel)}
+.flight-option .i:last-child{margin-left:auto}
+.flight-option:hover:not(:disabled){background:#eef5ff;box-shadow:inset 0 0 0 1px #aec9f3}
+.flight-option:hover .i{color:var(--signal)}
+.flight-option.primary{background:var(--signal);color:white}
+.flight-option.primary:hover:not(:disabled){background:var(--signal-hover)}
+.flight-option.primary :is(small,.i){color:inherit}
+.more-flights{margin-top:clamp(18px,3.6vh,48px)}
+.more-flights button{display:flex;gap:14px;width:100%;min-height:clamp(50px,7.4vh,70px);font:660 clamp(15px,1.1vw,18px)/1.25 var(--flight-font);border-bottom:1px solid var(--rule)}
+.more-flights .i:first-child{width:21px;height:21px;stroke-width:1.6}
+.more-flights small{margin-left:auto;font-size:13px}
+.preferences,#inputStatus,#inputStatus span,.preferences label{display:flex;align-items:center}
+.preferences,#inputStatus{gap:10px 18px;flex-wrap:wrap;color:var(--steel);font:520 13px/1.4 var(--flight-font)}
+#inputStatus{margin-block:0 4px}
+#inputStatus span{gap:8px}
+#inputStatus .i{width:20px;height:20px}
+#inputStatus .on{color:var(--night);font-weight:650}
+.preferences select{height:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526171' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");appearance:none;background-color:transparent;color:var(--night);box-shadow:none;padding:0 22px 0 7px;background-position:right 0 center;field-sizing:content;font:650 13px/1.2 var(--flight-font)}
+.preferences select:hover{background-color:var(--snow)}
+.preferences option{color:var(--night);background:#fff}
+#preview{grid-area:preview;position:relative;align-self:stretch;min-width:0;min-height:0;border-radius:clamp(18px,2.05vw,36px);box-shadow:0 0 0 200vmax #fff;overflow:hidden;cursor:grab;touch-action:pan-y;color:var(--snow);--pad:clamp(16px,1.8vw,34px)}
+#preview:active{cursor:grabbing}
+#preview button{cursor:pointer}
+#preview:not(.live){background:var(--night)}
+#preview .i{width:18px;height:18px}
+#previewLocation,#tour,#orbitHint,#preview .seg,#calloutText{position:absolute;display:flex;align-items:center;background:rgba(16,24,33,.80);box-shadow:inset 0 0 0 1px #ffffff24;color:white;border-radius:24px;font:620 14px/1.24 var(--flight-font)}
+#previewLocation,#tour,#orbitHint{gap:8px;padding:0 16px;white-space:nowrap;height:44px}
+#previewLocation,#orbitHint{left:var(--pad);pointer-events:none}
+#previewLocation,#tour{top:var(--pad)}
+#tour{right:var(--pad)}
+#tour:hover,#tour[aria-pressed=true]{background:var(--night)}
+#orbitHint,#preview .seg{bottom:var(--pad)}
+#orbitHint{background:var(--hud);box-shadow:none;font-size:13px}
+#orbitHint .i{width:22px;height:22px;filter:drop-shadow(0 0 2px #182333)}
+#preview .seg{right:var(--pad);padding:4px}
+#preview .seg button{min-height:36px;border-radius:22px;color:#fff}
+#preview .seg button[aria-pressed=true]{background:#fff;color:var(--night)}
+#preview .seg button:hover:not([aria-pressed=true]){background:#ffffff24}
+#preview .seg>i{display:none}
+#preview.paused :is(#tour,#orbitHint),#preview:not(.live) :is(#tour,#orbitHint,#previewLocation,#todPick),#preview:has(#partGuide:not([hidden])) :is(#orbitHint,#previewLocation){display:none}
+#preview.paused,#preview:not(.live),#preview:has(#partGuide:not([hidden])){cursor:default}
+#partGuide,#callouts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#callouts path{fill:none;stroke:white;stroke-width:1.5;filter:drop-shadow(0 0 2px #101821)}
+#callouts circle{fill:var(--signal);stroke:white;stroke-width:1.5}
+#calloutText{top:var(--pad);left:var(--pad);padding:5px 0;pointer-events:auto;gap:8px;max-width:calc(100% - 2 * var(--pad) - 164px);border-radius:16px;background:#101821ef}
+#calloutText button{width:42px;height:44px;flex:none}
+#calloutText button:hover{color:#81b7ff}
+#calloutText b{display:block;font-size:15px;line-height:1.4}
+#calloutText span{display:block;font:var(--t-13);color:#dae5f1}
+#prevPart .i{transform:rotate(180deg)}
+.boot-cover{position:absolute;inset:0;display:grid;place-items:center;background:var(--night);cursor:progress;transition:opacity .4s}
+.boot-cover img{position:absolute;width:100%;height:100%;object-fit:cover;opacity:.68}
+#bootStatus{position:relative;text-align:center;max-width:min(380px,90%);padding:16px 21px;margin:0;border-radius:16px;background:#101821ed;color:white;font:var(--t-14)}
+#bootStatus::before{content:"";display:block;width:22px;height:22px;border:2px solid #ffffff40;border-top-color:white;border-radius:50%;margin:0 auto 12px;animation:spool .85s linear infinite}
+@keyframes spool{to{transform:rotate(1turn)}}
+#preview.failed #bootStatus::before,#preview.live .boot-cover{display:none}
+
+/* A compact sidebar for smaller laptops. */
+@media(max-width:1100px){
+ .flight-layout{grid-template-columns:clamp(304px,38vw,400px) minmax(0,1fr)}
+ .launch-nav nav{gap:19px}.launch-nav button{font-size:14px}
+ .launch-nav button:not(.gear) .i,#orbitHint{display:none}
+ #preview .seg{right:50%;transform:translateX(50%);white-space:nowrap}
+ .flight-option{gap:12px}
+ .preferences,#inputStatus{gap:3px 12px;font-size:12px}
+ #inputStatus span{gap:5px}
+}
+@media(max-width:955px),(max-height:660px){
+ .flight-layout{--cap:64px}
+ .flight-copy{padding-block:14px}
+ .flight-copy h1{font-size:clamp(30px,3.6vw,40px)}
+ .flight-copy p{font-size:15px;line-height:1.42;margin:10px 0 18px}
+ .fly-button{min-height:48px}
+ .flight-option{padding:12px;margin-top:10px}
+ .more-flights{margin-top:12px}
+ .more-flights button{min-height:46px}
+ #inputStatus{margin-bottom:0}
+ .launch-nav .gear{padding:0 13px}
+ #tour span{display:none}#tour{width:44px;justify-content:center}
+ #calloutText{gap:0;max-width:calc(100% - 2 * var(--pad) - 54px)}
+}
+@media(max-width:800px){
+  .launch-nav nav{gap:13px}
+  .launch-nav .gear{width:44px;justify-content:center}
+  .gear span{display:none}
+}
+/* On phones the aircraft stays in frame above the controls. */
+@media(max-width:800px) and (orientation:portrait),(max-width:519px){
+  .flight-layout{--gutter:max(20px,5vw);--cap:62px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto minmax(210px,1fr) auto auto auto;
+    grid-template-areas:"brand brand brand brand" "preview preview preview preview" "actions actions actions actions" "links links links links" "prefs prefs prefs prefs";padding:var(--st) var(--sr) calc(8px + var(--sb)) var(--sl)}
+  .launch-nav button{min-height:44px;font-size:14px}
+  .launch-nav,.launch-nav nav{display:contents}
+  .flight-brand,.launch-nav .gear{grid-area:brand;align-self:center;position:relative;z-index:1}
+  .flight-brand{height:var(--cap);margin-left:max(4px,calc(var(--gutter) - 8px));justify-self:start}
+  .launch-nav .gear{justify-self:end;margin-right:max(4px,calc(var(--gutter) - 8px));position:relative;top:auto;right:auto}
+  .launch-nav button:not(.gear){grid-row:4;z-index:1;position:relative;flex-direction:column;justify-content:center;justify-self:stretch;gap:5px;min-height:56px;font-size:13px}
+  .launch-nav button:not(.gear) .i{display:block}
+  .launch-nav [data-panel=controls]{grid-column:1}
+  .launch-nav [data-panel=guide]{grid-column:2}
+  .launch-nav [data-panel=photos]{grid-column:3}
+  .launch-nav [data-panel=about]{grid-column:4}
+  #preview{--pad:12px;border-radius:19px}
+  #previewLocation,#tour{height:38px;padding:0 13px;font-size:13px}
+  #preview .seg{padding:3px}
+  #preview .seg button{font-size:13px;min-height:36px;gap:5px;padding-inline:11px}
+  .flight-copy{padding:clamp(16px,2.7vh,30px) var(--gutter) 8px;text-align:left}
+  .flight-copy h1{font-size:clamp(30px,7.8vw,42px)}
+  .flight-copy p{font-size:15px;margin:10px 0 16px;max-width:none}
+  .flight-option{gap:15px;padding:13px 16px}
+  .flight-option small{font-size:13px}
+  .fly-button{min-height:51px}
+  .more-flights{display:flex;align-items:center;border-bottom:1px solid var(--rule);margin-top:5px}
+  .more-flights button{min-height:52px;gap:9px;border:none;justify-content:center}
+  .more-flights button+button{position:relative}
+  .more-flights button+button::before{content:"";height:18px;position:absolute;left:0;border-left:1px solid var(--rule)}
+  .more-flights .i:last-child,.more-flights small,#inputStatus{display:none}
+  .preferences{justify-content:center}
+}
+@media(max-width:380px){
+  .flight-layout{--gutter:10px}
+  .flight-brand{font-size:16px;gap:8px}.flight-brand img{width:30px}
+  .launch-nav button:not(.gear){font-size:12px}
+  #preview .seg button{padding:0 9px}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:520px){
+  .flight-layout{--cap:52px;--edge:max(18px,3vw);--window:10px;grid-template-columns:clamp(265px,38vw,350px) minmax(0,1fr)}
+  .flight-copy{padding-block:8px}.flight-copy h1{font-size:28px}
+  .flight-copy p{font-size:14px;margin:8px 0 12px;line-height:1.36}
+  .flight-option{padding:9px 12px;gap:8px}
+  .flight-option small{font-size:12px;margin-top:2px}
+  .flight-option .i:first-child{width:22px;height:22px}
+  .fly-button{min-height:44px}.more-flights{display:flex;margin-top:6px}.more-flights button{gap:7px;font-size:14px;justify-content:center;border:0}
+  .more-flights .i:last-child,.more-flights small,#inputStatus,.flight-base{display:none}
+  .launch-nav{gap:8px}
+  .flight-brand{font-size:15px;gap:7px}.flight-brand img{width:29px}
+  .launch-nav button{font-size:13px}
+  .launch-nav nav{gap:clamp(9px,1.65vw,16px)}
+  #preview{--pad:10px}
+  #previewLocation,#tour{height:38px;font-size:12px}
+  #preview .seg button{font-size:12px;padding:0 9px;min-height:35px;gap:5px}
+}
+@media(max-width:360px){
+  .flight-brand{font-size:15px;gap:6px}.flight-brand img{width:28px}
+  .flight-copy p{font-size:14px}
+  .flight-option{padding:11px;gap:10px}
+  .flight-option small{font-size:12px}
+  #preview .seg button{padding-inline:7px}
+  #preview .seg .i{width:16px;height:16px}
+  #calloutText button{width:32px}
+}
+@media(min-width:520px) and (max-width:680px) and (max-height:530px){
+  .flight-brand{font-size:14px;gap:5px}.flight-brand img{width:26px}
+  .launch-nav .gear{width:36px}
+  .launch-nav button{font-size:12px}
+}
+@media(orientation:portrait) and (max-height:750px) and (max-width:800px){
+  .flight-layout{--cap:56px;grid-template-rows:auto minmax(186px,1fr) auto auto auto;padding-bottom:calc(4px + var(--sb))}
+  .flight-copy{padding-block:14px 5px}
+  .flight-copy p{margin-block:8px 12px}
+  .fly-button{min-height:46px}
+  .flight-option{padding-block:10px}
+  .more-flights button{min-height:47px}
+}
+@media(orientation:portrait) and (max-height:680px) and (max-width:800px){
+  .flight-base{display:none}
+  .flight-layout{grid-template-rows:auto minmax(170px,1fr) auto auto auto}
+  .flight-copy h1{font-size:27px}
+  .flight-copy p{font-size:14px}
+  .flight-option{padding:9px 12px}
+  .flight-option .i:first-child{width:21px;height:21px}
+  .flight-option small{margin-top:2px}
+  #preview{--pad:8px}
+  #previewLocation,#tour{height:34px}
+  #preview .seg button{min-height:32px}
+  .launch-nav button:not(.gear){min-height:51px}
+}
+@media(orientation:portrait) and (max-height:600px) and (max-width:800px){
+  .flight-layout{grid-template-rows:auto minmax(158px,1fr) auto auto auto;--cap:52px}
+  .flight-copy{padding-block:10px 2px}
+  .flight-copy p{margin:5px 0 8px;line-height:1.32}
+  .flight-copy h1{font-size:25px}
+  .flight-option{margin-top:6px}
+  .fly-button:not(.primary){min-height:36px}
+  .more-flights{margin-top:0}
+  #calloutText span{font:var(--t-12)}
+  #calloutText b{font-size:13px}
+  #calloutText{padding-block:1px}
+}
+@media(max-height:375px) and (orientation:landscape) and (min-width:520px){
+  .flight-layout{--cap:48px;--window:8px}
+  .flight-option .i:first-child{display:none}
+  .flight-option{margin-top:6px}
+  .fly-button:not(.primary){min-height:34px;font-size:13px}
+  .flight-copy p{font-size:13px}
+  #previewLocation,#tour{padding:0 10px}
+  #preview .seg button{font-size:12px;padding-inline:7px}
+  #calloutText{padding:3px 0}
+  #calloutText b{font-size:13px}
+  #calloutText span{font:var(--t-12)}
+  #calloutText button{width:30px}
+
+  .flight-copy h1{font-size:25px}
+  .flight-copy p{margin:6px 0 9px}
+  .flight-option small{font-size:12px}
+  .flight-copy{padding-block:2px}
+  .more-flights{margin-top:0}
+}
+@media(max-height:340px) and (orientation:landscape) and (min-width:520px){
+  .flight-copy p{line-height:1.25;margin:4px 0 6px}
+  .flight-option{padding-block:7px}
+  .more-flights button{min-height:40px}
+}
+@media(min-width:520px) and (max-width:597px) and (orientation:landscape){
+  .flight-layout{--edge:13px;grid-template-columns:calc(48vw - var(--sl)) minmax(0,1fr)}
+  .launch-nav button{font-size:12px}
+  .launch-nav nav{gap:7px}
+  .flight-brand{font-size:13px;gap:4px}
+  .flight-brand img{width:22px}
+  #preview .seg button{padding-inline:6px}
+  #preview .seg .i{width:15px;height:15px}
+}
+@media(prefers-reduced-motion:reduce){#bootStatus::before{display:none}}
+
 :root{
   color-scheme:dark;
-  /* graphite, five steps, no blue in it */
-  --g-0:#0a0d0e;--g-1:#0e1113;--g-2:#181d20;--g-3:#22282c;--g-4:#343c41;
-  --ink:#f3f5f6;--ink-2:#c5cdd2;--ink-3:#a7b0b6;
+  /* The instruments use a dark scale. Menus invert it on white. */
+  --g-0:#09121b;--g-1:#101821;--g-2:#1b2836;--g-3:#263749;--g-4:#3b4b5d;
+  --ink:#f5f8fb;--ink-2:#d6e1ee;--ink-3:#b8c9dd;
   --line:rgba(255,255,255,.12);--edge-in:inset 0 0 0 1px rgba(255,255,255,.10);
   /* Over the picture: flat fills. A blur here would be worked out again on every frame. */
-  --hud:rgba(12,14,16,.62);--hud-hover:rgba(38,43,48,.88);--flight-card:rgba(14,17,20,.90);
-  /* Meaning. --signal (orange) is "do this now" and appears once per screen. */
-  --warn:#ffc83d;--red:#ff5a5f;--red-fill:#d92d34;--red-deep:#8f1d22;--green:#3ddc84;--cyan:#46c8ff;
+  --hud:rgba(11,22,34,.80);--hud-hover:rgba(24,44,68,.95);--flight-card:rgba(12,23,36,.94);
+  /* Light blue on graphite for the current step. Amber and red stay reserved for warnings. */
+  --current:#78b6ff;--warn:#ffc83d;--red:#ff5a5f;--red-fill:#d92d34;--red-deep:#8f1d22;--green:#3ddc84;--cyan:#78d5ff;
   /* type: 12 13 14 15 17 20 26 */
   --t-12:600 12px/16px var(--flight-font);--t-13:500 13px/18px var(--flight-font);--t-14:600 14px/20px var(--flight-font);
   --t-15:500 15px/22px var(--flight-font);--t-17:700 17px/22px var(--flight-font);--t-20:700 20px/24px var(--flight-font);--t-26:700 26px/30px var(--flight-font);
-  /* corners: keys 5, controls 8, flight cards 14, sheets 18 */
-  --r-1:5px;--r-2:8px;--r-3:14px;--r-4:18px;
+  --r-1:5px;--r-2:10px;--r-3:14px;--r-4:22px;
   --quick:.16s;--move:.24s;--arrive:.42s;--ease:cubic-bezier(.2,.7,.2,1);--spring:cubic-bezier(.2,1.25,.35,1);
   --sl:max(16px,env(safe-area-inset-left,0px));--sr:max(16px,env(safe-area-inset-right,0px));
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
@@ -103,7 +307,7 @@ body{margin:0;background:var(--g-0);color:var(--ink);font:var(--t-15);overflow:h
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 b{font-weight:600;color:#fff}
-:is(button,select,input,summary,a,.scroll):focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px rgba(0,0,0,.75)}
+:is(button,select,input,summary,a,.scroll):focus-visible{outline:3px solid var(--signal);outline-offset:2px;box-shadow:0 0 0 2px #fff}
 .unseen{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #icons{position:absolute}
 .i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -139,14 +343,14 @@ select{height:40px;padding:0 34px 0 12px;border:0;border-radius:var(--r-2);appea
   background:var(--g-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c5cdd2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 8px center/20px no-repeat}
 option{background:var(--g-2);color:var(--ink)}
 input[type=range]{height:24px;margin:0;appearance:none;background:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
-input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.5)}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--slider-track,rgba(255,255,255,.28))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--slider-track,rgba(255,255,255,.28))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--slider-knob,var(--ink));box-shadow:0 1px 4px #10182152}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--slider-knob,var(--ink));box-shadow:0 1px 4px #10182152}
 input[type=checkbox]{appearance:none;flex:none;position:relative;width:44px;height:26px;margin:0;border-radius:13px;background:var(--g-4);cursor:pointer;transition:background var(--move) var(--ease)}
 input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform var(--move) var(--ease)}
-input[type=checkbox]:checked{background:var(--ink)}
-input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--g-1)}
+input[type=checkbox]:checked{background:var(--signal)}
+input[type=checkbox]:checked::after{transform:translateX(18px)}
 
 /* progress: a thin bar, and one dash per step */
 .fbar{height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
@@ -154,7 +358,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 .dots{display:flex;gap:3px}
 .dots i{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
 .dots i.done:not(.fresh){background:var(--green)}
-.dots i.cur{background:var(--signal)}
+.dots i.cur{background:var(--current)}
 .dots i.fresh::after{content:"";position:absolute;inset:0;background:var(--green);transform-origin:left;animation:grow var(--arrive) var(--ease) both}
 
 @media(max-width:720px),(max-height:530px){:root{--sl:max(10px,env(safe-area-inset-left));--sr:max(10px,env(safe-area-inset-right))}.mini{width:40px;height:40px}}
@@ -175,8 +379,12 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #topbar .i{width:20px;height:20px}
 .top-pill{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:40px;height:40px;border-radius:var(--r-2);color:var(--ink);font:600 13px/1 var(--flight-font);white-space:nowrap;transition:background var(--quick)}
 .top-pill:hover{background:rgba(255,255,255,.14)}
-#btnMenu{margin-left:-10px;margin-right:4px}
-#btnHelp{margin-right:-10px}
+#btnMenu{gap:7px;padding:0 12px;margin-right:6px;background:var(--hud);box-shadow:var(--edge-in)}
+#btnMenu:hover{background:var(--hud-hover)}
+@media(max-width:1100px),(max-height:540px){#btnMenu{padding:0;margin-left:-5px}#btnMenu span{display:none}}
+#btnHelp{margin-right:-6px;gap:6px;padding:0 8px}
+@media(max-width:1199px){#btnHelp span{display:none}}
+@media(max-height:530px) and (min-width:540px){#btnHelp span{display:inline}}
 #btnHudMode{padding:0 12px;margin-left:4px}
 .spacer{flex:1;min-width:0}
 
@@ -184,7 +392,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #modeSeg.s>i{background:var(--warn)}
 #modeSeg.c>i{background:var(--cyan)}
 #modeWrap{display:none;position:relative;flex:none}
-#modeBadge{display:inline-flex;align-items:center;gap:2px;height:38px;padding:0 6px 0 13px;border-radius:var(--r-2);background:rgba(12,14,16,.62);box-shadow:var(--edge-in);font:600 14px/1 var(--flight-font);white-space:nowrap}
+#modeBadge{display:inline-flex;align-items:center;gap:2px;height:38px;padding:0 6px 0 13px;border-radius:var(--r-2);background:var(--hud);box-shadow:var(--edge-in);font:600 14px/1 var(--flight-font);white-space:nowrap}
 #modeBadge:hover{background:var(--hud-hover)}
 #modeBadge.s{color:var(--warn)}
 #modeBadge.c{color:var(--cyan)}
@@ -209,6 +417,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 
 .ind{display:flex;align-items:center;gap:7px;flex:none;height:36px;padding:0 8px;color:var(--ink);font:600 14px/1 var(--num-font);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .ind b{font-weight:inherit}
+#indBat>.i{width:24px;height:24px}
 .ind small{font:600 12px/1 var(--num-font);color:var(--ink-2)}
 #flyTimeBeg{color:var(--ink-2);font:600 13px/1 var(--flight-font)}
 #batPct.low{color:var(--warn)}
@@ -224,7 +433,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 
 /* ---------- the two columns ---------- */
 #deck{position:absolute;inset:0;z-index:13;pointer-events:none}
-#deck::before{content:"";position:absolute;inset:0 0 auto;height:calc(80px + var(--st));z-index:-1;background:linear-gradient(rgba(6,8,10,.8),rgba(6,8,10,.58) 45%,rgba(6,8,10,0))}
+#deck::before{content:"";position:absolute;inset:0 0 auto;height:calc(88px + var(--st));z-index:-1;background:linear-gradient(#07111eee,#07111ea6 48%,#07111e00)}
 #left{position:absolute;left:var(--sl);top:var(--top);bottom:calc(20px + var(--sb));width:var(--card-w);display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 #left>*,#notes>*{pointer-events:auto}
 #left>.fcard{flex:0 1 auto;width:100%;min-height:0}
@@ -233,18 +442,18 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #notes{position:absolute;left:var(--sl);right:var(--sr);top:var(--top);display:flex;flex-direction:column;align-items:center;gap:8px}
 
 /* ---------- flight cards: coach, lesson, time trial ---------- */
-.fcard{position:relative;border-radius:var(--r-3);background:var(--flight-card);box-shadow:var(--edge-in),0 8px 24px rgba(0,0,0,.28)}
+.fcard{position:relative;border-radius:16px;background:var(--flight-card);box-shadow:inset 0 0 0 1px #ffffff22,0 4px 16px #0b192833}
 #coach,#lesson{padding:12px 12px 18px 18px;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
 .fc-top{display:flex;align-items:center;gap:2px}
-.fc-no{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2);font:600 13px/18px var(--flight-font);font-variant-numeric:tabular-nums}
+.fc-no{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a7d0ff;font:670 13px/18px var(--flight-font);font-variant-numeric:tabular-nums}
 #lesson h2{margin:-5px 72px 0 0;color:var(--ink-3);font:var(--t-13)}
 #coach .dots,#lesson .dots{margin:12px 6px 14px 0}
-.fc-title,#lStep .stt{color:#fff;font:var(--t-20);letter-spacing:-.015em;text-wrap:balance}
-.fc-text,#lStep p{margin:6px 6px 0 0;color:#dde2e6;font:var(--t-15)}
+.fc-title,#lStep .stt{color:#fff;font:var(--t-20);letter-spacing:-.025em;text-wrap:balance}
+.fc-text,#lStep p{margin:6px 6px 0 0;color:#e8f0fc;font:var(--t-15)}
 .fcard .fbar{margin:12px 6px 0 0}
 #lBar i{width:100%;transform-origin:left;transform:scaleX(0)}
 #coachBar{transition:width .12s linear}
-#lCscBar{background:var(--signal)}
+#lCscBar{background:var(--current)}
 #lProg{margin-top:10px;color:var(--cyan);font:700 14px/20px var(--flight-font);font-variant-numeric:tabular-nums}
 #lWarn{margin-top:6px;color:var(--warn);font:var(--t-14)}
 #lProg:empty,#lWarn:empty{display:none}
@@ -259,9 +468,9 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #lSticks svg.want{opacity:1}
 #lSticks .o{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.34);stroke-width:1.5;transition:stroke var(--quick)}
 #lSticks .x{stroke:rgba(255,255,255,.15)}
-#lSticks .t{fill:none;stroke:var(--signal);stroke-width:2;opacity:0}
+#lSticks .t{fill:none;stroke:var(--current);stroke-width:2;opacity:0}
 #lSticks .want .t{opacity:1}
-#lSticks .p{fill:var(--signal);opacity:0}
+#lSticks .p{fill:var(--current);opacity:0}
 #lSticks .want .p{animation:push 1.5s var(--ease) infinite}
 #lSticks .k{fill:#fff;stroke:var(--g-0);stroke-width:1.5}
 #lSticks .hit .o{stroke:var(--green)}#lSticks .hit .p{animation:none}#lSticks .hit .k{fill:var(--green)}
@@ -287,10 +496,10 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #raceHud .mini+.mini{margin-left:-16px}
 #raceGap.up b{color:var(--green)}
 #raceGap.down b{color:#ff8a8d}
-#raceBar{position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:2px;background:var(--signal);transform-origin:left;transform:scaleX(0);transition:transform var(--arrive) var(--ease)}
+#raceBar{position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:2px;background:var(--current);transform-origin:left;transform:scaleX(0);transition:transform var(--arrive) var(--ease)}
 #count{position:absolute;inset:0;z-index:24;display:grid;place-items:center;pointer-events:none;color:#fff;font:700 min(38vh,30vw)/1 var(--flight-font);letter-spacing:-.05em;text-shadow:0 10px 60px rgba(0,0,0,.6)}
 #count b{font-weight:inherit;animation:count .95s var(--ease) both}
-#count b.go{color:var(--signal)}
+#count b.go{color:var(--current)}
 
 /* ---------- round flight buttons ---------- */
 .rail{display:flex;z-index:12}
@@ -305,9 +514,9 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 .rb:active{transform:scale(.95)}
 #rightrail .rb{margin-bottom:20px}
 .rb small{position:absolute;top:100%;margin-top:5px;color:#fff;font:var(--t-12);line-height:14px;white-space:nowrap;text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 4px rgba(0,0,0,.9)}
-.rb .prog{position:absolute;inset:-4px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--signal) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}
+.rb .prog{position:absolute;inset:-4px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--current) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}
 .rb.on{background:var(--ink);color:#111416;box-shadow:none}
-.rb.ready-go{background:var(--green);color:#06210f;box-shadow:none}
+.rb.ready-go{background:var(--signal);color:#fff;box-shadow:0 1px 5px #08142450,inset 0 0 0 1px #ffffff42}
 .rb.coach-pulse{animation:coachPulse 1.4s ease-out infinite}
 
 #zoom{display:flex;flex-direction:column;padding:4px;border-radius:24px;background:var(--hud);box-shadow:var(--edge-in)}
@@ -333,11 +542,12 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #navmap{flex:none;width:var(--dial);height:var(--dial);border-radius:50%}
 #tele{display:grid;grid-template-columns:repeat(2,88px);gap:12px;padding-bottom:4px;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 #tele div{white-space:nowrap}
+#tele small,#tele b,#tele u,.tstick span{text-shadow:0 1px 2px #07121f,0 1px 4px #07121f99}
 #tele small{display:block;color:var(--ink-2);font:var(--t-12)}
 #tele b{color:#fff;font:700 var(--num)/1.1 var(--num-font);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
 #tele u{margin-left:3px;color:var(--ink-2);font:600 13px/1 var(--flight-font);text-decoration:none}
 #lblH::before,#lblHS::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--cyan)}
-#lblHS::before{background:var(--signal)}
+#lblHS::before{background:#ffb76e}
 
 /* ---------- messages ---------- */
 #notes>:not(#toasts){max-width:min(620px,100%)}
@@ -354,8 +564,8 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #nudge .btn{flex:none}
 #lift{display:flex;align-items:center;gap:12px;padding:7px 20px 7px 8px;border-radius:28px;color:#fff;font:600 15px/20px var(--flight-font);pointer-events:none}
 #lift.off,.touch-ui #lift{display:none}
-#lift span{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(closest-side,var(--g-1) 84%,transparent 86%),conic-gradient(var(--signal) calc(var(--p,0)*1turn),rgba(255,255,255,.22) 0)}
-#lift span::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px var(--signal);animation:ping 1.8s ease-out infinite}
+#lift span{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(closest-side,var(--g-1) 84%,transparent 86%),conic-gradient(var(--current) calc(var(--p,0)*1turn),rgba(255,255,255,.22) 0)}
+#lift span::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px var(--current);animation:ping 1.8s ease-out infinite}
 #lift b{font:600 16px/1 var(--key-font)}
 #modeCard{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap;justify-content:center;padding:9px 18px;pointer-events:none;color:var(--ink-2);font:var(--t-13);line-height:24px;font-variant-numeric:tabular-nums}
 #modeCard h3{margin:0;color:var(--mc);font:700 16px/24px var(--flight-font);letter-spacing:-.01em}
@@ -376,7 +586,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #pulse{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0}
 #pulse.ok{box-shadow:inset 0 0 130px 12px rgba(61,220,132,.5)}
 #pulse.bad{box-shadow:inset 0 0 170px 26px rgba(217,45,52,.7)}
-#pulse.go{box-shadow:inset 0 0 130px 12px rgba(255,122,26,.5)}
+#pulse.go{box-shadow:inset 0 0 130px 12px rgba(120,182,255,.52)}
 #flash{position:absolute;inset:0;z-index:28;background:#fff;opacity:0;pointer-events:none}
 #pipFrame{position:absolute;right:calc(var(--sr) + 74px);top:var(--top);width:min(280px,24vw);aspect-ratio:16/9;border-radius:var(--r-3);box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 0 3px rgba(0,0,0,.35);pointer-events:none}
 #pipFrame.scope{width:min(236px,19vw);aspect-ratio:1.25}
@@ -395,7 +605,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 .rl.dir{padding:3px}.rl.dir kbd{margin:0}.rl.dir b{display:none;margin:0 5px 0 4px;font-weight:inherit}
 .rl.dir.hl{padding:5px 6px}.rl.dir.hl b,.touch-ui .rl.dir b{display:inline}
 .rl.side .to{display:block;position:absolute;top:50%;width:var(--w);height:1px;background:rgba(255,255,255,.55);transform:rotate(var(--a))}
-.rl.side.hl .to{height:2px;margin-top:-1px;background:var(--signal)}
+.rl.side.hl .to{height:2px;margin-top:-1px;background:var(--current)}
 .rl.side.l .to{left:100%;transform-origin:left}.rl.side.r .to{right:100%;transform-origin:right}
 #rcWrap.lbl-off #rcLabels,.touch-ui #rcLabels kbd,.touch-ui #rcWrap.lbl-clean .rl.stick-hdr{display:none}
 #rcWrap.lbl-clean .rl.btn-chip:not(.hl):not(.hov),#rcWrap.lbl-clean .rl.dir:not(.hl){opacity:0}
@@ -422,8 +632,9 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 #app.touch-ui{--remote-size:min(420px,36vw,46vh)}
 
 /* ---------- touch sticks and tilt ---------- */
-.tstick{position:absolute;bottom:calc(26px + var(--sb));z-index:14;width:var(--stick);aspect-ratio:1;border-radius:50%;background:rgba(12,14,16,.34);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);touch-action:none}
+.tstick{position:absolute;bottom:calc(26px + var(--sb));z-index:14;width:var(--stick);aspect-ratio:1;border-radius:50%;background:rgba(9,24,41,.52);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);touch-action:none}
 .tstick::before{content:"";position:absolute;inset:10%;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)) center/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)) center/1px 100% no-repeat}
+.tstick i::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid #adbdcc}
 .tstick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.45)}
 .tstick span{position:absolute;left:-16px;right:-16px;top:-24px;text-align:center;color:#fff;font:var(--t-12);text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 5px rgba(0,0,0,.9)}
 #touchL{left:calc(var(--sl) + 4px)}#touchR{right:calc(var(--sr) + 4px)}
@@ -491,7 +702,9 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
   #modeMenu{position:fixed;left:var(--sl);top:calc(50px + var(--st));max-width:calc(100vw - 20px)}
   #zoomCycle{display:grid}
   #status{flex:0 1 auto;margin-left:2px;padding:0 8px;gap:8px}
-  #btnMenu{margin-right:0}
+  #btnMenu{margin-right:0;gap:5px;padding:0 8px}
+  #btnMenu span{display:inline}
+  #indBat{padding-inline:4px}
   #left{display:contents}
   #leftrail{position:absolute;left:var(--sl);flex-direction:column;gap:12px;padding:0}
   #leftrail::before{content:"";position:absolute;inset:-40px -50px -40px calc(0px - var(--sl));z-index:-1;pointer-events:none;background:radial-gradient(ellipse 100% 50% at 0 50%,rgba(6,8,10,.62),rgba(6,8,10,.45) 45%,rgba(6,8,10,0))}
@@ -580,106 +793,101 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
   #app:not(.touch-ui) #tele{grid-template-columns:repeat(2,auto)}
 }
 @media(max-height:350px){.tstick span{display:none}}
-@media(max-width:370px){#indBat .i{display:none}}
-/* Launch screen, flight school, place picker, results and the information sheets. Nothing moves behind these, so depth is allowed here. */
-
-/* ---------- launch screen ---------- */
-#menu{position:absolute;inset:0;z-index:30;overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,rgba(8,10,12,.84),rgba(8,10,12,.5) 34%,transparent 64%),linear-gradient(rgba(8,10,12,.62),transparent 24%,transparent 66%,rgba(8,10,12,.88))}
-#menu .flight-layout{padding:var(--st) 0 var(--sb)}
-.launch-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:var(--header-height);border-bottom:1px solid rgba(255,255,255,.16)}
-.launch-nav nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,36px)}
-.launch-nav button{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font:600 15px/1 var(--flight-font);white-space:nowrap}
-.launch-nav nav>button:not(.gear){position:relative}
-.launch-nav nav>button:not(.gear)::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform var(--move) var(--ease)}
-.launch-nav nav>button:hover::after{transform:none}
-.launch-nav .gear{padding:0 14px 0 12px;border-radius:var(--r-2);background:rgba(12,14,16,.5);box-shadow:var(--edge-in);transition:background var(--quick)}
-.launch-nav .gear:hover{background:var(--g-3)}
-.launch-nav .i{width:20px;height:20px}
-.launch-nav button:disabled,.preferences :disabled{opacity:.5;cursor:progress}
-#menu .flight-actions button:disabled{opacity:.6;cursor:wait}
-#menu .fly-button .i{width:18px;height:18px}
-#menu .fly-button:not(.primary) .i{display:none}
-.text-button{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 12px;color:#fff;font:600 16px/1 var(--flight-font);text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:5px;text-shadow:0 1px 8px rgba(0,0,0,.5);transition:text-decoration-color var(--quick)}
-.text-button:hover{text-decoration-color:#fff}
-.text-button .i{width:20px;height:20px}
-#menu #bootStatus{margin-top:18px;color:var(--ink);font:var(--t-15)}
-.preferences{display:flex;align-items:center;gap:8px 24px}
-.preferences label{display:flex;align-items:center;gap:0;color:var(--ink-3);font:var(--t-14)}
-.preferences select{width:auto;field-sizing:content;height:44px;padding:0 26px 0 8px;background-color:transparent;background-position:right 2px center;box-shadow:none;font-weight:600}
-.preferences select:hover{background-color:rgba(255,255,255,.08)}
-#courseCount{min-height:44px;color:var(--ink);font:var(--t-14);text-align:left;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:5px}
-#courseCount:hover{text-decoration-color:currentColor}
-#inputStatus{display:flex;gap:18px;margin:0;color:var(--ink-3);font:var(--t-13);white-space:nowrap}
-#inputStatus span{display:inline-flex;align-items:center;gap:7px;opacity:.75}
-#inputStatus span.on{opacity:1;color:var(--ink)}
-#inputStatus .i{width:20px;height:20px}
-/* a line and a name for each part of the aircraft */
-#callouts{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-#callouts path{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:var(--o,1)}
-#callouts circle{fill:var(--signal);stroke:#fff;stroke-width:1.5}
-#calloutText{position:absolute;left:0;top:0;width:max-content;max-width:300px;padding:9px 14px 10px;border-radius:var(--r-2);background:var(--flight-card);pointer-events:none;will-change:transform}
-#calloutText b{display:block;font:700 16px/20px var(--flight-font)}
-#calloutText span{color:var(--ink-2);font:var(--t-13)}
-
-/* ---------- surfaces ---------- */
-.overlay{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:calc(16px + var(--st)) var(--sr) calc(16px + var(--sb)) var(--sl);background:rgba(6,8,10,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.dlg::backdrop{background:rgba(6,8,10,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.card,.sheet,.dlg{border:0;border-radius:var(--r-4);background:var(--g-1);box-shadow:var(--edge-in),0 32px 80px rgba(0,0,0,.6);color:var(--ink)}
-.dlg{width:min(1120px,94vw);max-width:none;max-height:90svh;padding:0;overflow:hidden}
+/* Keep the Menu label and allow long automatic-flight warnings to use both lines of the top bar. */
+@media(max-width:530px){
+  #modeBadge{padding:0 2px 0 7px;min-width:40px}
+  #status{margin:0;padding:0 4px;gap:5px;font-size:13px}
+  #indBat{gap:4px;padding-inline:2px;font-size:13px}
+  #status.warn,#status.crit{padding-inline:2px;font-size:12px;line-height:14px;letter-spacing:-.025em;white-space:normal;text-align:center;text-wrap:balance}
+  #status.warn i,#status.crit i{display:none}
+}
+@media(max-width:374px){#indBat .i,#btnMenu .i{display:none}}
+/* The preflight menu, lesson map and information sheets share an instrument-light palette. */
+:is(.card,.sheet,.dlg){
+  color-scheme:light;--ink:#101821;--ink-2:#3e4e60;--ink-3:#526171;
+  --g-0:#e8eff8;--g-1:#fff;--g-2:#f5f8fb;--g-3:#eaf0f6;--g-4:#ccd7e4;
+  --line:#dce3eb;--edge-in:inset 0 0 0 1px #dce3eb;--green:#147449;--slider-track:#c8d3df;--slider-knob:var(--signal);
+  border:0;border-radius:var(--r-4);background:var(--g-1);box-shadow:0 24px 75px #0c172e35;color:var(--ink)
+}
+:is(.card,.sheet,.dlg) b{color:inherit}
+.overlay{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:calc(16px + var(--st)) var(--sr) calc(16px + var(--sb)) var(--sl);background:#0a172980;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dlg::backdrop{background:#0a172980;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dlg{width:min(1040px,94vw);max-width:none;max-height:min(90svh,calc(100svh - var(--st) - var(--sb) - 20px));padding:0;overflow:hidden}
 .dlg[open]{display:flex;flex-direction:column}
-.dlg-head{display:flex;align-items:center;gap:14px;flex:none;padding:18px 16px 14px 28px}
-.dlg-head h2,.card h2{margin:0;color:#fff;font:var(--t-26);letter-spacing:-.025em;text-wrap:balance}
+.dlg-head{display:flex;align-items:center;gap:14px;flex:none;padding:18px 20px 18px 30px}
+.dlg-head h2,.card h2{margin:0;color:var(--ink);font:740 clamp(24px,2.25vw,32px)/1.17 var(--flight-font);letter-spacing:-.043em;text-wrap:balance}
 .dlg-head h2{flex:1}
-.scroll{overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--g-4) transparent}
+.dlg-head .icon{border-radius:50%;background:var(--snow);box-shadow:none}
+.dlg-head .icon:hover{background:var(--g-3)}
+#switchGuide{color:var(--signal);background:none;box-shadow:none;padding:0 10px;font-weight:650}
+#switchGuide:hover{background:#edf5ff}
+.control-actions{margin:0 0 26px}
+.scroll,#lessonScroll,#places{overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a3b1c0 transparent;overscroll-behavior:contain}
 .note{max-width:60ch;margin:10px 0 0;color:var(--ink-3);font:var(--t-13)}
-.eyebrow{margin:0 0 4px;color:var(--ink-2);font:var(--t-14)}
+.eyebrow{margin:0 0 8px;color:var(--signal);font:var(--t-14)}
 
 /* ---------- flight school ---------- */
 #courseSum{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font:var(--t-14);font-variant-numeric:tabular-nums}
 #courseSum .i{width:16px;height:16px;margin-left:8px;color:var(--signal)}
-.cbar{flex:none;height:2px;background:rgba(255,255,255,.12)}
-.cbar i{display:block;width:0;height:100%;background:var(--green);transition:width var(--arrive) var(--ease)}
-#lessonScroll{overflow:auto;padding:20px 28px 28px;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--g-4) transparent}
-#lessonList h4{display:flex;align-items:baseline;gap:10px;margin:28px 0 12px;color:#fff;font:var(--t-17);letter-spacing:-.01em}
-#lessonList h4 span{color:var(--ink-3);font:var(--t-13)}
-#lessonList ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.cbar{flex:none;height:3px;background:var(--line)}
+.cbar i{display:block;width:0;height:100%;background:var(--signal);transition:width var(--arrive) var(--ease)}
+#lessonScroll{padding:22px 30px 30px}
+#lessonList h3{display:flex;align-items:baseline;gap:12px;margin:26px 0 12px;font:var(--t-20);letter-spacing:-.025em}
+#lessonList h3:first-child{margin-top:0}
+#lessonList h3 span{color:var(--ink-3);font:var(--t-13);letter-spacing:0}
+#lessonList ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:0;padding:0;list-style:none}
 #lessonList li{display:grid}
-#lessonList button{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:0 8px;border-radius:var(--r-3);background:var(--g-2);overflow:hidden;text-align:left;transition:background var(--quick)}
-#lessonList button:hover,.trial:hover,#placeList button:hover{background:var(--g-3)}
-#lessonList .mv{grid-column:1/3;background:var(--g-0)}
-#lessonList .t{grid-column:1/3;padding:12px 14px 4px;font:600 15px/20px var(--flight-font);text-wrap:balance}
-#lessonList .n{padding:0 0 13px 14px;color:var(--ink-3);font:var(--t-13);font-variant-numeric:tabular-nums}
-#lessonList .ok{display:flex;gap:2px;align-items:center;padding:0 12px 13px 0;color:#fff;font:600 13px/18px var(--flight-font)}
+#lessonList button{display:grid;grid-template-columns:116px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:0 12px;align-items:center;padding:9px 16px 9px 9px;border-radius:14px;background:var(--g-2);text-align:left;transition:background var(--quick)}
+#lessonList button:hover,.trial:hover{background:var(--g-3)}
+#lessonList .mv{grid-column:1;grid-row:1/3;border-radius:9px;background:var(--g-0)}
+#lessonList .t{grid-column:2/4;align-self:end;font:680 16px/1.28 var(--flight-font);letter-spacing:-.02em;text-wrap:balance}
+#lessonList .n{color:var(--ink-3);font:var(--t-13);font-variant-numeric:tabular-nums}
+#lessonList .n,#lessonList .ok{align-self:start;padding-top:5px}
+#lessonList .ok{display:flex;gap:2px;align-items:center;color:var(--signal);font:700 13px/18px var(--flight-font)}
 #lessonList .ok .i{width:15px;height:15px;color:var(--g-4)}
 #lessonList .ok .i.on{color:var(--signal)}
-#lessonList li.next button::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--signal);pointer-events:none}
-.trial{display:grid;grid-template-columns:176px 1fr auto;gap:22px;align-items:center;width:100%;padding:10px 20px 10px 10px;border-radius:var(--r-3);background:var(--g-2);text-align:left;transition:background var(--quick)}
+#lessonList .next button{background:#edf5ff;box-shadow:inset 0 0 0 1.5px var(--signal)}
+#lessonList .next .mv{background:#d9eaff}
+.trial{display:grid;grid-template-columns:116px 1fr auto;gap:22px;align-items:center;width:100%;padding:14px 20px 14px 14px;margin-top:28px;border-radius:var(--r-3);background:var(--g-2);text-align:left;transition:background var(--quick)}
 .trial .mv{border-radius:var(--r-2);background:var(--g-0)}
-.trial b{display:block;color:#fff;font:var(--t-20);letter-spacing:-.015em}
+.trial b{display:block;font:var(--t-20);letter-spacing:-.025em}
 .trial div span{display:block;margin-top:3px;color:var(--ink-2);font:var(--t-15)}
+:is(.dlg,.card) .mv{--mv-line:#7992b0;--mv-hot:#1261db;--mv-cool:#047b7b}
+:is(.dlg,.card) .mv :is(.mv-b,.mv-r){stroke:var(--night)}
+:is(.dlg,.card) .mv :is(.mv-g,.mv-h,.mv-w){stroke:#8aa1b9}
+:is(.dlg,.card) .mv .mv-h{fill:#d1ddea}
 
 /* ---------- where to fly ---------- */
-#places{width:min(1080px,94vw);overflow:auto}
-#placeList{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:4px 28px 0}
-#placeList button{position:relative;display:flex;flex-direction:column;justify-content:end;aspect-ratio:4/5;padding:0 18px 18px;border-radius:var(--r-3);background:var(--g-2);overflow:hidden;text-align:left}
-#placeList img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-#placeList button:hover img{transform:scale(1.04)}
-#placeList button::before{content:"";position:absolute;inset:35% 0 0;z-index:1;background:linear-gradient(transparent,rgba(8,10,12,.9) 72%)}
-#placeList button[aria-pressed=true]::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--ink);pointer-events:none}
-#placeList b,#placeList span{position:relative;z-index:1}
-#placeList b{color:#fff;font:var(--t-20);letter-spacing:-.015em}
-#placeList span{margin-top:4px;color:#e2e6e9;font:var(--t-15)}
-.air{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 30px;padding:20px 28px 24px}
+#places{width:min(1080px,94vw)}
+#placeList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 28px 28px}
+#placeList button{position:relative;display:flex;flex-direction:column;gap:8px;padding:0 0 22px;border-radius:var(--r-3);background:var(--snow);overflow:hidden;text-align:left;transition:background var(--quick)}
+#placeList img{display:block;width:100%;height:auto;aspect-ratio:1.34;object-fit:cover;margin-bottom:10px}
+@media(hover:hover){
+  #placeList button:hover{background:#e9f2ff}
+  #placeList button:hover .i{background:var(--signal);color:white}
+}
+#placeList .i{position:absolute;top:14px;right:14px;width:42px;height:42px;padding:13px;color:var(--night);background:white;border-radius:50%;transition:background var(--quick)}
+#placeList b,#placeList span{margin-inline:19px}
+#placeList b{font:var(--t-20);letter-spacing:-.025em}
+#placeList span{color:var(--steel);font:var(--t-15)}
+.air{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 30px;padding:0 28px 22px}
 .air label{display:flex;align-items:center;gap:14px;font:var(--t-14)}
 .air output{min-width:54px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.air input{width:180px}
+.air input{width:min(180px,18vw);height:36px}
+#todPick2{background:var(--g-3);border-radius:24px;box-shadow:none;padding:4px}
+#todPick2 button{min-height:36px;border-radius:20px;justify-content:center;color:var(--night)}
+#todPick2 button[aria-pressed=true]{color:var(--signal);background:white;box-shadow:0 1px 4px #0f1a2f24}
+#todPick2 button:hover:not([aria-pressed=true]){color:var(--signal)}
+#todPick2>i{display:none}
 
-/* the picture that covers a scene change */
+/* The place photograph covers the short scene change. */
 #loader{position:absolute;inset:0;z-index:60;overflow:hidden;background:var(--g-0)}
-#loader div{position:absolute;inset:0}
-#loader div::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(8,10,12,.82))}
-#loader img{width:100%;height:100%;object-fit:cover}
-#loader b{position:absolute;left:max(var(--edge),var(--sl));bottom:calc(44px + var(--sb));z-index:1;color:#fff;font:600 clamp(36px,5vw,64px)/1 var(--flight-font);letter-spacing:-.04em}
+#loader div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;gap:8px;padding:0 max(var(--edge),var(--sl)) calc(48px + var(--sb))}
+#loader div::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#08121fde)}
+#loader img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#loader span,#loader b{position:relative;z-index:1;color:#fff}
+#loader span{font:var(--t-15)}
+#loader b{font:700 clamp(36px,5vw,64px)/1 var(--flight-font);letter-spacing:-.04em}
 #loader i{position:absolute;left:0;bottom:0;z-index:1;width:100%;height:4px;background:var(--signal);transform-origin:left}
 
 /* ---------- results, the crash card and every question ---------- */
@@ -692,7 +900,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 .stars .on .i{color:var(--signal)}
 .goals{display:grid;margin:0 0 18px;padding:0;list-style:none}
 .goals li{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:9px 0;color:var(--ink-3);font:var(--t-15)}
-.goals li+li{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.goals li+li{box-shadow:inset 0 1px 0 var(--line)}
 .goals li.on{color:var(--ink)}
 .goals .i{width:20px;height:20px;stroke-width:2.2;color:var(--green)}
 .goals li:not(.on) .i{color:var(--ink-3)}
@@ -701,13 +909,23 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 .nextup .mv{border-radius:var(--r-2);background:var(--g-0)}
 .nextup small{color:var(--ink-3);font:var(--t-13)}
 .nextup b{display:block;font:600 15px/20px var(--flight-font)}
-.medal{display:inline-flex;align-items:center;gap:8px;margin-right:8px;color:#fff;font-weight:700}
+.medal{display:inline-flex;align-items:center;gap:8px;margin-right:8px;color:var(--ink);font-weight:700}
 .medal::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--m)}
 
 /* ---------- sheets: controls, settings, field guide, gallery, about ---------- */
-.sheet{display:flex;flex-direction:column;width:min(980px,100%);max-height:100%;overflow:hidden}
+#panel{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.sheet{display:flex;flex-direction:column;width:min(980px,100%);min-height:0;min-width:0;max-height:min(100%,90svh);overflow:hidden;overflow:clip}
+#panel[data-view=about] .sheet{width:min(660px,100%)}
+#panel[data-view=photos]:has(.empty) .sheet{width:min(650px,100%)}
+.sheet select{background-color:white;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526171' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");box-shadow:inset 0 0 0 1px var(--rule)}
+.sheet input[type=checkbox]:not(:checked){background:#98a7b7}
+.sheet .checks li::before,.empty .i{color:var(--signal)}
+.sheet input[type=checkbox]:focus-visible,.sheet select:focus-visible{outline-color:var(--signal)}
+:is(.sheet,.card) kbd{color:var(--ink);background:white;box-shadow:inset 0 0 0 1px #bac5d0,inset 0 -3px 0 #d6dee6}
+#panel .rows .lab b{color:var(--signal)}
+#pBody .rows small{line-height:1.48}
 .sheet .dlg-head{box-shadow:inset 0 -1px 0 var(--line)}
-#pBody{min-height:0;padding:24px 28px 32px;color:var(--ink-2);font:var(--t-15)}
+#pBody{position:relative;min-height:0;padding:24px 28px 32px;color:var(--ink-2);font:var(--t-15)}
 #pBody:focus{outline:none;box-shadow:none}
 #pBody p,#pBody li{max-width:70ch;text-wrap:pretty}
 #pBody b{color:var(--ink)}
@@ -719,16 +937,16 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 .set{display:grid;grid-template-columns:172px minmax(0,1fr);gap:0 36px;align-items:start}
 .set-nav{position:sticky;top:0;display:grid;gap:2px;margin-left:-12px}
 .set-nav button{min-height:40px;padding:0 12px;border-radius:var(--r-2);color:var(--ink-2);font:var(--t-14);text-align:left;transition:background var(--quick)}
-.set-nav button:hover{background:var(--g-2);color:#fff}
-.set-nav button[aria-current=true]{background:var(--g-3);color:#fff}
-#pBody h3{margin:0 0 12px;color:#fff;font:var(--t-20);letter-spacing:-.015em;scroll-margin-top:4px}
-.set h4{margin:22px 0 8px;color:#fff;font:600 15px/22px var(--flight-font)}
+.set-nav button:hover{background:var(--g-2);color:var(--ink)}
+.set-nav button[aria-current=true]{background:#e8f2ff;color:#084db9}
+#pBody h3{margin:0 0 12px;color:var(--ink);font:var(--t-20);letter-spacing:-.015em;scroll-margin-top:4px}
+.set h4{margin:22px 0 8px;color:var(--ink);font:600 15px/22px var(--flight-font)}
 .set section+section{margin-top:40px}
 .set section>p{margin:14px 0 0}
 .set h3+p{margin-top:0!important}
 .rows{padding:0 16px;border-radius:var(--r-3);background:var(--g-2)}
 .rows>label,.rows>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,272px);gap:2px 24px;align-items:center;min-height:56px;padding:12px 0;color:var(--ink);font:var(--t-14)}
-.rows>*+*{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.rows>*+*{box-shadow:inset 0 1px 0 var(--line)}
 .rows .lab{grid-column:1}
 .rows .lab b{margin-left:8px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums}
 .rows small{grid-column:1;color:var(--ink-3);font:var(--t-13)}
@@ -751,23 +969,23 @@ input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--
 .cross span:nth-child(3){grid-area:2/3/3/4;justify-self:start}
 .cross span:nth-child(4){grid-area:3/1/4/4}
 .cross svg{grid-area:2/2/3/3;width:84px;height:84px}
-.cross .ring{fill:var(--g-0);stroke:rgba(255,255,255,.3);stroke-width:1.5}
-.cross .axis{stroke:rgba(255,255,255,.18);stroke-width:1.5}
-.cross .knob{fill:var(--ink)}
+.cross .ring{fill:var(--g-0);stroke:#b5c7dd;stroke-width:1.5}
+.cross .axis{stroke:#b5c7dd;stroke-width:1.5}
+.cross .knob{fill:var(--signal)}
 .gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 28px;margin:0}
-.gloss div{padding:12px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.gloss div{padding:12px 0;box-shadow:inset 0 1px 0 var(--line)}
 .gloss dt{color:var(--ink);font:600 15px/22px var(--flight-font)}
 .gloss dd{margin:2px 0 0;color:var(--ink-2);font:var(--t-13)}
 .tbl{overflow-x:auto;padding:2px 16px;border-radius:var(--r-3);background:var(--g-2)}
 .tbl table{width:100%;min-width:440px;border-collapse:collapse;font:var(--t-13)}
 .tbl :is(th,td){padding:11px 12px 11px 0;text-align:left;vertical-align:top}
-.tbl tr+tr,.tbl thead+tbody{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.tbl tr+tr,.tbl thead+tbody{box-shadow:inset 0 1px 0 var(--line)}
 .tbl th{color:var(--ink-3);font:var(--t-13)}
 .tbl td{color:var(--ink-2);font-variant-numeric:tabular-nums}
 .tbl td:first-child{color:var(--ink);font-weight:600}
 .checks{counter-reset:c;display:grid;gap:0;margin:0!important;padding:0!important;list-style:none}
 .checks li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:12px;margin:0!important;padding:12px 0}
-.checks li+li{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.checks li+li{box-shadow:inset 0 1px 0 var(--line)}
 .checks li::before{content:counter(c);color:var(--ink-3);font:700 17px/22px var(--num-font)}
 details{margin-top:16px;border-radius:var(--r-3);background:var(--g-2);padding:0 16px}
 summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;color:var(--ink);font:var(--t-14);cursor:pointer;list-style:none}
@@ -777,7 +995,7 @@ details[open] summary .i{transform:rotate(180deg)}
 details>div{padding-bottom:18px}
 .axes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
 .axes div{color:var(--ink-2);font:var(--t-12);font-variant-numeric:tabular-nums}
-.axes i{display:block;position:relative;height:6px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.axes i{display:block;position:relative;height:6px;margin-top:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .axes i::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:calc(var(--v,0)*50%);background:var(--ink)}
 .axes i.neg::after{left:auto;right:50%;width:calc(var(--v,0)*-50%)}
 .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px 24px;margin-top:16px}
@@ -790,7 +1008,7 @@ details>div{padding-bottom:18px}
 .gallery :is(img,video){display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .gallery .clip video{object-fit:contain;max-height:52vh}
 .gallery .open{display:block;width:100%;cursor:zoom-in}
-.gallery a{position:absolute;right:8px;top:8px;background:rgba(12,14,16,.72)}
+.gallery a{position:absolute;right:8px;top:8px;background:var(--hud);color:white}
 .big{margin-top:16px}
 .big img{display:block;width:100%;border-radius:var(--r-2)}
 .empty{display:grid;justify-items:center;gap:6px;padding:52px 20px 44px;border-radius:var(--r-3);background:var(--g-2);text-align:center}
@@ -799,46 +1017,30 @@ details>div{padding-bottom:18px}
 .empty p{margin:0;max-width:44ch!important}
 
 /* =========================================================== other window sizes */
-@media(max-width:1180px){#menu .stk{display:none}}
-@media(max-width:1000px){
-  .launch-nav nav{gap:14px}.launch-nav button{font-size:14px}
-  .preferences{gap:8px 16px}#todPick button span,#inputStatus span:not(.on){display:none}
-}
 @media(max-width:760px){
-  #menu{background:linear-gradient(rgba(8,10,12,.76),transparent 18%,transparent 30%,rgba(8,10,12,.84) 50%,rgba(8,10,12,.97) 72%)}
-  #menu .flight-copy{padding-top:clamp(135px,calc(min(58vh,85vw) - 137px),310px)}
-  .launch-nav{flex-wrap:wrap;gap:0;padding:10px 0 4px;position:relative}
-  .launch-nav .flight-brand{min-height:44px}
-  .launch-nav nav{width:100%;gap:6px;justify-content:space-between}
-  .launch-nav .gear{position:absolute;top:10px;right:0;width:44px;padding:0;justify-content:center}
-  .launch-nav .gear span{display:none}
-  #menu .flight-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  #menu .fly-button{min-height:52px;padding:0 10px;font-size:15px;white-space:nowrap}
-  #menu .fly-button.primary{grid-column:1/3;font-size:17px}
-  #menu .text-button{min-height:52px;justify-content:center;font-size:15px}
-  #menu .flight-base{flex-wrap:wrap;padding:12px 0 14px;gap:4px}
-  .preferences{flex-wrap:wrap;width:100%;justify-content:space-between;gap:4px 12px}
-  #todPick button span{display:none}#todPick button{padding:0 14px;min-height:38px}
-  #inputStatus{display:none}
-  #callouts,#calloutText{display:none}
   .dlg-head{padding:12px 10px 10px 16px}.dlg-head h2,.card h2{font-size:22px;line-height:26px}
   .dlg{width:calc(100vw - 20px);max-height:calc(100svh - 24px)}
   #courseSum span{display:none}
+  #panel .dlg-head{gap:6px}
+  #switchGuide{font-size:14px;padding:0 8px}
+  .control-actions .btn{flex:1 1 auto;padding:0 12px}
+  .control-actions{margin-bottom:20px}
   #lessonScroll{padding:14px 14px 20px}
   #lessonList ol{grid-template-columns:1fr;gap:8px}
-  /* a row for each lesson: drawing on the left, name and stars beside it */
-  #lessonList button{grid-template-columns:112px 1fr auto;grid-template-rows:auto auto;align-items:center}
-  #lessonList .mv{grid-column:1;grid-row:1/3}
-  #lessonList .t{grid-column:2/4;align-self:end;padding:8px 12px 2px 12px}
-  #lessonList .n{align-self:start;padding:0 0 8px 12px}
-  #lessonList .ok{align-self:start;padding:0 12px 8px 0}
-  .trial{grid-template-columns:104px 1fr;gap:12px;padding:8px}.trial .btn{display:none}
+  #lessonList button{grid-template-columns:min(24vw,116px) minmax(0,1fr) auto;gap:0 7px;padding:8px}
+  #lessonList .t{font-size:15px}
+  #lessonList .ok .i{width:12px;height:12px}
+  .trial{grid-template-columns:min(24vw,116px) 1fr;gap:12px;padding:8px}.trial .btn{display:none}
   .trial b{font-size:17px;line-height:22px}.trial div span{font-size:13px;line-height:18px}
-  #placeList{grid-template-columns:1fr;gap:8px;padding:2px 14px 0}
-  #placeList button{aspect-ratio:auto;min-height:min(150px,20svh);padding:0 14px 12px}
-  #placeList button::before{inset:0}
-  #placeList span{font:var(--t-13)}
-  .air{padding:14px 14px 18px}.air label{width:100%}.air input{flex:1;width:auto}#todPick2{width:100%}#todPick2 button{flex:1;justify-content:center;min-height:38px}
+  #placeList{grid-template-columns:1fr;gap:10px;padding:0 14px 16px}
+  #placeList button{display:grid;grid-template-rows:1fr 1fr;grid-template-columns:min(27vw,158px) 1fr;align-items:end;gap:4px;padding:0 8px 0 0}
+  #placeList img{grid-row:1/3;margin:0;height:100%;min-height:116px;aspect-ratio:auto}
+  #placeList b,#placeList span{margin:0 8px}#placeList b{padding-top:10px;font-size:18px}
+  #placeList .i{width:32px;height:32px;padding:9px;left:8px;top:8px}
+  #placeList span{font:var(--t-13);align-self:start;padding-bottom:10px}
+  .air{padding:6px 14px 16px}.air label{width:100%}.air input{flex:1;width:auto}
+  #todPick2{width:100%}#todPick2 button{flex:auto;gap:6px;padding:0 6px;font-size:13px}
+  .sticks{grid-template-columns:1fr}
   .card{padding:20px 18px 18px}
   .card .row-btns .btn{flex:1 1 auto}.card .row-btns .primary{flex-basis:100%}
   #pBody{padding:16px 16px 28px}
@@ -851,21 +1053,20 @@ details>div{padding-bottom:18px}
   .cross{grid-template-columns:1fr 56px 1fr;grid-template-rows:auto 56px auto;gap:6px 7px;font-size:12px}.cross svg{width:56px;height:56px}.cross span{flex-wrap:wrap;gap:4px;justify-content:inherit}
   .tbl table{min-width:0}.tbl :is(th,td){padding-right:8px;overflow-wrap:anywhere}
 }
-@media(max-width:375px){.launch-nav button{font-size:13px}#courseSum{display:none}}
+@media(max-width:400px){#courseSum{display:none}}
+@media(max-width:355px){#todPick2 .i{display:none}}
 @media(orientation:landscape) and (max-height:560px){
-  #menu{background:linear-gradient(90deg,rgba(8,10,12,.86),rgba(8,10,12,.5) 40%,transparent 66%),linear-gradient(rgba(8,10,12,.6),transparent 28%,transparent 62%,rgba(8,10,12,.9))}
-  #menu .flight-copy{padding:8px 0}
-  #menu .flight-copy h1{font-size:clamp(28px,10svh,50px)}
-  .launch-nav{flex-wrap:nowrap;padding:0}
-  .launch-nav nav{width:auto;gap:clamp(10px,2vw,19px)}
-  .launch-nav .gear{position:static;width:44px;padding:0;justify-content:center}.gear span,.launch-nav [data-panel=about]{display:none}
-  #menu .flight-actions{display:flex;margin-top:12px}
-  #menu :is(.fly-button,.fly-button.primary,.text-button){min-height:44px;padding:0 14px;font-size:14px}
-  #menu .flight-base{padding:4px 0;flex-wrap:nowrap}
-  .preferences{flex-wrap:nowrap;width:auto}
-  #placeList{grid-template-columns:repeat(3,1fr);padding:0 16px}#placeList button{aspect-ratio:auto;min-height:0;height:calc(100svh - 172px);padding:0 14px 12px}#placeList span{display:none}
+  #placeList{grid-template-columns:repeat(3,1fr);padding:0 16px 16px;gap:10px}
+  #placeList button{display:flex;gap:0;flex-direction:column;align-items:stretch;height:auto;min-height:0;padding:0 0 10px}
+  #placeList b{font-size:16px;line-height:18px;margin:0 10px;padding:9px 0 0}
+  #placeList img{height:clamp(84px,calc(90svh - 172px),196px);min-height:0;margin:0}
+  #placeList .i{width:30px;height:30px;padding:9px;left:auto;top:8px;right:8px}
+  #placeList span{display:none}
   .dlg-head{padding:8px 8px 8px 16px}
-  .air{padding:10px 14px 12px;flex-wrap:nowrap}.air label,#todPick2{width:auto}
+  .air{padding:0 14px 12px;flex-wrap:nowrap;gap:16px}.air label,#todPick2{width:auto}
+  .air input{width:min(15vw,144px)}.air label{gap:8px}
+  #todPick2 button{padding-inline:9px}.air{flex-wrap:wrap}
+  #todPick2 .i{display:none}
 }
 @media(max-height:530px){ /* a phone on its side has room for the result, not for the preview of the next lesson */
   .card{padding:14px 20px 16px}
@@ -874,20 +1075,31 @@ details>div{padding-bottom:18px}
   .goals{margin-bottom:0}.goals li{padding:5px 0}
   .card .row-btns{margin-top:12px}.card .row-btns .primary{flex-basis:auto}
 }
+
+.tbl .colName{display:none}
+@media(max-width:620px){
+  .tbl table{min-width:0}
+  .tbl.fields thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .tbl.fields :is(table,tbody,tr,td){display:block}
+  .tbl.fields thead+tbody{box-shadow:none}
+  .tbl.fields tr{padding:13px 0}
+  .tbl.fields td{padding:0;overflow-wrap:normal}
+  .tbl.fields td:first-child{font:var(--t-14);margin-bottom:6px}
+  .tbl.fields td+td{display:grid;grid-template-columns:min(45%,135px) 1fr;gap:10px;align-items:baseline;margin-top:5px}
+  .tbl .colName{display:block;color:var(--ink-3)}
+}
 /* Movement. 160 ms for a press, 240 ms for a switch, 420 ms for something arriving. One hint moves at a time.
    Only opacity, translate and scale are animated, so nothing here makes the browser lay the page out again. */
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes fadeUp{from{translate:0 14px;opacity:0}}
 @keyframes cardIn{from{translate:0 -10px;opacity:0}}
-@keyframes dropIn{from{translate:0 -48px;opacity:0}}
-@keyframes slideR{from{translate:-56px 0;opacity:0}}
-@keyframes slideL{from{translate:56px 0;opacity:0}}
+@keyframes dropIn{from{translate:0 -8px;opacity:0}}
 @keyframes rcIn{from{translate:0 48px;opacity:0}}
 @keyframes riseIn{from{translate:0 24px;opacity:0;scale:.99}}
 @keyframes stepIn{from{translate:14px 0;opacity:0}}
 @keyframes push{0%{transform:none;opacity:0}18%{opacity:.95}62%{transform:translate(var(--dx),var(--dy));opacity:.95}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 @keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(1.5);opacity:0}}
-@keyframes coachPulse{0%{box-shadow:0 0 0 0 rgba(255,122,26,.8)}70%,100%{box-shadow:0 0 0 14px rgba(255,122,26,0)}}
+@keyframes coachPulse{0%{box-shadow:0 0 0 0 rgba(95,166,255,.9)}70%,100%{box-shadow:0 0 0 14px rgba(95,166,255,0)}}
 @keyframes passGlow{from{box-shadow:0 0 0 0 rgba(61,220,132,.8)}to{box-shadow:0 0 0 20px rgba(61,220,132,0)}}
 @keyframes count{0%{transform:scale(1.7);opacity:0}28%{transform:none;opacity:1}76%{opacity:1}100%{transform:scale(.8);opacity:0}}
 @keyframes starIn{from{transform:scale(0) rotate(-70deg)}}
@@ -896,19 +1108,12 @@ details>div{padding-bottom:18px}
 @keyframes drift{from{transform:scale(1.1)}to{transform:scale(1.02)}}
 
 /* launch screen: in once, out when a flight starts */
-#menu.enter .flight-copy h1 span{display:inline-block;animation:fadeUp .7s var(--ease) both}
-#menu.enter .flight-copy h1 span:last-child{animation-delay:.07s}
-#menu.enter .launch-nav{animation:fadeUp .6s var(--ease) .1s both}
-#menu.enter .flight-copy p{animation:fadeUp .6s var(--ease) .2s both}
-#menu.enter .flight-actions{animation:fadeUp .6s var(--ease) .28s both}
-#menu.enter .flight-base{animation:fadeUp .6s var(--ease) .36s both}
 #menu.leaving[hidden]{display:block!important;pointer-events:none;animation:leave .5s var(--ease) forwards}
 #menu.leaving .flight-copy{animation:copyOut .45s var(--ease) forwards}
 
 /* the instruments arrive together, inside 600 ms */
 #app.hud-in #topbar{animation:dropIn .5s var(--ease) both}
-#app.hud-in #leftrail{animation:slideR .5s var(--ease) both}
-#app.hud-in #rightrail>*{animation:slideL .5s var(--ease) both}
+#app.hud-in :is(#leftrail,#rightrail>*){animation:fadeIn .33s var(--ease) both}
 #app.hud-in #nav{animation:fadeUp .5s var(--ease) .06s both}
 #app.hud-in :is(.fcard,#rcWrap,#keybar){animation:rcIn .5s var(--ease) .06s both}
 #app.hud-in .fcard{animation-name:cardIn}
@@ -926,6 +1131,8 @@ details>div{padding-bottom:18px}
 
 .mv.held *{animation-play-state:paused}
 
+/* Both ends of a navigation between the handbook and the simulator opt in. */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#menu.leaving[hidden]{display:none!important}}
 .mv{display:block;width:100%;height:auto;--mv-line:rgba(255,255,255,.34);--mv-hot:#ff7a1a;--mv-cool:#46c8ff;stroke-linecap:round;stroke-linejoin:round}
 .mv-l{stroke:var(--mv-line);stroke-width:1.3;stroke-dasharray:3 4}.mv-t{stroke:var(--mv-hot);stroke-width:2;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.9}
@@ -941,13 +1148,20 @@ details>div{padding-bottom:18px}
 
 <!-- One icon family: 24 grid, 1.75 line, round ends. Fills only for play, pause and stars. -->
 <svg id="icons" width="0" height="0" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 6 4 2.5 5.2v14C6 18 10 19 12 20.5c2-1.5 6-2.5 9.5-1.3v-14C18 4 14 5 12 6.5v14"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.7"/><path d="m4 18 5-4 2.5 2 5-6 4.5 6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M6 7.8C3.6 8.7 2 10 2 11.9c0 3.3 4.5 5.5 10 5.5s10-2.2 10-5.5c0-1.9-1.8-3.4-4.8-4.3M8.5 14.1 12 17.4l-3.5 3.3"/><path d="m9 8 3-4 3 4-3-1z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><path d="M8.8 9.2a3.2 3.2 0 1 1 5 2.7c-1.2.8-1.8 1.4-1.8 2.6M12 18v.01"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="M8.8 9.2a3.2 3.2 0 1 1 5 2.7c-1.2.8-1.8 1.4-1.8 2.6M12 18v.01"/></symbol>
   <symbol id="i-clean" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="3.5"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3z"/></symbol>
@@ -976,7 +1190,7 @@ details>div{padding-bottom:18px}
   <p id="spoken" class="unseen" role="status"></p>
 
   <header id="topbar">
-    <button id="btnMenu" class="top-pill" aria-label="Open menu" title="Menu (Esc)"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <button id="btnMenu" class="top-pill" aria-label="Open menu" title="Pause and open the flight menu (Esc)"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button>
     <div id="modeWrap">
       <button id="modeBadge" aria-expanded="false" aria-controls="modeMenu" title="Flight mode: Cine, Normal or Sport (1 / 2 / 3)">Normal</button>
       <div id="modeMenu" role="group" aria-label="Flight mode" hidden>
@@ -997,7 +1211,7 @@ details>div{padding-bottom:18px}
     <div class="ind pro-only" id="indGps" title="GPS satellites in use"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l7-7 3 3-7 7zM13 13l4 4M9 15l-3 3M15 9l3-3M17 17a3 3 0 0 0 3-3"/></svg><b id="satN">20</b><span class="bars" id="gpsBars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
     <button id="btnHudMode" class="top-pill" title="Switch between the Beginner and the DJI Fly style display"><span id="hudModeLbl">Beginner</span></button>
     <button id="btnClean" class="top-pill" aria-label="Camera only" title="Camera only (B). Tap the picture or press B to come back."><svg class="i" aria-hidden="true"><use href="#i-clean"/></svg></button>
-    <button id="btnHelp" class="top-pill" aria-label="Controls and help" title="Controls, shortcuts and glossary"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg></button>
+    <button id="btnHelp" class="top-pill" aria-label="Controls and help" title="Controls, shortcuts and field guide"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span></button>
   </header>
 
   <!-- Left column: one card at a time, then the flight buttons and the instruments. They share the height, so they cannot cover each other. -->
@@ -1099,7 +1313,7 @@ details>div{padding-bottom:18px}
   <div id="gimbalScale" style="opacity:0"><div class="track"></div><div class="zero" style="top:22%"></div><div class="knob" id="gKnob"></div><span id="gVal">0°</span></div>
 
   <div id="count" hidden></div>
-  <div id="loader" hidden><div><img alt="" width="720" height="450"><b></b><i></i></div></div>
+  <div id="loader" role="status" hidden><div><img alt="" width="720" height="450"><span>Preparing your flight</span><b></b><i></i></div></div>
   <button id="photoCount" data-panel="photos" hidden></button>
 
   <div id="rcWrap" class="lbl-clean" role="group" aria-label="3D remote. Drag the sticks and press the buttons.">
@@ -1120,59 +1334,78 @@ details>div{padding-bottom:18px}
   <div id="touchR" class="tstick" hidden><span id="tRlbl"></span><i></i></div>
   <div id="flash"></div>
 
-  <div id="menu" class="flight-cover enter">
-    <svg id="callouts" aria-hidden="true"><path pathLength="1"/><circle r="4" opacity="0"/></svg><div id="calloutText" aria-hidden="true"></div>
+  <div id="menu" class="flight-cover">
     <div class="flight-layout">
       <header class="launch-nav">
-        <div class="flight-brand"><img src="../assets/logo.svg" alt=""><span>Mavic 3 <em>Flight Trainer</em></span></div>
+        <a class="flight-brand"><img src="../assets/logo.svg" alt="" width="38" height="32"><span>Mavic 3 <em>Flight Trainer</em></span></a>
         <nav aria-label="Simulator">
-          <button id="btnShowLessons" disabled>Lessons</button>
-          <button data-panel="controls" disabled>Controls</button>
-          <button data-panel="guide" disabled>Field guide</button>
-          <button data-panel="photos" disabled>Gallery</button>
-          <button data-panel="about" disabled>About</button>
+          <button data-panel="controls" disabled><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg>Controls</button>
+          <button data-panel="guide" disabled><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Field guide</button>
+          <button data-panel="photos" disabled><svg class="i" aria-hidden="true"><use href="#i-gallery"/></svg>Gallery</button>
+          <button data-panel="about" disabled><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>About</button>
           <button data-panel="settings" disabled class="gear" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Settings</span></button>
         </nav>
       </header>
-      <section class="flight-copy">
-        <h1><span>Mavic 3</span><br><span>Flight Trainer</span></h1>
-        <p id="launchText">Learn the controls with a guided first flight, or take off on your own.</p>
+      <section class="flight-copy" aria-labelledby="launchTitle">
         <div class="flight-actions">
+          <h1 id="launchTitle">Your first flight</h1>
+          <p id="launchText">Follow four steps to take off, hover, fly through a ring and land.</p>
           <button id="btnResume" class="fly-button primary" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Resume flight</button>
-          <button id="btnStart" class="fly-button primary" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Start first flight</span></button>
-          <button id="btnFree" class="fly-button" disabled>Free flight</button>
-          <button id="btnRace" class="text-button" disabled><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg>Time trial</button>
+          <button id="btnStart" class="fly-button primary" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Start guided flight</span></button>
+          <button id="btnFree" class="flight-option" disabled aria-haspopup="dialog">
+            <svg class="i" aria-hidden="true"><use href="#i-free"/></svg><span><b>Free flight</b><small>Choose a place to fly solo.</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>
+          </button>
+          <div class="more-flights">
+            <button id="btnShowLessons" disabled aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span>Flight school</span><small id="courseCount"></small><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+            <button id="btnRace" disabled><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg><span>Time trial</span><small id="raceBest"></small><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
         </div>
-        <p id="bootStatus" role="status">Loading the simulator…</p>
       </section>
       <div class="flight-base">
-        <div class="preferences">
-          <div id="todPick" class="seg" role="group" aria-label="Time of day"><i></i>
+        <p id="inputStatus"></p>
+        <div class="preferences"><label>Display<select id="hudChoice" disabled><option value="beginner">Beginner</option><option value="pro">Pro</option></select></label>
+          <label class="stk">Sticks<select id="stickChoice" disabled><option value="1">Mode 1</option><option value="2" selected>Mode 2</option><option value="3">Mode 3</option></select></label></div>
+      </div>
+      <section id="preview" aria-label="Aircraft preview">
+        <div class="boot-cover">
+          <img src="files/place-valley.5df11d5549.webp" alt="" width="720" height="450">
+          <p id="bootStatus" role="status">Loading the simulator…</p>
+        </div>
+        <span id="previewLocation"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Alpine airfield</span></span>
+        <button id="tour" disabled aria-label="Aircraft tour" aria-pressed="false" aria-controls="partGuide"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Aircraft tour</span></button>
+        <div id="partGuide" hidden>
+          <svg id="callouts" aria-hidden="true"><path/><circle r="4"/></svg>
+          <div id="calloutText">
+            <button id="prevPart" aria-label="Previous part"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+            <div aria-live="polite"></div>
+            <button id="nextPart" aria-label="Next part"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        <div id="todPick" class="seg" role="group" aria-label="Time of day"><i></i>
             <button data-tod="day"><svg class="i" aria-hidden="true"><use href="#i-day"/></svg><span>Day</span></button>
             <button data-tod="golden"><svg class="i" aria-hidden="true"><use href="#i-golden"/></svg><span>Golden hour</span></button>
             <button data-tod="dusk"><svg class="i" aria-hidden="true"><use href="#i-dusk"/></svg><span>Dusk</span></button></div>
-          <label>Display<select id="hudChoice" disabled><option value="beginner">Beginner</option><option value="pro">Pro</option></select></label>
-          <label class="stk">Sticks<select id="stickChoice" disabled><option value="1">Mode 1</option><option value="2">Mode 2</option><option value="3">Mode 3</option></select></label>
-          <button id="courseCount" type="button" disabled></button>
-        </div>
-        <p id="inputStatus"></p>
-      </div>
+        <span id="orbitHint"><svg class="i" aria-hidden="true"><use href="#i-orbit"/></svg>Drag to rotate</span>
+      </section>
       <dialog id="places" class="dlg" aria-labelledby="placeHeading">
-        <header class="dlg-head"><h2 id="placeHeading">Where do you want to fly?</h2><button class="btn icon" id="closePlaces" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
-        <div id="placeList">
-          <button data-place="valley"><img src="files/place-valley.5df11d5549.webp" alt="" width="720" height="450"><b>Alpine airfield</b><span>Open grass, a village and mountains. The easiest place to start.</span></button>
-          <button data-place="lake"><img src="files/place-lake.1879efcf85.webp" alt="" width="720" height="450"><b>Lakeside</b><span>Skim the water and follow the shore. Watch for the power line.</span></button>
-          <button data-place="city"><img src="files/place-city.d838207118.webp" alt="" width="720" height="450"><b>Downtown</b><span>Traffic, people and tight gaps between towers.</span></button>
-        </div>
-        <div class="air"><div class="seg" id="todPick2" role="group" aria-label="Time of day"><i></i><button data-tod="day">Day</button><button data-tod="golden">Golden hour</button><button data-tod="dusk">Dusk</button></div>
+        <header class="dlg-head"><h2 id="placeHeading">Choose a place to fly</h2><button class="btn icon" id="closePlaces" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+        <div class="air"><div id="todPick2" class="seg" role="group" aria-label="Time of day"><i></i>
+            <button data-tod="day"><svg class="i" aria-hidden="true"><use href="#i-day"/></svg><span>Day</span></button>
+            <button data-tod="golden"><svg class="i" aria-hidden="true"><use href="#i-golden"/></svg><span>Golden hour</span></button>
+            <button data-tod="dusk"><svg class="i" aria-hidden="true"><use href="#i-dusk"/></svg><span>Dusk</span></button></div>
           <label for="airWind">Wind<input type="range" id="airWind" min="0" max="12" step="1"><output id="airWindV"></output></label></div>
+        <div id="placeList">
+          <button data-place="valley"><img src="files/place-valley.5df11d5549.webp" alt="" width="720" height="450"><b>Alpine airfield</b><span>Wide open grass and a mountain village. Good for beginners.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button data-place="lake"><img src="files/place-lake.1879efcf85.webp" alt="" width="720" height="450"><b>Lakeside</b><span>Skim the water and follow the shore. Watch for the power line.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button data-place="city"><img src="files/place-city.d838207118.webp" alt="" width="720" height="450"><b>Downtown</b><span>Navigate narrow streets, moving traffic and tall towers.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        </div>
       </dialog>
       <dialog id="training" class="dlg" aria-labelledby="courseHeading">
-        <header class="dlg-head"><h2 id="courseHeading">Flight school</h2><span id="courseSum"></span><button class="btn icon" id="closeTraining" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+        <header class="dlg-head"><h2 id="courseHeading">Flight lessons</h2><span id="courseSum"></span><button class="btn icon" id="closeTraining" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
         <div class="cbar"><i id="courseBar"></i></div>
         <div id="lessonScroll">
-          <button id="trialCard" class="trial"></button>
           <div id="lessonList"></div>
+          <button id="trialCard" class="trial"></button>
         </div>
       </dialog>
     </div>
@@ -1184,12 +1417,21 @@ details>div{padding-bottom:18px}
   </div>
 
   <div id="panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
-    <div class="sheet"><header class="dlg-head"><h2 id="pTitle"></h2><button id="pClose" class="btn icon" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header><div id="pBody" class="scroll" tabindex="0" role="region" aria-labelledby="pTitle"></div></div>
+    <div class="sheet"><header class="dlg-head"><h2 id="pTitle"></h2><button class="btn" id="switchGuide" hidden>Field guide</button><button id="pClose" class="btn icon" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header><div id="pBody" class="scroll" tabindex="0" role="region" aria-labelledby="pTitle"></div></div>
   </div>
 </div>
 
 <script>
+// The local, self-contained edition has no parent website.
+const homeLink = document.querySelector('.flight-brand');
+if (location.protocol.startsWith('http') && !homeLink.querySelector('img').getAttribute('src').startsWith('data:')) {
+  homeLink.href = '../';
+  homeLink.title = 'Back to the website';
+  homeLink.setAttribute('aria-label', 'Back to the Mavic 3 Flight Trainer website');
+}
 function showBootError() {
+  clearTimeout(slowLoad);
+  document.getElementById('preview').classList.add('failed');
   const status = document.getElementById('bootStatus');
   if (status.hidden) return;
   let graphics = false;
@@ -1199,15 +1441,18 @@ function showBootError() {
 }
 window.addEventListener('error', showBootError);
 window.addEventListener('unhandledrejection', showBootError);
-// The page is one 4 MB file. Say so when it is slow, and notice when the connection dropped before the end.
-const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Still loading. This is a 4 MB download, so a slow connection can take a minute.'; }, 6000);
+// A slow connection and an interrupted download need different advice.
+const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Still loading the simulator. Slower connections can take a minute.'; }, 6000);
 document.addEventListener('DOMContentLoaded', () => {
   clearTimeout(slowLoad);
-  if (!window.trainerLoaded) document.getElementById('bootStatus').textContent = 'The download stopped before the end. Check your connection, then reload this page.';
+  if (!window.trainerLoaded) {
+    document.getElementById('preview').classList.add('failed');
+    document.getElementById('bootStatus').textContent = 'The download stopped before the end. Check your connection, then reload this page.';
+  }
 });
 </script>
 <link rel="modulepreload" href="files/three.3e690ac7d1.js">
-<script type="module" src="files/trainer.19725320c4.js"></script>
+<script type="module" src="files/trainer.4c4f054d0d.js"></script>
 
 </body>
 </html>

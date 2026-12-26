@@ -1,7 +1,7 @@
 # FAQ, About and the page for wrong addresses.
 import inner_shots, maneuvers
 from pages import page, BASE, REPO, NAME
-from layout import intro, table, note, qa, app, button, download, link, exists, href, faq_ld, flight_bar, offline_size, script, esc
+from layout import intro, ICON, render_art, table, note, qa, app, button, download, link, exists, href, faq_ld, flight_bar, offline_size, script, esc
 from inner import sources, manual, day, MANUAL_PAGE
 from facts import COUNT
 
@@ -14,7 +14,7 @@ def groups():
     mb = offline_size(); own = 'rc-n1-simulator/'
     return [
         ('start', 'Getting started', [
-            ("I've never flown a drone. Where do I start?", f'Press {A(app(fly="coach"), "Start flying")}. A coach takes you through four steps: lift off, let go, fly through a ring and come home. After that, go on with {A(app(lesson=1), "lesson 1")}.'),
+            ("I've never flown a drone. Where do I start?", f'Choose {A(app(fly="coach"), "Start guided flight")} to take off with the coach. You’ll learn to hover, fly through a ring and come home. After that, go on with {A(app(lesson=1), "lesson 1")}.'),
             ('Is it free?', 'Yes. There is nothing to pay and no account to make. The source is on GitHub.'),
             ('The drone will not take off. What is wrong?', 'Most likely the button was not held long enough. Hold T, or the Takeoff button on the screen, for a full second. In lesson 1 the motors are locked on purpose, because that lesson is only about the remote.'),
             ('Left and right feel swapped. Is that a mistake?', f'No. When the drone faces you, its left is your right. It is the same outdoors. If you lose track, let go of the sticks and the drone stops. {A(app(lesson=7), "Lesson 7")} is there to get you used to it.'),
@@ -66,9 +66,10 @@ CHECK = '''<div class="check"><h3>Will it run on this device?</h3><ul>
       schema=lambda p: [faq_ld([q for *_, qs in groups() for q in qs])])
 def faq(p):
     parts = groups()
-    body = ''.join(f'<section class="asks wrap" aria-labelledby="{i}"><h2 id="{i}">{h}</h2>{CHECK if i == "devices" else ""}{qa(qs)}</section>' for i, h, qs in parts)
+    body = ''.join(f'<section class="asks wrap" aria-labelledby="{i}"><h2 id="{i}">{h}</h2>{CHECK if i == "devices" else ""}{qa(qs, prefix=i)}</section>' for i, h, qs in parts)
     short = {'start': 'Start', 'devices': 'Devices', 'controllers': 'Controllers', 'offline': 'Offline', 'real': 'Realism', 'project': 'Project'}
-    return (intro('Mavic 3 simulator questions, answered', 'It is free, it runs in the browser of a computer, phone or tablet, and it also works offline. You do not need a remote, a drone or an account.')
+    return (intro('How can we help?', 'Get ready for your first flight, check your device or find out why the drone won’t take off.',
+                  f'<button class="find-open btn" type="button" aria-haspopup="dialog">{ICON["search"]}Search help</button>' + button('Check my device', '#devices', 'more'), 'airframe-above')
             + flight_bar(p, [(i, short[i]) for i, *_ in parts], name='FAQ') + body
             + sources(p, [], ('lessons/', 'controls/', 'features/', 'rc-n1-simulator/', 'dji-flight-simulator-alternative/', 'download/'))
             + f'<script src="{script("pages.js")}" defer></script>')
@@ -78,7 +79,7 @@ CHECKED = [  # what we took from the manual, printed page
     ('Speeds, lean, climb, wind limit, flight time, battery', '77 and 79'), ('Stopping distance and flight modes', '14'), ('Return to Home and its 5 m and 50 m rules', '16 to 19'), ('Sensor ranges and what the sensors miss', '21 and 22'),
     ('RC-N1 buttons and stick modes', '11, 12 and 57 to 60'), ('Take-off to 1.2 m, starting and stopping the motors', '74 and 75')]
 CHANGES = [  # date, what changed. From the project's history on GitHub.
-    ('2026-12-26', 'The simulator on this site now loads in parts, so the first picture comes sooner. The website was rewritten and its figures checked against the manual again.'),
+    ('2026-12-26', 'A guided first flight, searchable lessons and an interactive look inside the drone. The simulator now loads in stages, and we checked the flight figures against the manual again.'),
     ('2026-12-24', 'Gamepads work in the menus, tablets have their own layout, and saved progress survives a second open tab.'),
     ('2026-12-23', 'Downtown and the lakeside, three city lessons, and a drone that leans, coasts and brakes with weight.'),
     ('2026-12-12', 'New alpine scenery, controls for phones, and the offline file.'),
@@ -91,7 +92,8 @@ CHANGES = [  # date, what changed. From the project's history on GitHub.
       crumb='About', group='project', order=60, updated='2026-12-26', teaser='Why it exists, how the figures were checked, and what changed when.', image='og-about')
 def about(p):
     log = ''.join(f'<li>{day(d)}<span>{t}</span></li>' for d, t in CHANGES)
-    return (intro('Built by students who needed somewhere to practise', f'{NAME} is a free simulator that began as a final year project. We needed to learn the controls of a camera drone, and wanted to make our mistakes where they cost nothing.', '', 'view-pilot')
+    return (intro('A place to practise', 'Mavic 3 Flight Trainer started as our final-year project. We wanted to try the controls of a camera drone and make mistakes without risking the aircraft.',
+                  link('how-it-was-made/', 'How we made it', 'btn') + link('lessons/', 'Explore lessons'), 'airframe-optics')
             + f'''<div class="wrap doc"><div class="prose">
 <h2 id="why">Why we made it</h2>
 <p>Learning outdoors is stressful. The words are new, the sticks feel wrong as soon as the aircraft turns to face you, a gust pushes it sideways, and all of it happens to something expensive. We wanted somewhere calm to build the habits first.</p>
@@ -100,8 +102,8 @@ def about(p):
 <p>They come from the DJI Mavic 3 User Manual, version 2.3 of June 2024. This is where to find them.</p>
 {table(('What', 'Printed page'), CHECKED, label='Where each figure is in the manual')}
 <p>We then flew the simulator with the same settings and measured what it does. {A(href('features/#figures'), 'Both columns are on the Features page')}, with {A(href('features/#not-modelled'), 'the list of what is missing')}.</p>
-<h2 id="made-of">What the pictures are</h2>
-<p>Every picture of the drone, the remote and the scenery on this site was made with the simulator's own 3D models. None is a photograph of a real aircraft, and none comes from DJI.</p>
+<h2 id="made-of">Where the images come from</h2>
+<p>We rendered the aircraft and controller from our own 3D models. On the home page, we placed the aircraft over an AI-generated mountain landscape. The flight previews show the simulator itself.</p>
 <p>In the simulator, the skies and most surfaces are photographs that {A('https://polyhaven.com/license', 'Poly Haven')} gives away freely. A few textures, such as the grass and the distant mountains, were made with an image generator and then corrected. The 3D engine is {A('https://threejs.org/', 'Three.js')}, and the typeface is {A('https://github.com/googlefonts/manrope', 'Manrope')}.</p>
 {link('how-it-was-made/', 'How the drone and the remote were made')}
 <h2 id="not-claimed">What we do not claim</h2>
@@ -115,6 +117,7 @@ def about(p):
 
 @page('404.html', 'Page not found | Mavic 3 Flight Trainer', 'This page does not exist.', index=False, order=99)
 def not_found(p):
-    ways = [('lessons/', 'Lessons'), ('controls/', 'Controls'), ('guides/', 'Guides'), ('download/', 'Download'), ('faq/', 'FAQ')]
-    return (f'<div class="missing wrap">{maneuvers.svg("rth")}<h1>Nothing at this address</h1><p class="lede">The page may have moved, or the link has a typing mistake.</p>'
-            f'<div class="acts">{button("Return to the home page", BASE)}{"".join(link(s, t) for s, t in ways)}{button("Start flying", app(fly="coach"), "more")}</div></div>')
+    return (f'<div class="wrap opener missing"><div class="lead"><p class="error-code">404</p><h1>Page not found</h1>'
+            f'<p class="lede">This link may have changed. Go back to the trainer or find the lesson you were looking for.</p>'
+            f'<div class="acts">{button("Back to home", BASE)}{link("lessons/", "Find a lesson")}</div></div>'
+            f'<figure class="lead-shot detail">{render_art("airframe-rotor")}</figure></div>')

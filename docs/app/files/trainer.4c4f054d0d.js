@@ -23,7 +23,7 @@ function fbm(x, y, o = 5) { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++
 
 /* ---------- settings (per-viewer convenience, safe if storage is blocked) ---------- */
 const SKEY = 'mavic3-trainer-v1';
-const DEF = { tod: 'day', place: 'valley', trail: true, guide: true, stars: {}, race: {}, stickMode: 2, units: 'm', avoid: 'bypass', cscStop: 'emergency', hudMode: 'beginner', rcLabels: true, remoteSize: 'Auto', rcLabelMode: 'clean', wind: 2, quality: 'auto', volume: 0.7, ambience: .65, voice: true, showRC: true, hints: true, expo: 0.3, sensitivity: 75, rthAlt: 50, maxAlt: 120, pip: true, battery: 'real', touch: 'auto', gp: { lx: [0, 0], ly: [1, 1], rx: [2, 0], ry: [3, 1] }, done: {}, best: {} };
+const DEF = { coachDone: false, tod: 'day', place: 'valley', trail: true, guide: true, stars: {}, race: {}, stickMode: 2, units: 'm', avoid: 'bypass', cscStop: 'emergency', hudMode: 'beginner', rcLabels: true, remoteSize: 'Auto', rcLabelMode: 'clean', wind: 2, quality: 'auto', volume: 0.7, ambience: .65, voice: true, showRC: true, hints: true, expo: 0.3, sensitivity: 75, rthAlt: 50, maxAlt: 120, pip: true, battery: 'real', touch: 'auto', gp: { lx: [0, 0], ly: [1, 1], rx: [2, 0], ry: [3, 1] }, done: {}, best: {} };
 const stillMenu = matchMedia('(prefers-reduced-motion: reduce)');
 const CHOICES = { remoteSize: ['Auto','Large','Small'], tod: ['day', 'golden', 'dusk'], place: ['valley', 'lake', 'city'], stickMode: [1, 2, 3], units: ['m', 'ft'], avoid: ['bypass', 'brake', 'off'], cscStop: ['emergency', 'anytime'], hudMode: ['beginner', 'pro'], rcLabelMode: ['clean', 'all', 'off'], quality: ['auto', 'high', 'medium', 'low'], battery: ['real', 'fast', 'off'], touch: ['auto', 'on', 'off'] };
 const RANGES = { wind: [0, 12], volume: [0, 1], ambience: [0, 1], expo: [0, .6], sensitivity: [45, 100], rthAlt: [20, 120], maxAlt: [30, 500] };
@@ -5195,7 +5195,9 @@ function startMotors() {
   if (D.motors) return;
   D.motors = true; D.spool = 0; D.needCenter = true; D.centerToastT = 0;
   D.downT = 0; D.stopProg = 0; D.cscCut = false;
-  sfx.start(); toast('Motors started', 'ok');
+  sfx.start();
+  // Automatic takeoff already has a status readout and a spoken cue.
+  if (D.auto?.type !== 'takeoff') toast('Motors started', 'ok');
 }
 function stopMotors(msg = 'Motors stopped') {
   const wasGround = !D.airborne;
@@ -5309,7 +5311,7 @@ function scanRadar() {
 const cancelTip = () => touchSticksOn() ? 'Tap Hover to cancel.' : 'Press Space to cancel.';
 function startAuto(type) {
   if (D.crashed) return;
-  if (type === 'takeoff') { if (D.airborne) return; if (D.locked) { toast('Motors are locked in this lesson', 'warn'); return; } D.auto = { type, t: 0 }; if (!D.motors) startMotors(); say('Taking off'); toast('Taking off', 'ok'); }
+  if (type === 'takeoff') { if (D.airborne) return; if (D.locked) { toast('Motors are locked in this lesson', 'warn'); return; } D.auto = { type, t: 0 }; if (!D.motors) startMotors(); say('Taking off'); }
   else if (type === 'land') { if (!D.airborne) return; D.auto = { type, t: 0 }; say('Landing'); toast(`Landing. ${cancelTip()}`); }
   else if (type === 'rth') {
     if (!D.gps) { toast('Cannot return home without GPS', 'crit'); return; }
@@ -5328,7 +5330,7 @@ function autoUpdate(h, inp) {
   if (A.type === 'takeoff') {
     inp.thr = inp.pit = inp.rol = inp.yaw = 0;
     A.vy = 1.2; A.vd = { x: 0, z: 0 };
-    if (D.airborne && D.agl >= 1.15) endAuto(`Takeoff complete — hovering at ${U.d(1.2).toFixed(1)} ${U.ud()}`);
+    if (D.airborne && D.agl >= 1.15) endAuto(COACH.active ? null : `Takeoff complete — hovering at ${U.d(1.2).toFixed(1)} ${U.ud()}`);
   } else if (A.type === 'land') {
     inp.pit = inp.rol = inp.yaw = 0;
     if (inp.thr > 0.5) { endAuto('Landing cancelled'); return; }
@@ -5895,13 +5897,21 @@ function pausePress() {
   sfx.beep(700);
 }
 const HOLD = { rth: { t: 0, on: false, fired: false, btn: '#btnRth' }, to: { t: 0, on: false, fired: false, btn: '#btnTakeoff' } };
-function holdStart(k) { initAudio(); const H = HOLD[k]; if (H.on) return; H.on = true; H.t = 0; H.fired = false; }
+function holdStart(k) { initAudio(); const H = HOLD[k]; if (H.on) return; H.on = true; H.t = 0; H.at = performance.now(); H.fired = false; }
 function holdEnd(k, screen) { const H = HOLD[k]; if (!H.on) return; H.on = false; if (!H.fired) { if (k === 'rth' && screen && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? 'Hold for 1 s to return home' : 'Take off first, then hold to return home'); else if (k === 'rth') pausePress(); else toast(D.airborne ? 'Hold for 1 s to land' : 'Hold for 1 s to take off'); } H.t = 0; }
 function updateHolds(dt) {
   for (const k in HOLD) {
     const H = HOLD[k];
-    if (H.on) { H.t += dt; if (H.t >= 1 && !H.fired) { H.fired = true; sfx.beep(1300); if (k === 'rth') startAuto('rth'); else startAuto(D.airborne ? 'land' : 'takeoff'); } }
-    $(H.btn + ' .prog').style.setProperty('--p', H.on && !H.fired ? Math.min(1, H.t) : 0);
+    // Physics caps long frames for stability. A slow renderer must not also
+    // stretch the time a pilot has to hold a button. Count each clock once.
+    if (H.on) H.t += dt;
+    const age = H.on ? Math.max(H.t, (performance.now() - H.at) / 1000) : 0;
+    if (age >= 1 && !H.fired) {
+      H.fired = true;
+      sfx.beep(1300);
+      startAuto(k === 'rth' ? 'rth' : D.airborne ? 'land' : 'takeoff');
+    }
+    $(H.btn + ' .prog').style.setProperty('--p', !H.fired ? Math.min(1, age) : 0);
   }
 }
 const fmtT = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -6974,6 +6984,7 @@ addEventListener('keydown', e => {
   if (!APP.paused && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
   initAudio();
   if (c === 'Escape') {
+    if (!APP.panel && !$('#menu').hidden && INTRO.part >= 0) { inspectPart(-1); $('#tour').focus(); return; }
     if (VIEW.clean) { setCleanView(false); return; }
     if (!$('#modeMenu').hidden) { modeMenu(false); $('#modeBadge').focus(); return; }
     if (!$('#panel').hidden) closePanel(); else if (!$('#modal').hidden) { } else if (APP.started) toggleMenu(); return;
@@ -7401,8 +7412,8 @@ function renderCoach() {
     $('#coachDesc').innerHTML = touchSticksOn() ? 'Hold <b>Takeoff</b> on the left for one second.' : 'Hold <kbd>T</kbd> or the <b>Takeoff</b> button for one second.';
     ring.hidden = false; ring.style.setProperty('--p', 0); $('#coachRingTxt').textContent = touchSticksOn() ? '↑' : 'T';
   } else if (st === 1) {
-    $('#coachTitle').textContent = 'Hands off';
-    $('#coachDesc').innerHTML = `Let go of everything. GPS holds the drone still, even in wind.`;
+    $('#coachTitle').textContent = 'Hover in place';
+    $('#coachDesc').innerHTML = `Release the controls and let GPS hold the drone in place.`;
     ring.hidden = false; barW.hidden = false;
     $('#coachRingTxt').textContent = '2.5s'; $('#coachBar').style.width = '0%';
   } else if (st === 2) {
@@ -7419,14 +7430,14 @@ function renderCoach() {
   }
 }
 function completeCoach() {
-  exitCoach();
+  exitCoach(); S.coachDone = true; saveS();
   sfx.done(); say('First flight complete');
   APP.paused = true;
   showModal({
-    eyebrow: 'First flight complete', title: 'You can take off, steer and land',
-    body: `<p>GPS held the hover, you flew through the ring, and the drone is down in one piece. Flight school goes on from here, one skill at a time.</p>`,
+    eyebrow: 'First flight complete', title: 'Your first landing',
+    body: `<p>You hovered, flew through the ring and landed. Next, try the remote controls with the motors locked.</p>${notKept()}`,
     buttons: [
-      { label: 'Go to flight school', cls: 'primary', fn: () => startLesson('remote') },
+      { label: 'Start lesson 1', cls: 'primary', fn: () => startLesson('remote') },
       { label: 'Fly on my own', fn: () => { resetDrone(); APP.paused = false; toast('Free flight', 'ok'); } },
       { label: 'Menu', fn: () => toggleMenu(true) }
     ]
@@ -7731,7 +7742,12 @@ function toggleMenu(force) {
     if (VIEW.clean) setCleanView(false);
     nextMenuDraw = 0;
     pauseFlight();
-    modalClose(); $('#menu').hidden = false; $('#app').classList.add('menu-open'); refreshMenu(); }
+    modalClose();
+    const menu = $('#menu');
+    menu.classList.remove('leaving'); menu.hidden = false; menu.scrollTop = 0;
+    $('#app').classList.add('menu-open'); refreshMenu();
+    if (!$('#btnResume').hidden) $('#btnResume').focus({ preventScroll: true });
+  }
   else { closeMenu(); showCrash(); }
 }
 function closeMenu() {
@@ -7741,14 +7757,17 @@ function closeMenu() {
   holdBack();
   $('#training').close(); document.activeElement?.blur(); menu.hidden = true; app.classList.remove('menu-open'); modalClose(); APP.paused = false;
   if (!was) return;
-  menu.classList.remove('enter'); menu.classList.add('leaving'); setTimeout(() => menu.classList.remove('leaving'), 560);
+  if (preview.classList.contains('live')) {
+    menu.classList.add('leaving');
+    clearTimeout(closeMenu.fade);
+    closeMenu.fade = setTimeout(() => menu.classList.remove('leaving'), 560);
+  }
   app.classList.add('hud-in'); clearTimeout(closeMenu.t); closeMenu.t = setTimeout(() => app.classList.remove('hud-in'), 1300);
   hud.segW = 0;
   // The launch camera swings round behind the aircraft and becomes the flight camera.
   if (VIEW.beauty) {
-    const tall = innerWidth < innerHeight && innerWidth <= 760;
     if (!D.airborne && VIEW.mode === 'chase') {
-      blendFrom(menuCam, 1.55, .14, tall ? 0 : -.225, tall ? .204 : 0);
+      blendFrom(menuCam, 1.4, .14, INTRO.sx, INTRO.sy);
       if (VIEW.blend) {
         // A different launch site has the same pad. Orbit that pad, not the valley origin.
         VIEW.blend.pos.copy(menuCam.position);
@@ -7771,46 +7790,82 @@ function withPlace(key, fn) {
     (WORLD.warm ||= { valley: true })[P.world] = true; fn(); setTimeout(() => { L2.className = 'out'; setTimeout(() => { L2.hidden = true; }, 600); }, 350);
   }, 480);
 }
-function openPlaces() { holdBack(); const w = $('#airWind'); w.value = S.wind; w.oninput(); $$('#placeList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === S.place)); $('#places').showModal(); UI.slide($('#todPick2'), b => b.dataset.tod === S.tod); }
+function openPlaces() { holdBack(); const w = $('#airWind'); w.value = S.wind; w.oninput(); $$('#placeList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === S.place)); $('#places').showModal(); $('#places').scrollTop = 0; UI.slide($('#todPick2'), b => b.dataset.tod === S.tod); }
 $('#airWind').oninput = e => { const v = +$('#airWind').value; if (e) { S.wind = v; saveS(); } $('#airWindV').textContent = v ? `${Math.round(U.s(v))} ${U.us()}` : 'Calm'; };
-$('#closePlaces').onclick = () => $('#places').close(); $('#places').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+$('#closePlaces').onclick = () => $('#places').close();
 $$('#placeList button').forEach(b => b.onclick = () => { initAudio(); S.place = b.dataset.place; saveS(); withPlace(S.place, () => { $('#places').close(); startFree(); }); });
 $$('#todPick2 button').forEach(b => b.onclick = () => { chooseTod(b.dataset.tod); UI.slide($('#todPick2'), x => x === b); });
 /* ---------- time of day ---------- */
 const TODS = ['day', 'golden', 'dusk'];
-function chooseTod(k, instant) { S.tod = TODS.includes(k) ? k : 'day'; saveS(); setTod(S.tod, instant); UI.slide($('#todPick'), b => b.dataset.tod === S.tod); nextMenuDraw = 0; }
+function chooseTod(k, instant) { S.tod = TODS.includes(k) ? k : 'day'; saveS(); setTod(S.tod, instant || stillMenu.matches); UI.slide($('#todPick'), b => b.dataset.tod === S.tod); nextMenuDraw = 0; }
 function cycleTod() { chooseTod(TODS[(TODS.indexOf(S.tod) + 1) % 3]); toast({ day: 'Daylight', golden: 'Golden hour', dusk: 'Dusk' }[S.tod]); }
 $$('#todPick button').forEach(b => b.onclick = () => { initAudio(); sfx.beep(740); chooseTod(b.dataset.tod); });
-/* ---------- launch sequence: unfold, gimbal self-test, then name the parts one at a time ---------- */
-const INTRO = { t: 0, gaps: 0, n: 0 };
+/* ---------- preflight view: unfold, rotate by hand or inspect the aircraft one part at a time ---------- */
+const INTRO = { t: 0, gaps: 0, n: 0, angle: .53, sx: 0, sy: 0, part: -1 };
 const PARTS = [
-  ['Main camera', '4/3 sensor with a 24 mm lens', [0, -.022, -.101], 'g'], ['Sensors on every side', 'They cannot see thin wires', [.032, .024, -.091]],
-  ['Orange blade tips', 'They show how far the blades reach', [.225, .018, -.028]], ['Folding arms', 'Open the front pair first', [.10, .008, -.054]], ['46-minute battery', 'Four LEDs show the charge', [.012, .030, .090]]
+  ['Main camera', '4/3 sensor with a 24 mm lens', [0, -.022, -.101], .35],
+  ['Obstacle sensors', 'Thin wires can be hard to detect.', [.032, .024, -.091], .66],
+  ['Orange blade tips', 'Allow room for the full rotor disc.', [.225, .018, -.028], .15],
+  ['Folding arms', 'Open the front pair first.', [.10, .008, -.054], 1.14],
+  ['Flight battery', 'Four LEDs show the charge.', [.012, .030, .090], 2.96]
 ];
-function launchSequence(dt, w, h, still) {
-  INTRO.t += dt; const t = INTRO.t;
-  if (still) { poseFold(0); return 1; }
-  if (t < 3) { const u = clamp((t - .35) / 1.9, 0, 1); poseFold(1 - u); }
-  DR.dark = t < 1.5;
-  D.gimbal = t > 2 && t < 4 ? 26 * Math.sin((t - 2) * Math.PI * 1.5) * Math.sin((t - 2) / 2 * Math.PI) : t >= 4 && t < 4.3 ? 0 : D.gimbal; // the power-on gimbal dance
-  const text = $('#calloutText'), line = $('#callouts path'), dot = $('#callouts circle'), cyc = 5, k = (t - 5.6) / cyc, i = Math.floor(k), f = (k % 1) * cyc;
-  const show = t > 5.6 && w > 980 && h > 560; text.style.opacity = show ? smoothstep(.35, .8, f) * (1 - smoothstep(cyc - .5, cyc - .1, f)) : 0; dot.style.opacity = show ? smoothstep(0, .2, f) * (1 - smoothstep(cyc - .45, cyc - .1, f)) : 0; line.style.opacity = dot.style.opacity;
-  if (show) {
-    const p = PARTS[i % PARTS.length]; if (INTRO.i !== i) { INTRO.i = i; text.innerHTML = `<b>${p[0]}</b><span>${p[1]}</span>`; }
-    _tmpV.set(...p[2]); drone.localToWorld(_tmpV).project(menuCam);
-    const x = (_tmpV.x + 1) / 2 * w, y = (1 - _tmpV.y) / 2 * h, left = x + 34 > w - 330, lx = left ? x - 34 : Math.max(x + 34, w * .56), ly = Math.max(118, h * .235);
-    dot.setAttribute('cx', x); dot.setAttribute('cy', y); line.setAttribute('d', `M${x} ${y}L${lx} ${ly}h${left ? -26 : 26}`); line.style.setProperty('--o', 1 - smoothstep(.05, .6, f)); text.style.transform = `translate(${lx + (left ? -27 : 27)}px,${ly - 21}px)${left ? ' translateX(-100%)' : ''}`;
+const preview = $('#preview');
+function inspectPart(n) {
+  const open = n >= 0;
+  INTRO.part = n; nextMenuDraw = 0;
+  $('#tour').setAttribute('aria-pressed', open);
+  $('#tour span').textContent = open ? 'End tour' : 'Aircraft tour';
+  $('#tour').setAttribute('aria-label', open ? 'End tour' : 'Aircraft tour');
+  $('#tour use').setAttribute('href', open ? '#i-close' : '#i-eye');
+  $('#partGuide').hidden = !open;
+  if (open) {
+    const [name, detail] = PARTS[n];
+    $('#calloutText div').innerHTML = `<b>${name}</b><span>${detail}</span>`;
+    INTRO.t = Math.max(INTRO.t, 4.4);
+    poseFold(0); D.gimbal = 0; DR.dark = false;
   }
-  return 1 - Math.pow(1 - clamp(t / 3.4, 0, 1), 3);
 }
-const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { pointer.x = e.clientX / innerWidth - .5; pointer.y = e.clientY / innerHeight - .5; } }, { passive: true });
+$('#tour').onclick = () => inspectPart(INTRO.part < 0 ? 0 : -1);
+$('#prevPart').onclick = () => inspectPart((INTRO.part + PARTS.length - 1) % PARTS.length);
+$('#nextPart').onclick = () => inspectPart((INTRO.part + 1) % PARTS.length);
+preview.addEventListener('pointerdown', e => {
+  if (APP.started || INTRO.part >= 0 || e.button || e.target.closest('button,.seg') || !preview.classList.contains('live')) return;
+  INTRO.drag = { id: e.pointerId, x: e.clientX, angle: INTRO.angle };
+  preview.setPointerCapture(e.pointerId);
+});
+preview.addEventListener('pointermove', e => {
+  const drag = INTRO.drag;
+  if (drag?.id !== e.pointerId) return;
+  INTRO.angle = drag.angle + (e.clientX - drag.x) * 6 / preview.offsetWidth;
+  nextMenuDraw = 0;
+});
+preview.addEventListener('lostpointercapture', () => { INTRO.drag = null; });
+function pointAtPart(r) {
+  if (INTRO.part < 0) return;
+  _tmpV.set(...PARTS[INTRO.part][2]); drone.localToWorld(_tmpV).project(menuCam);
+  const x = (1+_tmpV.x)*innerWidth/2-r.left, y = (1-_tmpV.y)*innerHeight/2-r.top;
+  const bubble = $('#calloutText'), dot = $('#callouts circle');
+  const xx = bubble.offsetLeft + bubble.offsetWidth/2, yy = bubble.offsetTop + bubble.offsetHeight;
+  dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+  $('#callouts path').setAttribute('d', `M${xx} ${yy}v10L${x} ${y}`);
+}
+function launchSequence(dt, still) {
+  INTRO.t += dt; const t = INTRO.t;
+  if (still) { poseFold(0); DR.dark = false; D.gimbal = 0; return 1; }
+  if (t < 3) poseFold(1 - clamp((t - .12) / 1.65, 0, 1));
+  DR.dark = t < 1.15;
+  D.gimbal = t > 1.7 && t < 3.7 ? 23 * Math.sin((t - 1.7) * Math.PI * 1.5) * Math.sin((t - 1.7) / 2 * Math.PI) : 0;
+  return 1 - Math.pow(1 - clamp(t / 2.8, 0, 1), 3);
+}
+// The cutout can move on very short phones and with the browser's dynamic toolbar.
+$('#menu').addEventListener('scroll', () => { nextMenuDraw = 0; }, { passive: true });
+new ResizeObserver(() => { nextMenuDraw = 0; }).observe(preview);
 const GROUPS = [['Basics', '~10 min', 0, 4], ['Orientation', '~12 min', 4, 8], ['Advanced', '~15 min', 8, 13], ['City', '~10 min', 13, LESSONS.length]];
 const nextLesson = () => LESSONS.find(l => !S.done[l.id]);
 function refreshMenu() {
   const box = $('#lessonList'), nx = nextLesson(); box.innerHTML = '';
   for (const [name, dur, a, b] of GROUPS) {
-    const h = document.createElement('h4'); h.innerHTML = `${name}<span>${dur}</span>`; box.appendChild(h);
+    const h = document.createElement('h3'); h.innerHTML = `${name}<span>${dur}</span>`; box.appendChild(h);
     const ol = document.createElement('ol'); box.appendChild(ol);
     LESSONS.slice(a, b).forEach((l, k) => {
       const i = a + k, li = document.createElement('li'); li.className = S.done[l.id] ? 'done' : l === nx ? 'next' : '';
@@ -7821,7 +7876,8 @@ function refreshMenu() {
   }
   const done = LESSONS.filter(l => S.done[l.id]).length, resume = APP.started && !D.crashed;
   const stars = LESSONS.reduce((n, l) => n + (S.done[l.id] ? Math.max(1, S.stars?.[l.id] || 1) : 0), 0);
-  $('#courseCount').textContent = done ? `${done} of ${LESSONS.length} lessons, ${stars} of ${LESSONS.length * 3} stars` : `${LESSONS.length} lessons to fly`;
+  $('#courseCount').textContent = done ? `${done} of ${LESSONS.length} complete` : `${LESSONS.length} lessons`;
+  $('#raceBest').textContent = S.race?.best ? `Best ${S.race.best.toFixed(2)} s` : `${GATES.length} gates`;
   $('#courseSum').innerHTML = `${done} of ${LESSONS.length}<span>lessons</span>${icon('star')}${stars} of ${LESSONS.length * 3}`;
   $('#trialCard').innerHTML = `${MANEUVERS.race}<div><b>Valley time trial</b><span>${S.race?.best ? `Your best is ${S.race.best.toFixed(2)} s. Race your own ghost.` : `${GATES.length} gates over the clubhouse and the water tower. Gold needs ${MEDALS[0][1]} s.`}</span></div><span class="btn">Race</span>`;
   // Seventeen drawings moving at once is noise. Only the next lesson plays, and whichever one is pointed at or focused.
@@ -7831,37 +7887,50 @@ function refreshMenu() {
     m.setCurrentTime(2.4); play(keep);
     if (!stillMenu.matches) { b.onpointerenter = b.onfocus = () => play(true); b.onpointerleave = b.onblur = () => play(keep); }
   });
-  $('#launchText').textContent = resume ? 'Your flight is on hold. Pick it up again, or choose a new one.' : done ? 'Carry on with your lessons, or take off on your own.' : 'Learn the controls with a guided first flight, or take off on your own.';
+  // Resume takes priority over a new activity. Finishing the guided flight unlocks the suggested first lesson.
+  const learn = !done && !S.coachDone, st = $('#btnStart');
+  const flight = COACH.active ? `Guided flight, step ${COACH.step + 1} of 4` : L.cur ? L.cur.title : RACE.active ? 'Time trial' : 'Free flight';
+  $('#launchTitle').textContent = resume ? 'Flight paused' : learn ? 'Your first flight' : nx ? 'Keep learning' : 'Course complete';
+  $('#launchText').textContent = resume ? `${flight}. Continue where you left off.`
+    : learn ? 'Follow four steps to take off, hover, fly through a ring and land.'
+    : nx ? `Up next in lesson ${LESSONS.indexOf(nx) + 1} of ${LESSONS.length} — ${nx.title}.`
+    : `You finished all ${LESSONS.length} lessons. Explore on your own or try the time trial.`;
   $('#courseBar').style.width = (done / LESSONS.length * 100) + '%';
-  const st = $('#btnStart');
   st.hidden = !nx;
-  if (nx) st.querySelector('span').textContent = done === 0 ? 'Start first flight' : `Continue lesson ${LESSONS.indexOf(nx) + 1}`;
+  if (nx) st.querySelector('span').textContent = learn ? resume && COACH.active ? 'Restart guided flight' : 'Start guided flight' : `Start lesson ${LESSONS.indexOf(nx) + 1}`;
   st.classList.toggle('primary', !resume); $('#btnResume').hidden = !resume;
   $('#btnFree').classList.toggle('primary', !resume && !nx);
+  preview.classList.toggle('paused', APP.started);
+  $('#previewLocation span').textContent = PLACES[WORLD.place]?.name || 'Alpine airfield';
+  if (APP.started) inspectPart(-1);
   $('#hudChoice').value = S.hudMode; $('#stickChoice').value = S.stickMode;
   inputStatus();
 }
 // Another tab saved: take over its progress, or the next save here would erase it.
 addEventListener('storage', e => {
   if (e.key !== SKEY || !e.newValue) return;
-  try { const other = readSettings(JSON.parse(e.newValue)); for (const k of ['done', 'best', 'stars', 'race']) S[k] = other[k]; refreshMenu(); } catch (err) { }
+  try { const other = readSettings(JSON.parse(e.newValue)); for (const k of ['done', 'best', 'stars', 'race', 'coachDone']) S[k] = other[k]; refreshMenu(); } catch (err) { }
 });
 function inputStatus() {
   const one = (on, name, pic, tip = '') => `<span class="${on ? 'on' : ''}" ${tip && `title="${tip}"`}>${icon(pic)}${name}</span>`;
-  $('#inputStatus').innerHTML = one(!touchSticksOn() || matchMedia('(any-pointer: fine)').matches, 'Keyboard', 'keyboard') + one(GP.connected, GP.connected ? 'Gamepad' : 'Gamepad: press a button', 'gamepad', GP.connected ? GP.id.replace(/"/g, '') : 'Press any button on a gamepad to connect it') + (touchSticksOn() ? one(true, 'Touch', 'touch') : '');
+  $('#inputStatus').innerHTML = one(!touchSticksOn() || matchMedia('(any-pointer: fine)').matches, 'Keyboard', 'keyboard') + one(GP.connected, GP.connected ? 'Gamepad connected' : 'Gamepad', 'gamepad', GP.connected ? GP.id.replace(/[<>"]/g, '') : 'Press any button on a gamepad to connect it') + (touchSticksOn() ? one(true, 'Touch', 'touch') : '');
 }
 function setStickMode(m) { S.stickMode = m; saveS(); buildRC(); refreshMenu(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
 $('#stickChoice').onchange = e => setStickMode(+e.target.value);
 $('#hudChoice').onchange = e => setHudMode(e.target.value, true);
-$('#courseCount').onclick = $('#btnShowLessons').onclick = () => { holdBack(); $('#training').showModal(); };
+$('#btnShowLessons').onclick = () => { holdBack(); $('#training').showModal(); $('#lessonScroll').scrollTop = 0; $('#lessonList .next button')?.scrollIntoView({ block: 'nearest' }); };
 $('#closeTraining').onclick = () => $('#training').close();
-$('#training').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+// A press in the gutter inside the dialog should not count as a backdrop press.
+for (const dialog of [$('#places'), $('#training')]) dialog.onclick = e => {
+  const r = dialog.getBoundingClientRect();
+  if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+};
 $('#trialCard').onclick = () => { initAudio(); startRace(); };
 $('#btnFree').addEventListener('click', () => { initAudio(); openPlaces(); });
 $('#btnStart').addEventListener('click', () => {
   initAudio();
   const done = LESSONS.filter(l => S.done[l.id]).length;
-  if (done === 0) { startCoach(); return; }
+  if (!done && !S.coachDone) { startCoach(); return; }
   const nx = nextLesson(); if (nx) withPlace(nx.place || 'valley', () => startLesson(nx.id));
 });
 $('#btnResume').addEventListener('click', () => { initAudio(); closeMenu(); });
@@ -7875,7 +7944,17 @@ addEventListener('gamepadconnected', e => { toast(`Gamepad connected: ${e.gamepa
 
 // Every long sheet has the same shape: a list of sections on the left, the sections on the right.
 const sections = list => `<div class="set"><nav class="set-nav" aria-label="Sections">${list.map(([name], i) => `<button data-go="sec-${i}" ${i ? '' : 'aria-current="true"'}>${name}</button>`).join('')}</nav><div>${list.map(([name, html], i) => `<section><h3 id="sec-${i}">${name}</h3>${html}</section>`).join('')}</div></div>`;
-const table = (head, rows) => `<div class="tbl"><table>${head ? `<thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>` : ''}<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const table = (head, rows) => {
+  // On a narrow phone the column titles travel with their values. Keep the
+  // actual header row so table navigation still works with a screen reader.
+  const root = '<div class="tbl' + (head ? ' fields' : '') + '"><table>';
+  const title = head ? '<thead><tr>' + head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead>' : '';
+  const row = data => '<tr>' + data.map((c,i) => {
+    if (!head || !i) return '<td>' + c + '</td>';
+    return '<td><span class="colName" aria-hidden="true">' + head[i] + '</span><span>' + c + '</span></td>';
+  }).join('') + '</tr>';
+  return root + title + '<tbody>' + rows.map(row).join('') + '</tbody></table></div>';
+};
 const PANELS = {
   controls() {
     const touch = touchSticksOn(), k = c => `<kbd>${c}</kbd>`;
@@ -7884,7 +7963,10 @@ const PANELS = {
       const word = (axis, dir) => { const a = s + axis, fn = Object.keys(MAPS[S.stickMode]).find(f => MAPS[S.stickMode][f] === a); return `<span>${touch ? '' : k(KEYMAP[a][dir > 0 ? 0 : 1])}${WORD[fn][dir > 0 ? 1 : 0]}</span>`; };
       return `<figure><div class="cross">${word('y', 1)}${word('x', -1)}${word('x', 1)}${word('y', -1)}<svg viewBox="0 0 84 84" aria-hidden="true"><circle class="ring" cx="42" cy="42" r="40"/><path class="axis" d="M42 10v64M10 42h64"/><circle class="knob" cx="42" cy="42" r="12"/></svg></div><figcaption>${s === 'l' ? 'Left' : 'Right'} stick</figcaption></figure>`;
     };
-    return `<div class="row-btns" style="margin:0 0 28px"><button class="btn primary" id="btnLaunchCoach" ${$('#btnStart').disabled ? 'disabled' : ''}>Start the guided first flight</button><button class="btn" id="btnToggleHudPanel">Switch to the ${S.hudMode === 'beginner' ? 'Pro' : 'Beginner'} HUD</button></div>`
+    const mainAction = $('#menu').hidden
+      ? '<button class="btn primary" id="btnSetup">Back to flight menu</button>'
+      : `<button class="btn primary" id="btnLaunchCoach" ${$('#btnStart').disabled ? 'disabled' : ''}>Start guided flight</button>`;
+    return `<div class="row-btns control-actions">${mainAction}<button class="btn" id="btnToggleHudPanel">Switch to the ${S.hudMode === 'beginner' ? 'Pro' : 'Beginner'} HUD</button></div>`
     + sections([
       ['Sticks', `<div class="sticks">${stick('l')}${stick('r')}</div><p>Let go and the drone brakes and holds its place.${touch ? '' : ` Hold ${k('Shift')} for small, fine movements.`}${S.stickMode === 2 ? '' : ` You are using stick mode ${S.stickMode}.`}</p>`],
       ...(touch ? [['On this screen', table(null, [
@@ -8014,15 +8096,16 @@ const PANELS_BIND = {
       e.onchange = () => { set(k, e.checked); if (k === 'showRC') applyLayout(); };
     }
     const row = $('#s-resetRow'), first = $('#s-reset');
-    first.disabled = !Object.keys(S.done).length && !S.race.best;
+    first.disabled = !S.coachDone && !Object.keys(S.done).length && !S.race.best;
     first.onclick = () => {
-      row.innerHTML = '<p>Clear all stars, best times and the time trial record? This cannot be undone.</p><button class="btn" id="s-keep">Keep my progress</button><button class="btn danger" id="s-clear">Clear everything</button>';
-      $('#s-clear').onclick = () => { S.done = {}; S.best = {}; S.stars = {}; S.race = {}; saveS(); refreshMenu(); row.innerHTML = '<p role="status">Lesson progress cleared.</p>'; };
+      row.innerHTML = '<p>Clear your guided flight, lessons, stars and best times? This cannot be undone.</p><button class="btn" id="s-keep">Keep my progress</button><button class="btn danger" id="s-clear">Clear everything</button>';
+      $('#s-clear').onclick = () => { S.coachDone = false; S.done = {}; S.best = {}; S.stars = {}; S.race = {}; saveS(); refreshMenu(); row.innerHTML = '<p role="status">Lesson progress cleared.</p>'; };
       $('#s-keep').onclick = () => { row.replaceChildren(first); first.focus(); };
       $('#s-keep').focus(); row.scrollIntoView({ block: 'nearest' });
     };
   },
   controls() {
+    $('#btnSetup')?.addEventListener('click', () => { closePanel(); toggleMenu(true); });
     $('#btnLaunchCoach')?.addEventListener('click', () => { closePanel(); initAudio(); startCoach(); });
     $('#btnToggleHudPanel')?.addEventListener('click', () => { setHudMode(S.hudMode === 'beginner' ? 'pro' : 'beginner'); openPanel('controls'); });
     for (const a of ['lx', 'ly', 'rx', 'ry']) { const sel = $('#gp-' + a), inv = $('#gpi-' + a); const up = () => { S.gp[a] = [+sel.value, inv.checked ? 1 : 0]; saveS(); }; sel.onchange = up; inv.onchange = up; }
@@ -8064,6 +8147,11 @@ function openPanel(k) {
     resumeAfterPanel = !APP.paused;
     if (resumeAfterPanel) pauseFlight();
   }
+  $('#panel').dataset.view = k;
+  const switcher = $('#switchGuide');
+  switcher.hidden = k !== 'controls' && k !== 'guide';
+  switcher.textContent = k === 'controls' ? 'Field guide' : 'Controls';
+  switcher.onclick = () => openPanel(k === 'controls' ? 'guide' : 'controls');
   $('#pTitle').textContent = { controls: 'Controls', settings: 'Settings', guide: 'Field guide', photos: 'Gallery', about: 'About' }[k]; $('#pBody').innerHTML = PANELS[k](); PANELS_BIND[k]?.(); bindSections(); $('#panel').hidden = false; APP.panel = k; $('#pBody').scrollTop = 0; if (was !== k) $('#pBody').focus({ preventScroll: true }); }
 function closePanel() {
   if ($('#panel').hidden) return;
@@ -8286,20 +8374,24 @@ function renderMenu(now) {
   // Full rate while something is happening, then ease off. Slow machines settle at 15 fps.
   if (opening && dt) { INTRO.gaps += dt; INTRO.n++; }
   nextMenuDraw = still && !DAY.from ? Infinity : opening ? 0 : now + (INTRO.n && INTRO.gaps / INTRO.n > .042 ? 1000/15 : 1000/31);
-  const w = innerWidth, h = innerHeight, portrait = w < h && w <= 760; padStakes.visible = APP.started;
+  const w = innerWidth, h = innerHeight, r = preview.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  padStakes.visible = APP.started;
+  INTRO.sx = .5 - (r.left + .5*r.width) / w;
+  INTRO.sy = .5 - (r.top + .5*r.height) / h;
   if (APP.started) {
-    // Freeze the actual flight camera, without rendering controls into the background.
+    // Center the paused flight inside the same preview window.
     menuCam.copy(cam);
-    menuCam.clearViewOffset(); updateWorldAnim(dt, skyUniforms.uTime.value);
+    menuCam.setViewOffset(w,h,INTRO.sx*w,INTRO.sy*h,w,h);
+    updateWorldAnim(dt,skyUniforms.uTime.value);
   } else {
-    const e = launchSequence(dt, w, h, still), t = still ? 0 : INTRO.t;
-    pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3); pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
-    const angle = .63 + .13*Math.sin(t*.18) + (1-e)*.94 + pointer.sx*.20;
-    const d = (portrait ? .84 : Math.max(.93,1.9/(w/h))) * lerp(.72, 1, e);
-    menuCam.position.set(Math.sin(angle)*d,.258 + .017*Math.sin(t*.29) + (1-e)*.12 + pointer.sy*.07,-Math.cos(angle)*d);
-    menuCam.lookAt(0,.128,0);
-    menuCam.fov = portrait ? 65 : 34;
-    menuCam.setViewOffset(w,h,portrait ? 0 : -.225*w,portrait ? .204*h : 0,w,h);
+    const e = launchSequence(dt,still), t = still ? 0 : INTRO.t, inspect = INTRO.part >= 0;
+    const angle = inspect ? PARTS[INTRO.part][3] : INTRO.angle + (1-e)*.74;
+    const d = lerp(.69,.93,e), span = Math.min(.79*r.width,1.55*r.height);
+    menuCam.position.set(Math.sin(angle)*d,.243 + (1-e)*.094,-Math.cos(angle)*d);
+    menuCam.lookAt(0,.092,0);
+    menuCam.fov = 2 * Math.atan(.24*h / (span*d)) / DEG;
+    menuCam.setViewOffset(w,h,INTRO.sx*w,INTRO.sy*h,w,h);
     VIEW.beauty = true;
     updateWorldAnim(still ? .066 : dt,t);
     updateDroneVisual(still ? 0 : dt,t);
@@ -8318,6 +8410,8 @@ function renderMenu(now) {
   else drawLaunch();
   PIPE.show(PIPE.hdr, 0, 0, w, h);
   COURSE.group.visible = guides;
+  pointAtPart(r);
+  if (!preview.classList.contains('live')) preview.classList.add('live');
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -8484,7 +8578,7 @@ $('#bootStatus').textContent = 'Preparing the aircraft…';
 await Promise.all([PIPE.compile(scene, cam), PIPE.compile(rcScene, rcCam, PIPE.overlayTarget(2, 2))]);
 ENV.now(); MIRROR.take(true);
 $('#bootStatus').hidden = true;
-$$('#btnStart, #btnFree, #btnRace, #btnShowLessons, #courseCount, #btnLaunchCoach, #hudChoice, #stickChoice, .launch-nav [data-panel]').forEach(b => b.disabled = false);
+$$('#btnStart, #btnFree, #btnRace, #btnShowLessons, #tour, #btnLaunchCoach, #hudChoice, #stickChoice, .launch-nav [data-panel]').forEach(b => b.disabled = false);
 window.removeEventListener('error', showBootError);
 window.removeEventListener('unhandledrejection', showBootError);
 // The website links to app/#lesson=3 so that search engines see one page, not twenty. ?lesson=3 keeps working.

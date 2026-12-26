@@ -96,21 +96,22 @@ MODES = [('Mode 2, the default', 'Climb and descend, turn', 'Forward and back, s
       crumb='Controls', group='learn', nav='Controls', order=20, updated='2026-12-26', teaser='The RC-N1 remote with every control named, and a drone to try the sticks on.', image='og-controls')
 def controls(p):
     guide = 'guides/mode-1-vs-mode-2/'
-    return (intro('DJI RC-N1 controls in plain English',
-                  'The left stick makes the drone climb, descend and turn. The right stick flies it forward, back and sideways. One switch sets the speed, one button stops the drone or calls it home, and a wheel tilts the camera.',
-                  button('Try them in lesson 1', app(lesson=1)) + button('Or on this page', '#sticks', 'more'))
-            + f'<div class="wrap">{parts("remote-front", FRONT, .559, first=True)}</div>\n'
-            + flight_bar(p, [('sticks', 'Sticks'), ('buttons', 'Buttons'), ('motors', 'Motors'), ('keyboard', 'Keyboard'), ('stick-modes', 'Stick modes')], name='Controls', go=app(lesson=1))
+    return (intro('RC-N1 controls',
+                  'Use the left stick to climb and turn. Use the right stick to fly forward, back or sideways. Try both here, or open the simulator for a guided tour.',
+                  button('Try the sticks', '#sticks') + button('Keyboard shortcuts', '#keyboard', 'more'), 'rc-n1')
+            + flight_bar(p, [('sticks', 'Sticks'), ('buttons', 'Buttons'), ('motors', 'Motors'), ('keyboard', 'Keyboard'), ('stick-modes', 'Stick modes')], name='Controls')
             + f'''
 <section class="band" aria-labelledby="sticks"><div class="wrap">
-<h2 id="sticks">Two sticks, four words</h2>
-<p class="big-p">Manuals say throttle, yaw, pitch and roll. Push a stick below and see which is which. Let go, and the drone stops by itself, as it does with GPS on the real one.</p>
+<h2 id="sticks">How the sticks work</h2>
+<p class="big-p">Move either stick to see throttle, yaw, pitch and roll in action. Release it to hover.</p>
 {demo()}
-<p>Now press “Turn it to face you” and slide it to a side. Left and right swap over, and it takes practice before that feels natural. {button('Practise it in lesson 7', app(lesson=7), 'more')}</p>
+<p>Select “Turn it to face you” and move sideways. Notice how left and right switch places. {button('Practise it in lesson 7', app(lesson=7), 'more')}</p>
 </div></section>
 <section class="band" aria-labelledby="buttons"><div class="wrap">
 <h2 id="buttons">What every button does</h2>
-<p>First what it does on the real remote with a Mavic 3, then the key for the same thing in the simulator.</p>
+<p>Match each control on the RC-N1 to its keyboard shortcut. {button('Practise in lesson 1', app(lesson=1), 'more')}</p>
+{parts("remote-front", FRONT, .559)}
+<p class="small">The simulator also supports a mouse, touch controls and a gamepad.</p>
 <div class="stacked" style="--b:'In the simulator: '">{table(('Control', 'On the real RC-N1', 'In the simulator'), BUTTONS, label='The controls of the RC-N1')}</div>
 </div></section>
 <section class="band flush" aria-labelledby="edge"><div class="wrap">

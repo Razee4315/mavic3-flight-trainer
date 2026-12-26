@@ -119,6 +119,7 @@ addEventListener('keydown', e => {
   if (!APP.paused && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
   initAudio();
   if (c === 'Escape') {
+    if (!APP.panel && !$('#menu').hidden && INTRO.part >= 0) { inspectPart(-1); $('#tour').focus(); return; }
     if (VIEW.clean) { setCleanView(false); return; }
     if (!$('#modeMenu').hidden) { modeMenu(false); $('#modeBadge').focus(); return; }
     if (!$('#panel').hidden) closePanel(); else if (!$('#modal').hidden) { } else if (APP.started) toggleMenu(); return;

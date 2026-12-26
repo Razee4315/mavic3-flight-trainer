@@ -16,25 +16,69 @@ if ($('#flights')) {
   $$('.drill').forEach((box, i) => {
     const d = drills[i], p = d.p, end = (p.length / 4 - 1) * dt, plan = $('.plan', box), craft = $('.drone', plan), trail = $('.trail', plan), bar = $('.hands', box), knobs = $$('.gate .knob', box), rest = craft.getAttribute('transform');
     const top = { thr: 1, yaw: 1, move: 1 }; for (let t = 0; t < end; t += dt / 2) { const h = hands(p, t); top.thr = Math.max(top.thr, Math.abs(h.thr)); top.yaw = Math.max(top.yaw, Math.abs(h.yaw)); top.move = Math.max(top.move, Math.abs(h.pit), Math.abs(h.rol)); }
-    const word = make('span', { textContent: 'Watch the sticks' }), run = make('button', { type: 'button', className: 'fly-btn' }, word), out = make('span', { className: 'read mono' }); out.setAttribute('aria-hidden', 'true');
-    run.append(make('span', { className: 'sr', textContent: `: ${$('h3 .name', box).textContent}` })); $('.hint', bar)?.remove(); bar.append(run, out);
-    const place = t => `${((read(p, 0, t)[0] / 10 - d.o[0]) * d.k).toFixed(1)} ${((read(p, d.s ? 2 : 1, t)[0] * (d.s ? -1 : 1) / 10 - d.o[1]) * d.k).toFixed(1)}`;
-    const begin = () => {
-      stop?.(); let frame = 0, first = 0, line = '', drawn = 0;
-      const done = () => { cancelAnimationFrame(frame); stop = null; plan.classList.remove('flying'); bar.classList.remove('flying'); craft.setAttribute('transform', rest); trail.setAttribute('d', ''); knobs.forEach(k => k.removeAttribute('transform')); word.textContent = 'Watch again'; out.textContent = ''; };
-      const step = now => {
-        first ||= now; const t = (now - first) / 1000; if (t > end + .5) return done();
-        const [y] = read(p, 2, t), [yaw] = read(p, 3, t), h = hands(p, Math.min(t, end - .01)), at = place(t), [x] = read(p, 0, t), [z] = read(p, 1, t);
-        craft.setAttribute('transform', `translate(${at}) rotate(${d.s ? 0 : yaw.toFixed(1)})`); for (; drawn <= t; drawn += .04) line += (line ? 'L' : 'M') + place(drawn); trail.setAttribute('d', line + 'L' + at);
-        const wind = d.w.length ? d.w : [0, 0], reach = v => (clamp(v, -1, 1) * 26).toFixed(1);
-        knobs[0].setAttribute('transform', `translate(${reach(h.yaw / top.yaw)} ${reach(-h.thr / top.thr)})`);
-        knobs[1].setAttribute('transform', d.w.length ? `translate(${reach(wind[0] - x / 25)} ${reach(-wind[1] + z / 25)})` : `translate(${reach(h.rol / top.move)} ${reach(-h.pit / top.move)})`);
-        out.textContent = `H ${(Math.max(0, y) / 10).toFixed(1)} m`; frame = requestAnimationFrame(step);
-      };
-      plan.classList.add('flying'); bar.classList.add('flying'); word.textContent = 'Stop'; stop = done; frame = requestAnimationFrame(step);
+    const word = make('span', { textContent: 'Watch the sticks' });
+    const run = make('button', {type:'button', className:'fly-btn'}, word);
+    const out = make('span', {className:'read mono'}), name = $('h3 .name',box).textContent;
+    const slider = make('input',{type:'range',min:0,max:end,step:.01,value:0});
+    slider.setAttribute('aria-label', 'Move through the drill, '+name);
+    out.setAttribute('aria-hidden','true');
+    run.append(make('span',{className:'sr',textContent:': '+name}));
+    $('.hint',bar)?.remove();
+    const timeline = make('div',{className:'flight-track'},slider,out);
+    bar.before(timeline); bar.append(run);
+    const place = t => `${((read(p,0,t)[0]/10-d.o[0])*d.k).toFixed(1)} ${((read(p,d.s ? 2 : 1,t)[0]*(d.s ? -1 : 1)/10-d.o[1])*d.k).toFixed(1)}`;
+    let frame=0, line='', drawn=0, position=0;
+    const progress = (t,y) => {
+      const height = (Math.max(0,y)/10).toFixed(1);
+      const percent = Math.round(t/end*100);
+      out.textContent=plan.classList.contains('flying') ? 'H '+height+' m' : '';
+      slider.value=t; slider.style.setProperty('--at',percent+'%');
+      slider.setAttribute('aria-valuetext',percent+'%, height '+height+' metres');
     };
-    run.onclick = () => word.textContent === 'Stop' ? stop() : begin();
+    const reset = () => {
+      cancelAnimationFrame(frame); frame=0; stop=null; position=drawn=0; line='';
+      plan.classList.remove('flying'); bar.classList.remove('flying');
+      craft.setAttribute('transform',rest); trail.setAttribute('d','');
+      knobs.forEach(k=>k.removeAttribute('transform'));
+      word.textContent='Watch again'; progress(0,p[2]);
+    };
+    const render = t => {
+      // Forward scrubs extend the existing trace. Seeking back starts a shorter one.
+      if (t<position) { drawn=0; line=''; }
+      position=t;
+      const [y]=read(p,2,t), [yaw]=read(p,3,t), h=hands(p,Math.min(t,end-.01)), at=place(t), [x]=read(p,0,t), [z]=read(p,1,t);
+      craft.setAttribute('transform', `translate(${at}) rotate(${d.s ? 0 : yaw.toFixed(1)})`);
+      for (;drawn<=t;drawn+=.04) line+=(line ? 'L' : 'M')+place(drawn);
+      trail.setAttribute('d',line+'L'+at);
+      const wind=d.w.length ? d.w : [0,0], reach=v=>(clamp(v,-1,1)*26).toFixed(1);
+      knobs[0].setAttribute('transform', `translate(${reach(h.yaw/top.yaw)} ${reach(-h.thr/top.thr)})`);
+      knobs[1].setAttribute('transform',d.w.length ? `translate(${reach(wind[0]-x/25)} ${reach(-wind[1]+z/25)})` : `translate(${reach(h.rol/top.move)} ${reach(-h.pit/top.move)})`);
+      progress(t,y);
+    };
+    const takeOver = () => {
+      if (stop!==reset) stop?.();
+      stop=reset; plan.classList.add('flying'); bar.classList.add('flying');
+    };
+    slider.oninput=()=>{
+      takeOver(); cancelAnimationFrame(frame); frame=0;
+      render(+slider.value); word.textContent=position>=end ? 'Watch again' : 'Continue';
+    };
+    run.onclick=()=>{
+      if (frame) return reset();
+      if (position>=end) reset();
+      takeOver();
+      let start; const from=position;
+      const step=now=>{
+        start ??= now;
+        const t=from+(now-start)/1000;
+        if (t>end+.5) return reset();
+        render(Math.min(t,end)); frame=requestAnimationFrame(step);
+      };
+      word.textContent='Stop'; frame=requestAnimationFrame(step);
+    };
+    progress(0,p[2]);
   });
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop?.(); });
 }
 
 /* ---------- stick modes: the same four moves, handed to different thumbs ---------- */
@@ -54,11 +98,12 @@ if ($('.modes')) {
     out.textContent = `H ${d.y.toFixed(1)} m`; pads.forEach((p, i) => p.firstElementChild.style.transform = `translate(${(stick[i * 2] * 92).toFixed(1)}%,${(-stick[i * 2 + 1] * 92).toFixed(1)}%)`);
     labels.forEach(l => l.classList.toggle('on', Math.abs(stick[+l.dataset.axis]) > .25));
   };
+  const demoInput = t => .9 * Math.sqrt(Math.sin(Math.PI * t / 1.5));
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; idle += dt; const a = AXES[mode], in_ = { thr: 0, yaw: 0, pit: 0, rol: 0 };
     if (!held) stick.fill(0);
     if (keys.size) for (const k of keys) { const [i, v] = CODES[k]; stick[i] = clamp(stick[i] + v, -1, 1); }
-    if (act) { act.t += dt; const i = a.indexOf(act.fn); if (act.t < 1.5) stick[i] = .9 * Math.sin(Math.PI * act.t / 1.5) ** .5; else if (act.t > 2.2) { act = null; box.classList.remove('acting'); } }
+    if (act) { act.t += dt; const i = a.indexOf(act.fn); if (act.t < 1.5) stick[i] = demoInput(act.t); else if (act.t > 2.2) { act = null; box.classList.remove('acting'); } }
     a.forEach((fn, i) => in_[fn] = stick[i]); if (held || keys.size || act) idle = 0;
     d.vr = ease(d.vr, in_.yaw * 1.7, 7, dt); d.yaw += d.vr * dt; d.vy = ease(d.vy, in_.thr * 1.5, 5, dt); d.y = clamp(d.y + d.vy * dt, .45, 2.6);
     const s = Math.sin(d.yaw), c = Math.cos(d.yaw), f = d.vx * s + d.vz * c, r = d.vx * c - d.vz * s;   // lean first, gather speed because of the lean, level out to stop
@@ -67,7 +112,14 @@ if ($('.modes')) {
     if (idle > .9) { d.x = ease(d.x, 0, 1.6, dt); d.z = ease(d.z, 0, 1.6, dt); d.y = ease(d.y, 1.2, 1.4, dt); const home = Math.round(d.yaw / (2 * Math.PI)) * 2 * Math.PI; d.yaw = ease(d.yaw, home, 1.6, dt); }
     paint(); run = seen && !document.hidden && idle < 6 ? requestAnimationFrame(tick) : 0;
   }
-  const show = fn => { act = { fn, t: 0 }; keys.clear(); box.classList.add('acting'); const i = AXES[mode].indexOf(fn); say.textContent = `${DONE[fn]}. In Mode ${mode} that is the ${i < 2 ? 'left' : 'right'} stick, ${i % 2 ? 'up' : 'to the right'}.`; tries.forEach(b => b.setAttribute('aria-pressed', b.dataset.fn === fn)); wake(); };
+  const show = fn => {
+    const i = AXES[mode].indexOf(fn);
+    // Show the new input immediately, even when scrolling or waiting for the first animation frame.
+    keys.clear(); stick.fill(0); act = { fn, t: .1 }; stick[i] = demoInput(act.t);
+    box.classList.add('acting'); paint();
+    say.textContent = `${DONE[fn]}. In Mode ${mode} that is the ${i < 2 ? 'left' : 'right'} stick, ${i % 2 ? 'up' : 'to the right'}.`;
+    tries.forEach(b => b.setAttribute('aria-pressed', b.dataset.fn === fn)); wake();
+  };
   const choose = m => {
     mode = m; box.dataset.mode = m; picks.forEach(b => b.setAttribute('aria-pressed', +b.dataset.mode === m)); layouts.forEach(l => l.classList.toggle('on', +l.dataset.mode === m));
     labels.forEach(l => { const name = NAMES[AXES[m][+l.dataset.axis]]; if (l.lastElementChild.textContent !== name) { l.lastElementChild.textContent = name; l.classList.remove('new'); void l.offsetWidth; l.classList.add('new'); } });
