@@ -160,7 +160,10 @@ class Pilot:
         if from_previous:
             self.tap("#mBtns button.primary")
         else:
-            page.goto(f"{url}?debug&run={lesson}#lesson={lesson}", timeout=self.load_timeout)
+            # Background images can keep the load event pending after the
+            # lesson is playable. Wait for its controls below instead.
+            page.goto(f"{url}?debug&run={lesson}#lesson={lesson}", wait_until="domcontentloaded",
+                      timeout=self.load_timeout)
         page.wait_for_function("id => window.__T?.L.cur?.id === id && !__T.APP.paused", arg=name, timeout=self.load_timeout)
         page.wait_for_function("""!document.querySelector('#app').classList.contains('hud-in')
                                && document.querySelector('#loader').hidden""", timeout=self.load_timeout)
@@ -246,7 +249,7 @@ def main():
             assert page.locator("#btnResume").is_hidden()
             if args.first == 1 and args.last == 16:
                 assert page.locator("#launchTitle").inner_text() == "Course complete"
-            page.reload(timeout=pilot.load_timeout)
+            page.reload(wait_until="domcontentloaded", timeout=pilot.load_timeout)
             page.wait_for_function("window.__T && !document.querySelector('#btnFree').disabled", timeout=pilot.load_timeout)
             saved = page.evaluate("Object.keys(__T.S.done).filter(id => __T.S.done[id])")
             assert set(LESSONS[args.first-1:args.last]) <= set(saved), saved
