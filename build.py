@@ -144,8 +144,10 @@ def hosted(body):
 
 def main():
     sys.path.insert(0, str(ROOT / 'site'))
-    import pages, maneuvers, layout
+    import pages, maneuvers, layout, facts
     body = source()
+    intro = [(title, goal) for _, _, group in facts.LESSONS for title, goal, *_ in group]
+    body = fill(body, '/* lesson introductions */ []', json.dumps(intro).replace('<', r'\u003c'))
     for token, value in [('/* shared launch styles */', text(ASSETS / 'launch.css')), ('/* maneuver styles */', maneuvers.CSS),
                          ('/* maneuver drawings */ {}', json.dumps({k: maneuvers.svg(k) for k in maneuvers.DRAWINGS}))]:
         body = fill(body, token, value)

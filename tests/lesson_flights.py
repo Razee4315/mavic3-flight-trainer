@@ -35,8 +35,9 @@ STATE = """() => {
 
 
 class Pilot:
-    def __init__(self, page, touch):
+    def __init__(self, page, touch, load_timeout):
         self.page, self.touch = page, touch
+        self.load_timeout = load_timeout
         self.keys, self.fingers = set(), []
         self.session = page.context.new_cdp_session(page) if touch else None
         self.sticks = []
@@ -159,10 +160,10 @@ class Pilot:
         if from_previous:
             self.tap("#mBtns button.primary")
         else:
-            page.goto(f"{url}?debug&run={lesson}#lesson={lesson}", timeout=60000)
-        page.wait_for_function("id => window.__T?.L.cur?.id === id && !__T.APP.paused", arg=name, timeout=60000)
+            page.goto(f"{url}?debug&run={lesson}#lesson={lesson}", timeout=self.load_timeout)
+        page.wait_for_function("id => window.__T?.L.cur?.id === id && !__T.APP.paused", arg=name, timeout=self.load_timeout)
         page.wait_for_function("""!document.querySelector('#app').classList.contains('hud-in')
-                               && document.querySelector('#loader').hidden""", timeout=60000)
+                               && document.querySelector('#loader').hidden""", timeout=self.load_timeout)
         if not url.startswith("file:"):
             assert page.url.endswith("#lesson=" + str(lesson)), page.url
         if self.touch:
@@ -208,6 +209,7 @@ def main():
     parser.add_argument("--url", default=OFFLINE, help="Simulator page, without a fragment or query")
     parser.add_argument("--first", type=int, default=1)
     parser.add_argument("--last", type=int, default=16)
+    parser.add_argument("--load-timeout", type=int, default=180, help="Seconds to allow for loading the simulator")
     parser.add_argument("--output", type=Path, help="Optional directory for flight traces and screenshots")
     args = parser.parse_args()
     assert 1 <= args.first <= args.last <= len(LESSONS)
@@ -227,7 +229,7 @@ def main():
           localStorage.setItem(key, JSON.stringify({...prefs, voice:false, quality:'low'}));
         }""")
         page.on("pageerror", lambda err: errors.append(str(err)))
-        pilot = Pilot(page, touch)
+        pilot = Pilot(page, touch, args.load_timeout * 1000)
         passed = False
         for lesson in range(args.first, args.last + 1):
             print(f"Flying {lesson} on {args.device}", flush=True)
@@ -244,8 +246,8 @@ def main():
             assert page.locator("#btnResume").is_hidden()
             if args.first == 1 and args.last == 16:
                 assert page.locator("#launchTitle").inner_text() == "Course complete"
-            page.reload(timeout=60000)
-            page.wait_for_function("window.__T && !document.querySelector('#btnFree').disabled", timeout=60000)
+            page.reload(timeout=pilot.load_timeout)
+            page.wait_for_function("window.__T && !document.querySelector('#btnFree').disabled", timeout=pilot.load_timeout)
             saved = page.evaluate("Object.keys(__T.S.done).filter(id => __T.S.done[id])")
             assert set(LESSONS[args.first-1:args.last]) <= set(saved), saved
             print(f"After reload: {len(saved)} completed lessons", flush=True)

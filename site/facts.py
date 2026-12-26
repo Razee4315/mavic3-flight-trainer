@@ -11,19 +11,19 @@ LESSONS = [  # group, minutes, lessons: (long title, what it teaches), (short ti
         ('Square with the tail toward you', 'Fly to all four corners of a 25 m square with the tail towards you, so left stays left and right stays right.', 'Square, facing away', 'A 25 m square with the tail towards you'),
         ('Nose-forward circuit', 'Fly the 25 m square again, turning at each corner so the camera always faces the way you travel.', 'Square, nose first', 'The same square, turning at every corner'),
         ('Flying toward yourself', 'Watch from the ground and practise moving left and right while the drone faces you.', 'Facing you', 'Steer from the ground with the nose facing you'),
-        ('Orbit the water tower', 'Slide sideways and turn gently at the same time to circle a landmark and keep it in the middle of the picture.', 'Circle the water tower', 'Slide and turn together'),
+        ('Orbit the water tower', 'Climb to 18 m, then slide and turn together to keep the tower in the middle of the picture.', 'Circle the water tower', 'Slide and turn together'),
     ]),
     ('Advanced', 15, [
         ('Figure-eight course', 'Fly seven gates along a figure eight with smooth, continuous turns.', 'Figure eight', 'Seven gates in one smooth line'),
         ('Rooftop precision landing', 'Climb above the clubhouse roof, line up with the downward camera, land on the rooftop pad and fly back home.', 'Land on a roof', 'Line up with the downward camera'),
-        ('Wind without GPS (ATTI mode)', 'Lose position hold in a 7 m/s crosswind and lean against the breeze by hand to stay in place.', 'No GPS, side wind', 'Hold your spot by hand in a 7 m/s wind'),
+        ('Wind without GPS (ATTI mode)', 'Steer against the wind to hold your position, then land on the pad without GPS braking.', 'No GPS, side wind', 'Hold your spot by hand in a 7 m/s wind'),
         ('Return to Home', 'Fly across the field, start the automatic Return to Home, practise cancelling it, then let the drone land itself.', 'Return to Home', 'Start it, cancel it, then let it land'),
-        ('Cinematic gimbal and zoom shot', 'Switch to Cine, find the church through the drone camera and line up the shot before using zoom.', 'A film shot', 'Slow mode, gimbal and zoom'),
+        ('Cinematic gimbal and zoom shot', 'Switch to Cine, find the church through the drone camera and centre it before taking a photo.', 'A film shot', 'Slow mode, gimbal and zoom'),
     ]),
     ('City', 10, [
         ('Fly a street between towers', 'Follow the middle of a busy avenue, duck under a cable your sensors cannot see, and keep clear of people.', 'Down a city street', 'Under a cable the sensors cannot see'),
         ('Follow a moving car', 'Track a car along the avenue at a steady distance, stopping when it stops at the lights.', 'Follow a car', 'Stop when it stops'),
-        ('Inspect a building', 'Hold a safe distance from a wall and photograph it at three heights, like a survey pilot.', 'Inspect a building', 'Three photos at three heights'),
+        ('Inspect a building', 'Cross above the lamps, then photograph the same wall from three heights.', 'Inspect a building', 'Three photos at three heights'),
     ]),
 ]
 COUNT = sum(len(l) for _, _, l in LESSONS)

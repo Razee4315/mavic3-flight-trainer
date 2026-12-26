@@ -1359,6 +1359,19 @@ details>div{padding-bottom:18px}
   #app :is(.preferences,.sheet) select option:is(:hover,:focus-visible){background:#e2edfc;color:#084fad;outline-offset:-2px}
   #app :is(.preferences,.sheet) select option::checkmark{order:1;margin-left:auto;color:inherit}
 }
+
+/* Direct lesson links explain what will start while the simulator downloads. */
+#openingStep,#openingHint{display:none}
+#menu.opening-lesson:has(#btnStart:disabled) :is(.launch-nav nav,.flight-base,#btnStart,#btnFree,.more-flights){display:none}
+#menu.opening-lesson:has(#btnStart:disabled) #openingStep{display:block;color:#1256bb;font:680 14px/1.4 var(--flight-font);margin-bottom:12px}
+#menu.opening-lesson:has(#btnStart:disabled):not(:has(#preview.failed)) #openingHint{display:block;font:600 14px/1.5 var(--flight-font);color:var(--night)}
+#bootStatus button{display:block;min-height:44px;padding:0 21px;margin:12px auto 0;border-radius:24px;background:white;color:#101821;font:650 14px var(--flight-font)}
+#bootStatus[data-download]::after{content:attr(data-download);display:block;color:#b7d8ff;margin-top:5px;font:600 13px/1.4 var(--flight-font);font-variant-numeric:tabular-nums}
+@media(max-height:430px) and (orientation:landscape){
+  #menu.opening-lesson:has(#btnStart:disabled) #openingStep{margin-bottom:6px;font-size:12px}
+  #menu.opening-lesson:has(#btnStart:disabled) #launchTitle{font-size:23px}
+  #menu.opening-lesson:has(#btnStart:disabled) #launchText{margin-block:7px;font-size:13px}
+}
 /* Movement. 160 ms for a press, 240 ms for a switch, 420 ms for something arriving. One hint moves at a time.
    Only opacity, translate and scale are animated, so nothing here makes the browser lay the page out again. */
 @keyframes grow{from{transform:scaleX(0)}}
@@ -1664,8 +1677,10 @@ details>div{padding-bottom:18px}
       </header>
       <section class="flight-copy" aria-labelledby="launchTitle">
         <div class="flight-actions">
+          <div id="openingStep"></div>
           <h1 id="launchTitle">Your first flight</h1>
           <p id="launchText">Follow four steps to take off, hover, fly through a ring and land.</p>
+          <div id="openingHint">This lesson will start automatically.</div>
           <button id="btnResume" class="fly-button primary" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Resume flight</button>
           <button id="btnStart" class="fly-button primary" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Start guided flight</span></button>
           <button id="btnFree" class="flight-option" disabled aria-haspopup="dialog">
@@ -1745,26 +1760,67 @@ if (location.protocol.startsWith('http') && !homeLink.querySelector('img').getAt
   homeLink.title = 'Back to the website';
   homeLink.setAttribute('aria-label', 'Back to the Mavic 3 Flight Trainer website');
 }
-function showBootError() {
+// A link from the lesson guide launches straight into the chosen exercise.
+// Show that exercise while the scripts and aircraft are on their way.
+const bootStatus = document.getElementById('bootStatus');
+const bootMenu = document.getElementById('menu');
+{
+  const lessons = [["Meet your RC-N1 remote", "Try both sticks, the mode switch, camera tilt and the brake with the propellers locked."], ["First takeoff and steady hover", "Start the motors, lift off, let GPS hold a steady hover and touch down gently."], ["Climb and turn in place", "Climb smoothly to 10 m, turn a full circle each way on the spot, and land on the home pad."], ["Fly forward, back and sideways", "Climb to 4 m and pass five gates without turning the nose."], ["Square with the tail toward you", "Fly to all four corners of a 25 m square with the tail towards you, so left stays left and right stays right."], ["Nose-forward circuit", "Fly the 25 m square again, turning at each corner so the camera always faces the way you travel."], ["Flying toward yourself", "Watch from the ground and practise moving left and right while the drone faces you."], ["Orbit the water tower", "Climb to 18 m, then slide and turn together to keep the tower in the middle of the picture."], ["Figure-eight course", "Fly seven gates along a figure eight with smooth, continuous turns."], ["Rooftop precision landing", "Climb above the clubhouse roof, line up with the downward camera, land on the rooftop pad and fly back home."], ["Wind without GPS (ATTI mode)", "Steer against the wind to hold your position, then land on the pad without GPS braking."], ["Return to Home", "Fly across the field, start the automatic Return to Home, practise cancelling it, then let the drone land itself."], ["Cinematic gimbal and zoom shot", "Switch to Cine, find the church through the drone camera and centre it before taking a photo."], ["Fly a street between towers", "Follow the middle of a busy avenue, duck under a cable your sensors cannot see, and keep clear of people."], ["Follow a moving car", "Track a car along the avenue at a steady distance, stopping when it stops at the lights."], ["Inspect a building", "Cross above the lamps, then photograph the same wall from three heights."]];
+  const number = Number(new URLSearchParams(location.hash.slice(1)).get('lesson') ?? new URLSearchParams(location.search).get('lesson'));
+  const lesson = lessons[number - 1];
+  if (lesson) {
+    bootMenu.classList.add('opening-lesson');
+    document.getElementById('openingStep').textContent = `Flight school · Lesson ${number} of ${lessons.length}`;
+    document.getElementById('launchTitle').textContent = lesson[0];
+    document.getElementById('launchText').textContent = lesson[1];
+    const city = number >= 14 && document.querySelector('#placeList [data-place="city"] img');
+    if (city) document.querySelector('.boot-cover img').src = city.src;
+  }
+}
+// Count finished same-origin assets, including cached files. A slow
+// connection should show real progress without guessing a finish time.
+const bootProgress = setInterval(() => {
+  if (bootStatus.hidden || document.getElementById('preview').classList.contains('failed')) {
+    clearInterval(bootProgress);
+    delete bootStatus.dataset.download;
+    if (bootStatus.hidden) bootMenu.classList.remove('opening-lesson');
+    return;
+  }
+  if (!location.protocol.startsWith('http') || !performance.getEntriesByType) return;
+  const files = new URL('files/', location.href).href;
+  const loaded = new Map();
+  for (const item of performance.getEntriesByType('resource')) {
+    if (item.name.startsWith(files) && item.decodedBodySize > 0) loaded.set(item.name, item.decodedBodySize);
+  }
+  const bytes = [...loaded.values()].reduce((a, b) => a + b, 0);
+  if (bytes > 0) bootStatus.dataset.download = bytes < 100000 ? `${Math.ceil(bytes / 1000)} kB loaded` : `${(bytes / 1e6).toFixed(1)} MB loaded`;
+}, 750);
+function bootFailed(message) {
+  if (bootStatus.hidden) return;
   clearTimeout(slowLoad);
+  clearInterval(bootProgress);
+  delete bootStatus.dataset.download;
   document.getElementById('preview').classList.add('failed');
-  const status = document.getElementById('bootStatus');
-  if (status.hidden) return;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Try again';
+  retry.onclick = () => location.reload();
+  bootStatus.replaceChildren(message, retry);
+}
+function showBootError() {
+  if (bootStatus.hidden) return;
   let graphics = false;
   try { graphics = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { }
-  status.textContent = graphics ? 'The simulator could not start. Reload this page to try again.'
-    : 'Unable to load the simulator. Enable hardware acceleration and WebGL, then reload this page.';
+  bootFailed(graphics ? 'The simulator could not start. Check your connection.'
+    : 'Enable hardware acceleration and WebGL in your browser to start the simulator.');
 }
 window.addEventListener('error', showBootError);
 window.addEventListener('unhandledrejection', showBootError);
 // A slow connection and an interrupted download need different advice.
-const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Still loading the simulator. Slower connections can take a minute.'; }, 6000);
+const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Loading the flight simulator…'; }, 6000);
 document.addEventListener('DOMContentLoaded', () => {
   clearTimeout(slowLoad);
-  if (!window.trainerLoaded) {
-    document.getElementById('preview').classList.add('failed');
-    document.getElementById('bootStatus').textContent = 'The download stopped before the end. Check your connection, then reload this page.';
-  }
+  if (!window.trainerLoaded) bootFailed('The download stopped before the end. Check your connection.');
 });
 </script>
 <script type="text/plain" id="threeSource">/**

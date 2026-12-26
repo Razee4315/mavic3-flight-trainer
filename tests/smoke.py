@@ -411,6 +411,7 @@ def interrupted_download(browser, errors):
         page.route("**/*", lambda route: route.fulfill(body=html[:cut], content_type="text/html"))
         page.goto("http://trainer.test/app/")
         page.wait_for_function("document.querySelector('#bootStatus').textContent.includes('download stopped')", timeout=15000)
+        assert page.locator('#bootStatus button').inner_text() == 'Try again'
         assert page.evaluate("[...document.querySelectorAll('.launch-nav button, .flight-actions button')].filter(b => !b.hidden).every(b => b.disabled)")
         page.close()
     print("Passed interrupted downloads.")

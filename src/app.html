@@ -263,8 +263,10 @@
       </header>
       <section class="flight-copy" aria-labelledby="launchTitle">
         <div class="flight-actions">
+          <div id="openingStep"></div>
           <h1 id="launchTitle">Your first flight</h1>
           <p id="launchText">Follow four steps to take off, hover, fly through a ring and land.</p>
+          <div id="openingHint">This lesson will start automatically.</div>
           <button id="btnResume" class="fly-button primary" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Resume flight</button>
           <button id="btnStart" class="fly-button primary" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Start guided flight</span></button>
           <button id="btnFree" class="flight-option" disabled aria-haspopup="dialog">
@@ -344,26 +346,67 @@ if (location.protocol.startsWith('http') && !homeLink.querySelector('img').getAt
   homeLink.title = 'Back to the website';
   homeLink.setAttribute('aria-label', 'Back to the Mavic 3 Flight Trainer website');
 }
-function showBootError() {
+// A link from the lesson guide launches straight into the chosen exercise.
+// Show that exercise while the scripts and aircraft are on their way.
+const bootStatus = document.getElementById('bootStatus');
+const bootMenu = document.getElementById('menu');
+{
+  const lessons = /* lesson introductions */ [];
+  const number = Number(new URLSearchParams(location.hash.slice(1)).get('lesson') ?? new URLSearchParams(location.search).get('lesson'));
+  const lesson = lessons[number - 1];
+  if (lesson) {
+    bootMenu.classList.add('opening-lesson');
+    document.getElementById('openingStep').textContent = `Flight school · Lesson ${number} of ${lessons.length}`;
+    document.getElementById('launchTitle').textContent = lesson[0];
+    document.getElementById('launchText').textContent = lesson[1];
+    const city = number >= 14 && document.querySelector('#placeList [data-place="city"] img');
+    if (city) document.querySelector('.boot-cover img').src = city.src;
+  }
+}
+// Count finished same-origin assets, including cached files. A slow
+// connection should show real progress without guessing a finish time.
+const bootProgress = setInterval(() => {
+  if (bootStatus.hidden || document.getElementById('preview').classList.contains('failed')) {
+    clearInterval(bootProgress);
+    delete bootStatus.dataset.download;
+    if (bootStatus.hidden) bootMenu.classList.remove('opening-lesson');
+    return;
+  }
+  if (!location.protocol.startsWith('http') || !performance.getEntriesByType) return;
+  const files = new URL('files/', location.href).href;
+  const loaded = new Map();
+  for (const item of performance.getEntriesByType('resource')) {
+    if (item.name.startsWith(files) && item.decodedBodySize > 0) loaded.set(item.name, item.decodedBodySize);
+  }
+  const bytes = [...loaded.values()].reduce((a, b) => a + b, 0);
+  if (bytes > 0) bootStatus.dataset.download = bytes < 100000 ? `${Math.ceil(bytes / 1000)} kB loaded` : `${(bytes / 1e6).toFixed(1)} MB loaded`;
+}, 750);
+function bootFailed(message) {
+  if (bootStatus.hidden) return;
   clearTimeout(slowLoad);
+  clearInterval(bootProgress);
+  delete bootStatus.dataset.download;
   document.getElementById('preview').classList.add('failed');
-  const status = document.getElementById('bootStatus');
-  if (status.hidden) return;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Try again';
+  retry.onclick = () => location.reload();
+  bootStatus.replaceChildren(message, retry);
+}
+function showBootError() {
+  if (bootStatus.hidden) return;
   let graphics = false;
   try { graphics = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { }
-  status.textContent = graphics ? 'The simulator could not start. Reload this page to try again.'
-    : 'Unable to load the simulator. Enable hardware acceleration and WebGL, then reload this page.';
+  bootFailed(graphics ? 'The simulator could not start. Check your connection.'
+    : 'Enable hardware acceleration and WebGL in your browser to start the simulator.');
 }
 window.addEventListener('error', showBootError);
 window.addEventListener('unhandledrejection', showBootError);
 // A slow connection and an interrupted download need different advice.
-const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Still loading the simulator. Slower connections can take a minute.'; }, 6000);
+const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Loading the flight simulator…'; }, 6000);
 document.addEventListener('DOMContentLoaded', () => {
   clearTimeout(slowLoad);
-  if (!window.trainerLoaded) {
-    document.getElementById('preview').classList.add('failed');
-    document.getElementById('bootStatus').textContent = 'The download stopped before the end. Check your connection, then reload this page.';
-  }
+  if (!window.trainerLoaded) bootFailed('The download stopped before the end. Check your connection.');
 });
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>

@@ -147,7 +147,7 @@ python tests/lesson_flights.py mobile
 python tests/lesson_flights.py landscape --first 7 --last 12
 ```
 
-The default target is the offline file. Pass `--url` with the hosted simulator address ending in `/app/` to test a deployment. Use `--output` with a directory for per-lesson screenshots and flight logs.
+The default target is the offline file. Pass `--url` with the hosted simulator address ending in `/app/` to test a deployment. Use `--output` with a directory for per-lesson screenshots and flight logs. On a slow connection, `--load-timeout 1200` allows up to 20 minutes for loading without changing flight time.
 
 ## About
 

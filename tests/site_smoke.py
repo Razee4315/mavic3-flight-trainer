@@ -468,8 +468,15 @@ def hosted_app(browser, address, errors):
     page = tab(browser, errors, (1280, 720))
     page.set_default_timeout(90000)
     page.add_init_script("localStorage.setItem('mavic3-trainer-v1', JSON.stringify({voice: false, quality: 'medium'}))")
+    # A truncated script must leave the chosen lesson identifiable. Trying
+    # again should reload that exact link with the real scripts and assets.
+    page.route("**/files/trainer.*.js", lambda route: route.fulfill(content_type="application/javascript", body=""), times=1)
     page.goto(address + "app/?debug#lesson=2")
+    assert page.locator("#launchTitle").text_content() == "First takeoff and steady hover"
+    assert not page.locator("#btnStart").is_visible()
+    page.locator("#bootStatus button").click()
     page.wait_for_function("window.__T && __T.L.cur && __T.L.cur.id === 'hover'")
+    assert page.url.endswith("#lesson=2")
     page.context.close()
 
 

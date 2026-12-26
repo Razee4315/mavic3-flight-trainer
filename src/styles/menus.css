@@ -305,3 +305,16 @@ details>div{padding-bottom:18px}
   #app :is(.preferences,.sheet) select option:is(:hover,:focus-visible){background:#e2edfc;color:#084fad;outline-offset:-2px}
   #app :is(.preferences,.sheet) select option::checkmark{order:1;margin-left:auto;color:inherit}
 }
+
+/* Direct lesson links explain what will start while the simulator downloads. */
+#openingStep,#openingHint{display:none}
+#menu.opening-lesson:has(#btnStart:disabled) :is(.launch-nav nav,.flight-base,#btnStart,#btnFree,.more-flights){display:none}
+#menu.opening-lesson:has(#btnStart:disabled) #openingStep{display:block;color:#1256bb;font:680 14px/1.4 var(--flight-font);margin-bottom:12px}
+#menu.opening-lesson:has(#btnStart:disabled):not(:has(#preview.failed)) #openingHint{display:block;font:600 14px/1.5 var(--flight-font);color:var(--night)}
+#bootStatus button{display:block;min-height:44px;padding:0 21px;margin:12px auto 0;border-radius:24px;background:white;color:#101821;font:650 14px var(--flight-font)}
+#bootStatus[data-download]::after{content:attr(data-download);display:block;color:#b7d8ff;margin-top:5px;font:600 13px/1.4 var(--flight-font);font-variant-numeric:tabular-nums}
+@media(max-height:430px) and (orientation:landscape){
+  #menu.opening-lesson:has(#btnStart:disabled) #openingStep{margin-bottom:6px;font-size:12px}
+  #menu.opening-lesson:has(#btnStart:disabled) #launchTitle{font-size:23px}
+  #menu.opening-lesson:has(#btnStart:disabled) #launchText{margin-block:7px;font-size:13px}
+}
