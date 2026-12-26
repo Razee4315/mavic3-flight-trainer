@@ -7515,6 +7515,13 @@ const turnTo = (x, z) => turnError(Math.atan2(x - D.pos.x, D.pos.z - z));
 const relH = () => D.pos.y - D.home.y;
 const hs = () => Math.hypot(D.vel.x, D.vel.z);
 const padDist = (x = 0, z = 0) => Math.hypot(D.pos.x - x, D.pos.z - z);
+const PAD_GOAL_CM = 60;
+const padReading = cm => `${U.d(cm / 100).toFixed(2)} ${U.ud()}`;
+function padProgress() {
+  const d = padDist();
+  const distance = d < 2 ? padReading(Math.round(d * 100)) : `${U.d(d).toFixed(1)} ${U.ud()}`;
+  return `${distance} from the pad`;
+}
 function heightGoal(min, max = min) {
   const value = n => U.d(n).toFixed(Number.isInteger(n) ? 0 : 1);
   const target = min === max ? value(min) : `${value(min)}–${value(max)}`;
@@ -7538,9 +7545,9 @@ const TAKEOFF = {
 const LAND_PAD = (r = 1.5) => ({
   title: 'Land on the H pad', land: true,
   text: () => `Fly back to the orange H. Stop above it, then hold ${kb('thr', -1)} to land.`,
-  tip: () => `Watch the distance to the pad. Release early to brake and use short taps to centre the drone.`,
+  tip: () => `Release early to brake. For the landing star, use short taps to get within ${padReading(PAD_GOAL_CM)} of the H before descending.`,
   check: () => { if (!D.airborne && D.landedAt && padDist() > r && L.st.lastLandWarn !== D.landedAt) { L.st.lastLandWarn = D.landedAt; toast(`${U.d(padDist()).toFixed(1)} ${U.ud()} off the pad. Lift off and try again`, 'warn'); } return !D.airborne && padDist() < r; },
-  prog: () => `${U.d(padDist()).toFixed(1)} ${U.ud()} from the pad`
+  prog: padProgress
 });
 function returnCue() { return ['Return to the H', 'Hold <kbd>H</kbd> for one second']; }
 const pilotBearing = () => Math.atan2(PILOT.x - D.pos.x, D.pos.z - PILOT.z);
@@ -8173,7 +8180,13 @@ function autoHint(s) {
   if (s.land) {
     const far = padDist();
     if (!D.gps) return driftLanding();
-    if (far <= .7 && hs() < .8) return [hint('thr', -1)];
+    // Near the pad, cue one small movement and wait for the brakes.
+    // Leaving a direction lit invites a second push across the centre.
+    if (far < 4 && hs() > 1.15) L.st.padBraking = true;
+    if (hs() < .35 || far > 5) L.st.padBraking = false;
+    if (L.st.padBraking) return [];
+    // Leave a little room for the final drift before suggesting descent.
+    if (far <= PAD_GOAL_CM / 100 - .07 && hs() < .8) return [hint('thr', -1)];
     const clear = far > 8 && info.clear > relH() + 1 ? info.clear : far > 6 && relH() < 2 ? 3 : null;
     return steerHint(0, clear && D.home.y + clear, 0, nose && far > 5, .4, .8);
   }
@@ -8238,6 +8251,10 @@ function updateStickCoach() {
     const stick = h.s === 'L' ? 'Left' : 'Right', key = kb(fn, dir);
     const arrow = (h.x ? '→←' : '↑↓')[dir > 0 ? 0 : 1];
     let verb = SAY[fn][dir > 0 ? 1 : 0];
+    if (step.land && D.gps && padDist() < 4) {
+      if (fn === 'rol') verb = dir > 0 ? 'Nudge right' : 'Nudge left';
+      if (fn === 'pit') verb = dir > 0 ? 'Nudge forward' : 'Nudge back';
+    }
     if (L.cur.id === 'nosein' && VIEW.mode === 'pilot' && Math.cos(D.yaw) < -.85) {
       if (fn === 'rol') verb = dir > 0 ? 'To your left' : 'To your right';
       if (fn === 'pit') verb = dir > 0 ? 'Come closer' : 'Move away';
@@ -8433,15 +8450,22 @@ function updateLesson(dt) {
 }
 function completeLesson() {
   const les = L.cur, idx = LESSONS.indexOf(les), t = L.t;
-  const info = COURSE_INFO[les.id], off = padDist(), quick = t <= info.par, over = L.st.over || 0, neat = info.people ? over < 1 : info.free ? !L.hints : off <= .6;
+  // Score the same centimetres the result shows. Convert only for display
+  // so changing units never changes the star for an identical landing.
+  const offsetCm = Math.round(padDist() * 100);
+  const info = COURSE_INFO[les.id], quick = t < info.par, over = L.st.over || 0;
+  const neat = info.people ? over < 1 : info.free ? !L.hints : offsetCm <= PAD_GOAL_CM;
   const earned = 1 + quick + neat, had = S.best[les.id], isBest = !had || t < had;
   S.done[les.id] = true; S.best[les.id] = Math.min(S.best[les.id] || 1e9, t); (S.stars ||= {})[les.id] = Math.max(S.stars[les.id] || 0, earned); saveS(); sfx.done(); say('Lesson complete');
   const next = LESSONS[idx + 1], goal = (on, name, val) => `<li class="${on ? 'on' : ''}">${icon(on ? 'check' : 'close')}<span>${name}</span><b>${val}</b></li>`;
+  const precision = info.people ? goal(neat, 'Stay clear of people', neat ? 'Clear' : `${over.toFixed(0)} s overhead`)
+    : info.free ? goal(neat, 'Without a hint', neat ? 'Done' : 'Hint used')
+    : goal(neat, `Land within ${padReading(PAD_GOAL_CM)} of the H`, padReading(offsetCm));
   const graduated = LESSONS.every(item => S.done[item.id]);
   APP.paused = true; if (earned === 3 || had && isBest) UI.confetti();
   showModal({
     eyebrow: graduated && !next ? `Flight school complete · ${LESSONS.length} of ${LESSONS.length}` : `Lesson ${idx + 1} complete`, title: les.title,
-    body: `${UI.stars(earned)}<ul class="goals">${goal(true, 'Finish every step', les.prog ? les.prog().replace(/ of the time/, '') : L.crashes ? `${L.crashes} ${L.crashes === 1 ? 'retry' : 'retries'}` : 'Done')}${goal(quick, `Under ${fmtT(info.par)}`, fmtT(t) + (had && isBest ? ', your best' : ''))}${info.people ? goal(neat, 'Stay clear of people', neat ? 'Clear' : `${over.toFixed(0)} s overhead`) : info.free ? goal(neat, 'Without a hint', neat ? 'Done' : 'Hint used') : goal(neat, `Land within ${U.d(.6).toFixed(1)} ${U.ud()} of the H`, `${U.d(off).toFixed(2)} ${U.ud()}`)}</ul>
+    body: `${UI.stars(earned)}<ul class="goals">${goal(true, 'Finish every step', les.prog ? les.prog().replace(/ of the time/, '') : L.crashes ? `${L.crashes} ${L.crashes === 1 ? 'retry' : 'retries'}` : 'Done')}${goal(quick, `Under ${fmtT(info.par)}`, fmtT(t) + (had && isBest ? ', your best' : ''))}${precision}</ul>
       ${next ? `<div class="nextup">${MANEUVERS[next.id]}<div><small>Next, ${{ valley: 'at the airfield', lake: 'at the lake', city: 'downtown' }[next.place || 'valley']}</small><b>${next.title}</b></div></div>` : ''}${notKept()}`,
     buttons: [next ? { label: 'Next lesson', cls: 'primary', fn: () => withPlace(next.place || 'valley', () => startLesson(next.id)) } : { label: 'Fly the time trial', cls: 'primary', fn: startRace }, { label: earned < 3 ? 'Try for 3 stars' : 'Fly it again', fn: () => startLesson(les.id) }, { label: 'Menu', fn: trainingMenu }]
   });

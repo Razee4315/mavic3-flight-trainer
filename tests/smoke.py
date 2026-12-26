@@ -269,6 +269,35 @@ def coach_completes(page):
     print("Passed coach-only flights:", ", ".join(f"{name} {note}" for name, _, note in results) + ".")
 
 
+def score_boundaries(page):
+    # Separate from the end-to-end flights. Reproduce results on either
+    # side of the rounding cut-off, including a real 0.60 m near miss.
+    results = page.evaluate("""() => {
+      const t = __T, out = [];
+      for (const units of ['m', 'ft']) {
+        for (const [distance, seconds] of [[.6, 109.9], [.604, 110], [.606, 110.1]]) {
+          t.S.units = units;
+          t.startLesson('orbit');
+          t.L.step = t.L.cur.steps.length - 1;
+          t.D.pos.x = t.D.home.x + distance;
+          t.L.t = seconds - 1/60;
+          t.update(1/60, 0);
+          const [, time, landing] = document.querySelectorAll('#modal .goals li');
+          out.push([units, time.classList.contains('on'), landing.classList.contains('on'),
+                    landing.querySelector('span').textContent, landing.querySelector('b').textContent]);
+        }
+      }
+      return out;
+    }""")
+    expected = []
+    for unit, target, outside in [('m', '0.60 m', '0.61 m'), ('ft', '1.97 ft', '2.00 ft')]:
+        label = f"Land within {target} of the H"
+        expected.extend([[unit, True, True, label, target], [unit, False, True, label, target],
+                         [unit, False, False, label, outside]])
+    assert results == expected, results
+    print("Passed landing and time limits in metres and feet.")
+
+
 def braking(page):
     # Published stopping distance in Sport is about 30 m; climbs and descents must not feel like a lift cable or a stone.
     m = page.evaluate("""() => {
@@ -532,7 +561,7 @@ if __name__ == "__main__":
         errors = []
         browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
         parts = {"desktop": [desktop_flight, control_response, braking], "places": [places, remote_and_sound],
-                 "coach": [coach_completes], "touch": [touch_flight, touch_layout], "recovery": [recovery], "layout": [layout], "saved": []}
+                 "coach": [coach_completes, score_boundaries], "touch": [touch_flight, touch_layout], "recovery": [recovery], "layout": [layout], "saved": []}
         for name in sys.argv[1:] or parts:
             if name == "saved":
                 saved_settings(browser, errors)

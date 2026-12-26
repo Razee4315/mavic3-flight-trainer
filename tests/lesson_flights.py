@@ -187,6 +187,13 @@ class Pilot:
                     needed = {"cine": 1, "inspect": 3}.get(name, 0)
                     assert state["photos"] - states[0]["photos"] == needed
                     assert any(s["air"] for s in states) == (name != "remote")
+                    landing = page.locator("#modal .goals li:last-child")
+                    label = landing.locator("span").inner_text()
+                    if label.startswith("Land within "):
+                        target = float(label.split()[2])
+                        actual = float(landing.locator("b").inner_text().split()[0])
+                        earned = "on" in (landing.get_attribute("class") or "").split()
+                        assert earned == (actual <= target), (label, actual, earned)
                     if name == "orbit":
                         assert min(s["height"] for s in states if s["index"] == 3) > 15
                     if name == "inspect":
