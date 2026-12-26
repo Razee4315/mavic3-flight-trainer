@@ -32,10 +32,10 @@ MINUTES = sum(m for _, m, _ in LESSONS)
 DRAWN = ['remote', 'hover', 'yaw', 'box1', 'box2', 'box3', 'nosein', 'orbit', 'eight', 'roof', 'atti', 'rth', 'cine', 'street', 'follow', 'inspect']
 assert COUNT == len(DRAWN)
 
-PLACES = [  # key in the simulator, name, line, height and distance shown in the flight bar while the place is on screen
-    ('valley', 'Alpine airfield', 'Open grass, a village and mountains. The easiest place to start.', 12, 38),
-    ('lake', 'Lakeside', 'Water looks like nothing to the sensors. Fly this one with your eyes.', 3, 52),
-    ('city', 'Downtown', 'Cables over the street, cars that stop at red lights, and gaps between towers.', 38, 64),
+PLACES = [
+    ('valley', 'Alpine airfield', 'Practise hovering over the grass, then circle the water tower.'),
+    ('lake', 'Lakeside', 'Follow the shoreline and keep the water’s edge in frame.'),
+    ('city', 'Downtown', 'Track a moving car through the streets or land on a rooftop.'),
 ]
 
 FAQ = [

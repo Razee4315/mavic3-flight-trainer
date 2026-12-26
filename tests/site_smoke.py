@@ -41,7 +41,7 @@ def tab(browser, errors, size, **options):
 
 
 def scroll_through(page):
-    page.evaluate("""async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } }""")
+    page.evaluate("""async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * .8) { scrollTo({top:y, behavior:'instant'}); await new Promise(r => setTimeout(r, 60)); } }""")
 
 
 def every_page(browser, address, errors):
@@ -61,8 +61,8 @@ def without_javascript(browser, address, errors):
     """Everything on the home page can be read, and nothing is pinned, when scripts do not run."""
     page = tab(browser, errors, (1440, 900), java_script_enabled=False)
     page.goto(address)
-    for text in ["Learn to fly", "Front arms first", "Stand behind it", "Downtown", "Meet the remote", "Tilts the camera.", "Run", "Is it an FPV simulator?"]:
-        assert page.get_by_text(text).first.is_visible(), f"{text!r} is not visible without JavaScript"
+    for text in ["Learn to fly", "Front arms", "Pilot’s view", "Downtown", "Meet the remote", "Tilts the camera.", "Run", "Is it an FPV simulator?"]:
+        assert any(item.is_visible() for item in page.get_by_text(text).all()), f"{text!r} is not visible without JavaScript"
     assert page.locator(".pre .step p").evaluate_all("l => l.every(p => p.offsetHeight > 10)")
     assert page.locator(".place").nth(2).evaluate("e => getComputedStyle(e).position") == "relative"
     page.context.close()
@@ -73,24 +73,38 @@ def less_motion(browser, address, errors):
     page.goto(address)
     scroll_through(page)
     assert page.locator("video").count() == 0, "a clip was added for someone who asked for less motion"
-    assert page.locator(".pre").evaluate("e => e.offsetHeight") < 3000, "preflight is still pinned"
+    assert page.locator(".pre").evaluate("e => e.offsetHeight") < 1000
+    page.locator(".step button").nth(2).click()
+    assert page.locator(".step button[aria-pressed=true]").inner_text() == "Rear arms"
     page.context.close()
 
 
 def home_works(browser, address, errors):
-    """The pinned scenes, the lesson map, the remote's parts and the keyboard."""
+    """The preflight viewer, locations, the lesson map, the remote's parts and the keyboard."""
     page = tab(browser, errors, (1440, 900))
     page.goto(address)
     page.wait_for_load_state("load")
-    jump = """([s, u]) => { const e = document.querySelector(s), r = e.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + u * (r.height - innerHeight), behavior: 'instant' }); }"""
-    for u, step in ((.1, 0), (.4, 1), (.6, 2), (.9, 3)):
-        page.evaluate(jump, ["#preflight", u])
-        page.wait_for_timeout(120)
-        assert page.locator(".step.on h3").inner_text() == page.locator(".step h3").nth(step).inner_text()
-    page.evaluate(jump, ["#places", .05])
+    assert page.locator(".bar .read").count() == 0
+    pre = page.locator("#preflight")
+    assert pre.evaluate("e => e.offsetHeight < innerHeight * 1.3")
+    pre.scroll_into_view_if_needed()
+    pre.get_by_role("button", name="Replay").wait_for(timeout=12000)
+    assert pre.locator("video").evaluate("v => v.ended && v.currentTime > 2")
+    assert pre.locator("button[aria-pressed=true]").inner_text() == "Pilot’s view"
+    for index in [0, 2, 1, 3]:
+        pre.locator(".step button").nth(index).click()
+        assert pre.locator("picture").nth(index).evaluate("p => p.classList.contains('on')")
+        assert pre.locator(".step button").nth(index).get_attribute("aria-pressed") == "true"
+    pre.get_by_role("button", name="Replay").click()
+    pre.get_by_role("button", name="Pause").click()
+    assert pre.locator("video").evaluate("v => v.paused")
+    pre.get_by_role("button", name="Play", exact=True).click()
+    pre.get_by_role("button", name="Replay").wait_for(timeout=10000)
     page.get_by_role("group", name="Show a place").get_by_role("button", name="Downtown").click()
-    page.wait_for_function("document.querySelectorAll('.place')[2].style.getPropertyValue('--cut') === '0.00%'")
+    page.wait_for_function("document.querySelector('.place.active').id === 'city'")
     assert page.locator(".picks [aria-pressed=true]").inner_text() == "Downtown"
+    assert page.locator(".place[inert]").count() == 2
+    assert "city" in page.locator(".place.active a").get_attribute("href")
     page.locator(".book li a").nth(8).focus()
     assert page.locator(".log .side figcaption").inner_text().startswith("Seven gates")
     page.get_by_role("button", name="Gimbal wheel").click()
@@ -106,6 +120,11 @@ def home_works(browser, address, errors):
     assert page.locator("#menu a").first.is_visible()
     page.keyboard.press("Escape")
     assert not page.locator("#menu a").first.is_visible()
+    assert page.locator(".unfold").evaluate("e => e.offsetWidth >= 340 && e.offsetHeight >= 210")
+    page.locator(".step button").nth(1).tap()
+    assert page.locator(".step button[aria-pressed=true]").inner_text() == "Front arms"
+    page.locator(".picks button").nth(1).tap()
+    page.wait_for_function("document.querySelector('.place.active').id === 'lake'")
     page.context.close()
 
 

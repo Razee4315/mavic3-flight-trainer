@@ -161,12 +161,11 @@ def header(p):
             f'<nav id="menu" popover aria-label="{w["main"]}">{items}<button class="shut" type="button" popovertarget="menu" popovertargetaction="hide">{w["close"]}</button></nav></div></header>')
 
 
-def flight_bar(p, links, name='Flight Trainer', readout=False, go=None):
+def flight_bar(p, links, name='Flight Trainer', go=None):
     """The sticky line of section links. Put it straight after the first screen; it needs no script to stick."""
     w = WORDS[p.lang]
     items = ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in links)
-    read = '<span class="read mono" aria-hidden="true">H 1.2 m  D 0.0 m</span>' if readout else ''
-    return f'<nav class="bar" aria-label="{w["here"]}"><div class="wrap"><b>{name}</b><ul>{items}</ul>{read}{button(w["fly"], go or app(fly="coach"))}</div></nav>'
+    return f'<nav class="bar" aria-label="{w["here"]}"><div class="wrap"><b>{name}</b><ul>{items}</ul>{button(w["fly"], go or app(fly="coach"))}</div></nav>'
 
 
 def crumbs(p):

@@ -46,9 +46,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 .bar{position:sticky;top:0;z-index:30;background:var(--bg);color:var(--fg);border-bottom:1px solid var(--line);font:var(--small);transition:background .16s,color .16s,border-color .16s}
 .bar .wrap{display:flex;align-items:center;gap:clamp(14px,1.8vw,28px);height:var(--bar)}
 .bar b{font-weight:700;letter-spacing:-.02em;white-space:nowrap}.bar a{text-decoration:none;white-space:nowrap}.bar ul{display:flex;gap:inherit}.bar li a{padding:12px 0;color:var(--fg-2)}.bar li a:hover,.bar li [aria-current]{color:var(--fg)}.bar li [aria-current]{text-decoration:underline}
-.bar .read{margin-left:auto;min-width:13em;text-align:right;white-space:pre;color:var(--fg-2)}.bar .btn{min-height:36px;padding:4px 16px;font-size:15px}.bar .read+.btn{margin-left:0}.bar .btn{margin-left:auto}
+.bar .btn{min-height:36px;padding:4px 16px;font-size:15px;margin-left:auto}
 .bar:after{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--pad);transform:scaleX(0);transform-origin:0 0}
 @supports(animation-timeline:scroll()){.bar:after{animation:along linear both;animation-timeline:scroll()}@keyframes along{to{transform:none}}}
-html:not(.js) .bar .read{display:none}html:not(.js) .bar .btn{margin-left:auto}
-@media(max-width:1100px){.bar .read{display:none}.bar .read+.btn{margin-left:auto}}@media(max-width:860px){.bar ul{display:none}}
+@media(max-width:860px){.bar ul{display:none}}
 @media(prefers-reduced-motion:reduce){*,:before,:after{transition:none!important}}

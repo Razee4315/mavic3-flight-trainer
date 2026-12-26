@@ -1,8 +1,7 @@
 // The home page's behaviour. Everything here is an extra: the page reads and works without it.
-// Scroll drives pictures, time drives small replies, and nothing moves for people who asked for less motion.
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const root = document.documentElement, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), pinned = matchMedia('(min-width:1024px) and (min-height:620px) and (prefers-reduced-motion:no-preference)');
+const root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const thrifty = root.classList.contains('save') || matchMedia('(prefers-reduced-data: reduce)').matches;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
@@ -27,77 +26,216 @@ function film(host, url, into = host) {
   document.addEventListener('visibilitychange', judge); calm.addEventListener('change', () => { if (calm.matches) v.classList.remove('on'); judge(); });
   return { v, hold(on) { held = on; judge(); }, want(on) { if (wanted !== on) { wanted = on; judge(); } } };
 }
-const films = !thrifty && !calm.matches, roomy = matchMedia('(min-width:900px)').matches; // phones keep the stills
+const films = !thrifty && !calm.matches, roomy = matchMedia('(min-width:900px)').matches;
 
-/* ---------- hero: the still first, then four quiet seconds of the same frame ---------- */
-const sky = $('.hero-pic');
-if (films && sky.dataset.clip && matchMedia('(min-width:1024px) and (min-aspect-ratio:1/1)').matches) loaded.then(() => setTimeout(() => pauseButton($('.hero'), [film(sky, sky.dataset.clip)]), 900));
-
-/* ---------- one scroll reader for the whole page ---------- */
-const scenes = []; let queued = false;
-const read = () => { queued = false; const h = innerHeight; for (const s of scenes) { const r = s.el.getBoundingClientRect(); if (s.always || r.bottom > -h && r.top < 2 * h) s.draw(clamp(-r.top / Math.max(1, r.height - h)), r); } };
-const wake = () => { if (!queued) { queued = true; requestAnimationFrame(read); } };
-addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake); pinned.addEventListener('change', wake); loaded.then(wake);
-
-/* ---------- flight bar: where you are, how high, and light or dark ---------- */
+/* Section links follow the viewport. Only write to the DOM when the active link changes. */
+const scenes = [];
+let queued = false;
+function read() {
+  queued = false;
+  for (const scene of scenes) {
+    const rect = scene.el.getBoundingClientRect();
+    if (scene.always || (rect.bottom > 0 && rect.top < innerHeight)) scene.draw();
+  }
+}
+function wake() {
+  if (!queued) { queued = true; requestAnimationFrame(read); }
+}
+addEventListener('scroll', wake, { passive: true });
+addEventListener('resize', wake);
+loaded.then(wake);
 {
-  const bar = $('.bar'), links = $$('.bar li a').map(a => [a, $(a.hash)]), parts = $$('.home main > section'), out = $('.bar .read'), at = [1.2, 0]; let goal = [1.2, 0], run = 0;
-  const write = () => out.textContent = `H ${at[0].toFixed(1)} m  D ${at[1].toFixed(1)} m`;
-  const settle = () => { const k = calm.matches ? 1 : .16; let far = false; for (const i of [0, 1]) { at[i] += (goal[i] - at[i]) * k; if (Math.abs(goal[i] - at[i]) < .05) at[i] = goal[i]; else far = true; } write(); run = far ? requestAnimationFrame(settle) : 0; };
-  window.flightAt = (h, d) => { if (h !== goal[0] || d !== goal[1]) { goal = [h, d]; if (!run) run = requestAnimationFrame(settle); } };
+  const bar = $('.bar'), parts = $$('.home main > section');
+  const links = new Map($$('.bar li a').map(a => [$(a.hash), a]));
+  let current;
   scenes.push({ el: bar, always: true, draw() {
-    const y = innerHeight * .4; let here = null, under = parts[0];
-    for (const [a, s] of links) if (s.getBoundingClientRect().top < y) here = a;
-    for (const s of parts) { const r = s.getBoundingClientRect(); if (r.top < y && s.dataset.h !== undefined) flightAt(+s.dataset.h, +s.dataset.d); if (r.top <= 28) under = s; }
-    if (links.at(-1)[1].getBoundingClientRect().bottom < y) here = null;
-    for (const [a] of links) a === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
-    bar.classList.toggle('dark', under.dataset.tone === 'dark');
+    const y = innerHeight * .4, edge = bar.offsetHeight + 1;
+    let here, dark = false;
+    for (const section of parts) {
+      const top = section.getBoundingClientRect().top;
+      if (top > y) break;
+      if (top <= edge) dark = section.dataset.tone === 'dark';
+      here = links.get(section);
+    }
+    if (current !== here) {
+      current?.removeAttribute('aria-current');
+      here?.setAttribute('aria-current', 'true');
+      current = here;
+    }
+    bar.classList.toggle('dark', dark);
   } });
 }
 
-/* ---------- preflight: scrolling is the hand that unfolds the drone ---------- */
+/* One native, uninterrupted pass through the original 72 frames. The four
+   stills double as a manual viewer, including when video is unavailable. */
 {
-  const box = $('.pre'), pin = $('.pre .pin'), steps = $$('.pre .step'), ends = [.32, .55, .75]; let v, want = 0;
-  const seek = () => { if (v && !v.seeking && Math.abs(v.currentTime - want) > .008) v.currentTime = want; };   // one seek at a time
-  pin.classList.add('live'); steps[0].classList.add('on');
-  if (films && pin.dataset.clip) near(box, () => loaded.then(() => {
-    if (!pinned.matches) return;
-    v = el('video', { muted: true, playsInline: true, preload: 'auto', src: pin.dataset.clip, className: 'film', tabIndex: -1 }); v.setAttribute('aria-hidden', 'true');
-    v.style.visibility = 'hidden'; v.onseeked = seek; v.onloadeddata = () => { want = want || .001; seek(); v.style.visibility = ''; wake(); };
-    pin.prepend(v);
-  }));
-  scenes.push({ el: box, draw(p) { if (!pinned.matches) return; const at = ends.filter(e => p >= e).length; steps.forEach((s, i) => s.classList.toggle('on', i === at)); if (v?.duration) { want = p * (v.duration - .001); seek(); } } });
+  const box = $('.pre'), host = $('.unfold'), list = $('.steps', box);
+  const steps = $$('.step', list), studio = el('div', { className: 'studio' });
+  const pictures = steps.map(step => $('picture', step));
+  const buttons = steps.map((step, i) => {
+    const h = $('h3', step);
+    const btn = el('button', { type: 'button', textContent: h.textContent });
+    const detail = $('p', step);
+    detail.id = 'pose-' + i;
+    btn.setAttribute('aria-describedby', detail.id);
+    btn.onclick = () => choose(i);
+    h.replaceChildren(btn);
+    return btn;
+  });
+  studio.append(...pictures);
+  host.append(studio);
+
+  let active = -1, video, transport, label, icon, raf = 0;
+  let seen = false, autoplay = true, resume = false;
+  function highlight(i) {
+    if (i === active) return;
+    active = i;
+    buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    list.style.setProperty('--offset', (i * 100) + '%');
+  }
+  function pose(i) {
+    highlight(i);
+    pictures.forEach((pic, j) => pic.classList.toggle('on', i === j));
+  }
+  function setControl(text, path) {
+    label.textContent = text;
+    icon.setAttribute('d', path);
+  }
+  const replay = 'M4 11a8 8 0 1 1 2.4 6.7M4 4v7h7';
+  function choose(i) {
+    autoplay = resume = false;
+    pose(i);
+    if (!video) return;
+    cancelAnimationFrame(raf);
+    video.pause();
+    video.classList.remove('on');
+    setControl('Replay', replay);
+  }
+  function follow() {
+    // The stills correspond to frames 0, 22, 42 and 71 at 30 fps.
+    const frame = video.currentTime * 30;
+    highlight(frame < 5 ? 0 : frame < 23 ? 1 : frame < 45 ? 2 : 3);
+    if (!video.paused) raf = requestAnimationFrame(follow);
+  }
+  function play() {
+    if (!video || calm.matches || document.hidden) return;
+    autoplay = resume = false;
+    if (!video.classList.contains('on') || video.ended) video.currentTime = 0;
+    video.play().catch(() => { if (video?.paused) setControl('Play', PLAY); });
+  }
+  function visibility() {
+    if (!video) return;
+    if (!seen || document.hidden) {
+      if (!video.paused) { resume = true; video.pause(); }
+    } else if (autoplay || resume) play();
+  }
+  pose(0);
+  box.classList.add('ready');
+  if (films && host.dataset.clip) {
+    video = el('video', { muted: true, playsInline: true, preload: 'none', tabIndex: -1 });
+    video.setAttribute('aria-hidden', 'true');
+    video.src = host.dataset.clip;
+    video.playbackRate = .85;
+    studio.append(video);
+    label = el('span');
+    transport = el('button', { type: 'button', className: 'transport' });
+    transport.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';
+    icon = $('path', transport);
+    transport.append(label);
+    host.append(transport);
+    setControl('Play', PLAY);
+    transport.onclick = () => {
+      if (video.paused) play();
+      else { resume = false; video.pause(); }
+    };
+    video.onplaying = () => {
+      video.classList.add('on');
+      setControl('Pause', PAUSE);
+      cancelAnimationFrame(raf);
+      follow();
+    };
+    video.onpause = () => {
+      cancelAnimationFrame(raf);
+      if (!video.ended && video.classList.contains('on')) setControl('Play', PLAY);
+    };
+    video.onended = () => choose(3);
+    video.onerror = () => {
+      choose(active);
+      transport.remove();
+      video.remove();
+      video = null;
+    };
+    near(host, () => { if (video && !calm.matches) video.preload = 'auto'; }, '50%');
+    new IntersectionObserver(([entry]) => {
+      seen = entry.intersectionRatio >= .55;
+      visibility();
+    }, { threshold: .55 }).observe(host);
+    document.addEventListener('visibilitychange', visibility);
+    calm.addEventListener('change', () => {
+      if (calm.matches) choose(active);
+      transport.hidden = calm.matches;
+    });
+  }
 }
 
 /* ---------- two sticks ---------- */
 {
   const stage = $('.stage'), deck = $('.deck'), lede = $('.sticks .lede'), { model, script } = stage.dataset;
-  const able = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
-  const start = async () => { try { await (await import(script)).start(stage, deck, calm); lede.textContent = lede.dataset.live; } catch (error) { console.info('The live drone did not start. The picture stays.', error); } };
-  if (model && 'DecompressionStream' in window) near(stage, () => loaded.then(() => {
-    if (!able()) return;
-    if (!thrifty && matchMedia('(min-width:761px) and (pointer:fine)').matches) return (window.requestIdleCallback || setTimeout)(start);
-    const go = el('button', { type: 'button', className: 'try-btn', textContent: 'Try the sticks' }); go.onclick = () => { go.disabled = true; go.textContent = 'Loading the drone'; start().then(() => go.remove()); };
+  // Creating the WebGL scene while scrolling can stall the video and the
+  // location selector. Keep the poster until the pilot chooses to practise.
+  if (model && 'DecompressionStream' in window && 'WebGL2RenderingContext' in window) {
+    const go = el('button', { type: 'button', className: 'try-btn', textContent: 'Activate sticks' });
     $('.sticks .foot-link').prepend(go);
-  }));
+    const pads = $$('.stick', deck);
+    const start = async pad => {
+      if (go.disabled) return;
+      go.disabled = true;
+      go.textContent = 'Loading…';
+      if (stage.getBoundingClientRect().top < 0) {
+        stage.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
+      }
+      try {
+        await (await import(script)).start(stage, deck, calm);
+        lede.textContent = lede.dataset.live;
+        go.remove();
+        if (pad) pad.focus({ preventScroll: true });
+      } catch {
+        lede.textContent = 'The interactive preview needs WebGL. The control diagram is still available.';
+        go.remove();
+      }
+      for (const pad of pads) pad.removeEventListener('click', activate);
+      deck.classList.remove('waiting');
+    };
+    const activate = event => start(event.currentTarget);
+    go.onclick = () => start(pads[0]);
+    for (const pad of pads) pad.addEventListener('click', activate);
+    deck.classList.add('waiting');
+  }
 }
 
-/* ---------- three places: the next one is drawn in from the right ---------- */
+/* Keep the outgoing image visible until the incoming one has decoded. */
 {
-  const box = $('.places'), places = $$('.place'), picks = $$('.picks button'), starts = [.22, .61], wipe = .17, rest = [0, .5, 1]; let now = -1;
-  const clips = films && roomy ? places.map(p => p.dataset.clip && film(p, p.dataset.clip)).filter(Boolean) : [];
-  if (clips.length) pauseButton($('.places .pin'), clips);
-  scenes.push({ el: box, draw(p, r) {
-    if (!pinned.matches) { clips.forEach(c => c.want(true)); return; }
-    const cut = starts.map(s => 1 - clamp((p - s) / wipe)), at = cut[1] < .5 ? 2 : cut[0] < .5 ? 1 : 0;
-    cut.forEach((c, i) => places[i + 1].style.setProperty('--cut', (c * 100).toFixed(2) + '%'));
-    clips.forEach((c, i) => c.want(i === 0 ? cut[0] > 0 : i === 1 ? cut[0] < 1 && cut[1] > 0 : cut[1] < 1));
-    if (at !== now) { now = at; picks.forEach((b, i) => b.setAttribute('aria-pressed', i === at)); }
-    if (r.top < innerHeight * .4 && r.bottom > innerHeight * .4) flightAt(+places[at].dataset.h, +places[at].dataset.d);
-  } });
-  const show = i => scrollTo({ top: scrollY + box.getBoundingClientRect().top + rest[i] * (box.offsetHeight - innerHeight) + (i ? 0 : 1), behavior: 'smooth' });
-  picks.forEach((b, i) => b.onclick = () => show(i));
-  places.forEach((p, i) => p.addEventListener('focusin', e => { if (pinned.matches && i !== now && e.target.matches(':focus-visible')) show(i); }));
+  const box = $('.places'), places = $$('.place', box), picks = $$('.picks button', box);
+  let target;
+  function show(i) {
+    places.forEach((p, j) => {
+      p.classList.toggle('active', i === j);
+      p.inert = i !== j;
+      picks[j].setAttribute('aria-pressed', String(i === j));
+    });
+  }
+  async function select(i) {
+    target = i;
+    const img = $('img', places[i]);
+    img.loading = 'eager';
+    try { await img.decode(); } catch { /* The location link still works. */ }
+    if (target === i) show(i);
+  }
+  picks.forEach((button, i) => { button.onclick = () => select(i); });
+  const fromHash = () => places.findIndex(p => location.hash === '#' + p.id);
+  show(Math.max(0, fromHash()));
+  box.classList.add('ready');
+  addEventListener('hashchange', () => { if (fromHash() >= 0) select(fromHash()); });
 }
 
 /* ---------- lessons: the map follows the row ---------- */
