@@ -55,7 +55,7 @@ def features(p):
 <section class="band" aria-labelledby="figures"><div class="wrap">
 <h2 id="figures">We measured it against the manual</h2>
 <p>We flew the simulator's own flight code in every mode, in still air at 90 m, and wrote down what it did. The wind row was flown in a 12 m/s wind.</p>
-{table(('Figure', 'DJI publishes', 'The simulator does'), FIGURES, f'Measured {day(MEASURED)}. The published figures are for sea level without wind.', label='Published and measured figures')}
+{table(('Figure', 'DJI publishes', 'The simulator does'), FIGURES, f'Measured {day(MEASURED)}. The published figures are for sea level without wind.', label='Published and measured figures', stack=True)}
 {link('guides/mavic-3-flight-modes/', 'What Cine, Normal and Sport change')}
 </div></section>
 <section class="band dark" aria-labelledby="sensing"><div class="wrap split sense">

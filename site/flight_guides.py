@@ -26,7 +26,7 @@ def flight_modes(p):
         [('compare', 'Three modes, side by side', f'''
 <p>The mode sets four limits at once: how fast the drone may fly, how fast it may climb and sink, how far it may lean, and whether it looks out for obstacles. The sticks do the same job in every mode. A full push just asks for more.</p>
 {mode_switch()}
-<div class="g-wide">{table(('Mode', 'Top speed', 'km/h', 'mph', 'Climb', 'Descent', 'Lean', 'Obstacle sensing'), speed)}</div>
+<div class="g-wide">{table(('Mode', 'Top speed', 'km/h', 'mph', 'Climb', 'Descent', 'Lean', 'Obstacle sensing'), speed, stack=True)}</div>
 <p class="small">Published by DJI for the Mavic 3 and Mavic 3 Cine: near sea level, no wind.</p>
 <p>Lean matters because leaning is how a drone moves. It tips forward and part of the lift pulls it along. More lean means more speed, and more push against the wind.</p>'''),
          ('stopping', 'How far each mode takes to stop', f'''

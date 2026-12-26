@@ -26,7 +26,7 @@ EDGE = [
 ]
 
 
-def parts(name, labels, share, cls='', sizes='(min-width: 1500px) 760px, (min-width: 1001px) 52vw, 92vw', first=False):
+def parts(name, labels, share, cls='', sizes='(min-width: 1500px) 760px, (min-width: 1240px) 52vw, (min-width: 600px) 560px, 92vw', first=False):
     """A picture of the remote with a line from every label to its control. On phones the lines become numbers."""
     s = SHOTS[name]; W = 1360; w = W * share; h = w * s.h / s.w; left = (W - w) / 2; lines = dots = items = ''; n = 0
     edge = {'l': W * (.2205 if not cls else .245), 'r': W * (.7795 if not cls else .755)}
@@ -116,7 +116,7 @@ def controls(p):
 <section class="band flush" aria-labelledby="edge"><div class="wrap">
 <h2 id="edge">Two controls you cannot see while flying</h2>
 <p>They sit on the far edge, behind the phone. Here the phone is out of its holder and you are looking from its side, so left and right are swapped.</p>
-{parts('remote-edge', EDGE, .74, 'edge', '(min-width: 1500px) 1010px, (min-width: 1001px) 70vw, 92vw')}
+{parts('remote-edge', EDGE, .74, 'edge', '(min-width: 1500px) 1010px, (min-width: 1240px) 70vw, (min-width: 600px) 560px, 92vw')}
 </div></section>
 <section class="band dark" aria-labelledby="motors"><div class="wrap split">
 <div><h2 id="motors">Starting and stopping the motors</h2>

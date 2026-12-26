@@ -28,13 +28,13 @@ const demos = {
 
   /* Wind, one drone from above, and no satellites. The sums are the simulator's own: lean gives the push, air drags towards the wind's speed. */
   ring(box) {
-    const sky = $('.g-sky', box), craft = $('picture', sky), pad = $('.g-stick', box), knob = $('i', pad), say = $('.g-say', box), start = $('.g-btn', box), sats = $('input', box), [inside, best] = $$('.g-count dd', box);
-    const wind = 7, dir = [Math.cos(.35), Math.sin(.35)], keys = new Set(), d = {}; let stick = [0, 0], held = false, halt, top = 0;
-    const show = () => { const m = sky.clientWidth / 24; craft.style.transform = `translate(${(d.x * m).toFixed(1)}px,${(d.y * m).toFixed(1)}px)`; knob.style.transform = `translate(${stick[0] * 46}px,${stick[1] * 46}px)`; };
+    const sky = $('.g-sky', box), ring = $('.g-ringmark', box), craft = $('picture', sky), pad = $('.g-stick', box), knob = $('i', pad), say = $('.g-say', box), start = $('.g-btn', box), sats = $('input', box), [inside, best] = $$('.g-count dd', box);
+    const wind = 7, dir = [Math.cos(.35), Math.sin(.35)], keys = new Set(), d = {}; let stick = [0, 0], held = null, halt, top = 0, pixelsPerMetre = 0;
+    const show = () => { const m = pixelsPerMetre; craft.style.transform = `translate(${(d.x * m).toFixed(1)}px,${(d.y * m).toFixed(1)}px)`; knob.style.transform = `translate(${stick[0] * 46}px,${stick[1] * 46}px)`; };
     const tell = html => { if (say.innerHTML !== html) say.innerHTML = html; };
-    const end = html => { halt?.(); halt = null; box.classList.remove('g-go'); start.textContent = 'Try again'; keys.clear(); if (!held) stick = [0, 0]; tell(html); show(); };
+    const end = html => { halt?.(); halt = null; box.classList.remove('g-go'); start.textContent = 'Try again'; keys.clear(); if (held === null) stick = [0, 0]; tell(html); show(); };
     const step = dt => {
-      const k = c => keys.has(c) ? 1 : 0; if (!held) { const want = [k('ArrowRight') - k('ArrowLeft'), k('ArrowDown') - k('ArrowUp')]; stick = stick.map((v, i) => v + clamp(want[i] * .75 - v, -dt * 4, dt * 4)); }
+      const k = c => keys.has(c) ? 1 : 0; if (held === null) { const want = [k('ArrowRight') - k('ArrowLeft'), k('ArrowDown') - k('ArrowUp')]; stick = stick.map((v, i) => v + clamp(want[i] * .75 - v, -dt * 4, dt * 4)); }
       const gust = 1 + .12 * Math.sin(d.t * 1.7) + .06 * Math.sin(d.t * 4.1), wx = wind * gust * dir[0], wy = wind * gust * dir[1]; d.t += dt;
       const rx = d.vx - wx, ry = d.vy - wy, drag = .0131 * Math.hypot(rx, ry) + .03; let ax = stick[0] * 2.4, ay = stick[1] * 2.4;
       if (sats.checked) { // position hold: brake, remember the spot, lean against the wind
@@ -52,10 +52,21 @@ const demos = {
     };
     start.onclick = () => { halt?.(); Object.assign(d, { x: 0, y: 0, vx: 0, vy: 0, lx: 0, ly: 0, t: 0, in: 0, hold: null }); stick = [0, 0]; box.classList.add('g-go'); start.textContent = 'Start again'; pad.focus({ preventScroll: true }); halt = loop(step); };
     const move = e => { const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 46, y = (e.clientY - r.top - r.height / 2) / 46; const m = Math.max(1, Math.hypot(x, y)); stick = [x / m, y / m]; show(); };
-    pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); held = true; if (!halt) start.click(); move(e); }; pad.onpointermove = e => held && move(e); pad.onpointerup = pad.onpointercancel = () => { held = false; stick = [0, 0]; show(); };
+    pad.onpointerdown = e => {
+      if (held !== null) return;
+      pad.setPointerCapture(e.pointerId); held = e.pointerId;
+      if (!halt) start.click();
+      move(e);
+    };
+    pad.onpointermove = e => { if (held === e.pointerId) move(e); };
+    pad.onpointerup = pad.onpointercancel = pad.onlostpointercapture = e => {
+      if (held !== e.pointerId) return;
+      held = null; stick = [0, 0]; show();
+    };
     pad.onkeydown = e => { if (e.code.startsWith('Arrow') && halt) { e.preventDefault(); keys.add(e.code); } }; pad.onkeyup = e => keys.delete(e.code); pad.onblur = () => keys.clear();
     Object.assign(d, { x: 0, y: 0 }); document.addEventListener('visibilitychange', () => { if (document.hidden && halt) end('Paused. Press the button to start again.'); });
-    new IntersectionObserver(l => { if (!l.at(-1).isIntersecting && halt) end('Press the button to start again.'); }).observe(box); new ResizeObserver(show).observe(sky);
+    new IntersectionObserver(l => { if (!l.at(-1).isIntersecting && halt) end('Press the button to start again.'); }).observe(box); // A six-metre ring sets the drawing scale. Rotate only the image, never the flight axes.
+    new ResizeObserver(() => { pixelsPerMetre = ring.getBoundingClientRect().width / 6; show(); }).observe(sky);
   },
 
   /* Return to Home from the side. The route follows the rules in DJI's manual for the Preset setting. */

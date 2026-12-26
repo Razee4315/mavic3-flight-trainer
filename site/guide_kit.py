@@ -1,5 +1,4 @@
 # Small parts that only the guides use, on top of layout.py: the live script, picture rows and the sticks as labelled drawings.
-import re
 from layout import script, rows, table, when, esc
 import pages
 
@@ -13,10 +12,7 @@ def live(): return f'\n<script src="{script("guides.js")}" defer></script>'
 
 def stacked(head, rows, note='', label=''):
     """A table whose rows turn into labelled lists on a phone, where four columns do not fit."""
-    names = [re.sub('<[^>]+>', '', h) for h in head[1:]]
-    def named(m, n=[0]):
-        n[0] += 1; return f'<td data-h="{esc(names[(n[0] - 1) % len(names)])}">'
-    return re.sub('<td>', named, table(head, rows, note, label=label)).replace('class="table"', 'class="table stack"', 1)
+    return table(head, rows, note, label=label, stack=True)
 
 
 def cases(items):

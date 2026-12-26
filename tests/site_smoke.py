@@ -53,6 +53,12 @@ def every_page(browser, address, errors):
             scroll_through(page)
             wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
             assert wide <= 0, f"/{p.slug} is {wide} px too wide at {size[0]}"
+            clipped = page.evaluate("""() => [...document.querySelectorAll('.table,.g-way span')].filter(e => {
+                if (e.matches('.table')) return e.scrollWidth > e.clientWidth + 1;
+                const r = e.getBoundingClientRect(), row = e.parentElement.getBoundingClientRect();
+                return r.left < row.left - 1 || r.right > row.right + 1;
+            }).map(e => e.innerText.slice(0, 45))""")
+            assert not clipped, f"/{p.slug} clips {clipped} at {size[0]}"
             assert page.locator("h1").count() == 1, f"/{p.slug} needs one h1"
         page.context.close()
 
@@ -175,6 +181,14 @@ def inner_pages(browser, address, errors):
     page.wait_for_timeout(500)
     page.keyboard.up("KeyW")
     assert height.inner_text() != low and says.inner_text(), "the drone did not climb"
+    # At laptop widths no two labels on the remote should cover one another.
+    page.set_viewport_size({"width": 1024, "height": 768})
+    assert page.locator(".parts").first.evaluate("""e => {
+        const labels = [...e.querySelectorAll('li')].map(el => el.getBoundingClientRect());
+        return labels.every((a, i) => labels.slice(i + 1).every(b =>
+            b.left >= a.right || b.right <= a.left || b.top >= a.bottom || b.bottom <= a.top));
+    }""")
+    page.set_viewport_size({"width": 1440, "height": 900})
     page.goto(address + "features/")
     assert page.locator(".mode-say.n").is_visible() and not page.locator(".mode-say.s").is_visible()
     page.get_by_role("radio", name="Sport").check(force=True)
@@ -185,6 +199,34 @@ def inner_pages(browser, address, errors):
     assert page.get_by_role("link", name="Carry on with lesson 2").get_attribute("href").endswith("#lesson=2")
     page.goto(address + "faq/#devices")
     page.wait_for_function("document.querySelector('.check').classList.contains('ran')")
+    page.context.close()
+
+    page = tab(browser, errors, (320, 700), is_mobile=True, has_touch=True, reduced_motion="reduce")
+    for slug in ("controls/", "uk/"):
+        page.goto(address + slug)
+        page.locator(".bar .jump").select_option("#sticks")
+        page.wait_for_url("**/#sticks")
+        page.locator(".fly .ground img").scroll_into_view_if_needed()
+        assert page.locator(".fly").evaluate("""e => {
+            const map = e.querySelector('.ground img'), field = e.querySelector('.field'),
+                  shadow = e.querySelector('.shade'), drone = e.querySelector('.craft');
+            return map.offsetWidth >= field.clientWidth && map.offsetHeight >= field.clientHeight &&
+                   shadow.offsetHeight === drone.offsetHeight && drone.offsetHeight > 0;
+        }"""), "The practice field lost its photo or the shadow no longer matches the drone"
+    page.set_viewport_size({"width": 1100, "height": 740})
+    page.locator(".fly .stick[data-pad=R]").focus()
+    page.keyboard.down("ArrowRight")
+    page.wait_for_function("""() => {
+        const field = document.querySelector('.field'), r = field.getBoundingClientRect();
+        return field.querySelector('.craft').getBoundingClientRect().x > r.x + r.width * .76;
+    }""")
+    page.keyboard.up("ArrowRight")
+    page.set_viewport_size({"width": 320, "height": 700})
+    page.wait_for_function("""() => {
+        const field = document.querySelector('.field'), r = field.getBoundingClientRect(),
+              drone = field.querySelector('.craft').getBoundingClientRect();
+        return drone.left >= r.left && drone.right <= r.right && drone.top >= r.top && drone.bottom <= r.bottom;
+    }""", timeout=5000)
     page.context.close()
 
 
@@ -231,6 +273,14 @@ def guides_work(browser, address, errors):
     context.close()
 
     page = tab(browser, errors, (390, 844), has_touch=True, is_mobile=True)
+    page.goto(address + "guides/atti-mode/")
+    page.locator(".g-ring .g-btn").tap()
+    # With the sticks released the wind blows down and to the right, in screen coordinates.
+    page.wait_for_function("""() => {
+        const box = document.querySelector('.g-sky'), a = box.getBoundingClientRect(),
+              d = box.querySelector('picture').getBoundingClientRect();
+        return d.x + d.width / 2 > a.x + a.width / 2 + 3 && d.y + d.height / 2 > a.y + a.height / 2 + 1;
+    }""", timeout=10000)
     page.goto(address + "download/")
     assert "WebGL" in page.locator(".able").inner_text()
     page.context.close()

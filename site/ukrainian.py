@@ -84,7 +84,7 @@ def ukrainian(p):
 <h2 id="places">Де можна літати</h2>
 <div class="spots">{spots}</div>
 <h2 id="modes">Режими польоту</h2>
-{table(('Режим', 'Найбільша швидкість', 'Гальмівний шлях у симуляторі', 'Датчики перешкод'), modes, label='Режими польоту')}
+{table(('Режим', 'Найбільша швидкість', 'Гальмівний шлях у симуляторі', 'Датчики перешкод'), modes, label='Режими польоту', stack=True)}
 <p class="small">Швидкості взято з <a href="{MANUAL}" rel="noopener">посібника DJI Mavic 3, версія 2.3</a>. У ЄС режим Sport обмежено до 19 м/с. Перевірено <time datetime="{p.updated}">26 грудня 2026 року</time>.</p>
 </div></section>
 <section class="band" aria-labelledby="ask"><div class="wrap">

@@ -188,6 +188,11 @@ def footer(p):
 
 START = "(d=>{d.className='js'+(navigator.connection&&navigator.connection.saveData?' save':'')})(document.documentElement)"
 MENU = ("{const m=document.getElementById('menu');m.addEventListener('click',e=>{if(e.target.closest('a'))try{m.hidePopover()}catch{}});"
+        # A native picker keeps the sticky bar one line high on phones.
+        "const nav=document.querySelector('.bar');if(nav){const s=document.createElement('select'),label=nav.getAttribute('aria-label');"
+        "s.className='jump';s.setAttribute('aria-label',label);s.add(new Option(label,''));"
+        "for(const a of nav.querySelectorAll('li a'))s.add(new Option(a.textContent,a.hash));"
+        "s.onchange=()=>{if(s.value){location.hash=s.value;s.selectedIndex=0}};nav.querySelector('b').after(s)}"
         # Fetch the simulator when someone reaches for it, never before.
         "let w;const f=e=>{const a=e.target.closest&&e.target.closest('a[href*=\"/app/\"]');if(a&&!w&&!document.documentElement.classList.contains('save')){w=document.createElement('link');w.rel='prefetch';w.href=a.href.split('#')[0];document.head.append(w)}};"
         "for(const t of['pointerover','focusin','touchstart'])addEventListener(t,f,{passive:true})}")
@@ -259,9 +264,13 @@ def intro(h1, answer, actions='', shot=None):
             + (f'<figure class="wrap lead-shot{" cut" if media.SHOTS[shot].alpha else ""}">{media.picture(shot, "(min-width: 1500px) 1360px, 92vw", first=True)}</figure>' if shot else ''))
 
 
-def table(head, rows, note='', row_heads=True, label=''):
-    cell = lambda i, c: f'<th scope="row">{c}</th>' if not i and row_heads else f'<td>{c}</td>'
-    return (f'<div class="table" tabindex="0" role="region" aria-label="{esc(label or "Table: " + ", ".join(re.sub("<[^>]+>", "", h) for h in head))}"><table><thead><tr>' + ''.join(f'<th scope="col">{h}</th>' for h in head) + '</tr></thead><tbody>'
+def table(head, rows, note='', row_heads=True, label='', stack=False):
+    names = [esc(re.sub('<[^>]+>', '', h)) for h in head]
+    def cell(i, c):
+        if not i and row_heads: return f'<th scope="row">{c}</th>'
+        return f'<td data-h="{names[i]}"><span>{c}</span></td>' if stack else f'<td>{c}</td>'
+    cls = 'table stack' if stack else 'table'
+    return (f'<div class="{cls}" tabindex="0" role="region" aria-label="{esc(label or "Table: " + ", ".join(re.sub("<[^>]+>", "", h) for h in head))}"><table><thead><tr>' + ''.join(f'<th scope="col">{h}</th>' for h in head) + '</tr></thead><tbody>'
             + ''.join('<tr>' + ''.join(cell(i, c) for i, c in enumerate(r)) + '</tr>' for r in rows) + f'</tbody></table></div>{f"<p class={chr(34)}small{chr(34)}>{note}</p>" if note else ""}')
 
 

@@ -74,10 +74,18 @@ if ($('.modes')) {
     pads.forEach((p, i) => p.setAttribute('aria-label', `${i ? 'Right' : 'Left'} stick in Mode ${m}. Up and down: ${NAMES[AXES[m][i * 2 + 1]].toLowerCase()}. Left and right: ${NAMES[AXES[m][i * 2]].toLowerCase()}. ${i ? 'Use the arrow keys.' : 'Use the W, A, S and D keys.'}`));
   };
   pads.forEach((el, i) => {
-    let down = false; el.tabIndex = 0; el.setAttribute('role', 'application');
+    let pointer = null; el.tabIndex = 0; el.setAttribute('role', 'application');
     const move = e => { const r = el.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * .62), y = -(e.clientY - r.top - R) / (R * .62); const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } stick[i * 2] = x; stick[i * 2 + 1] = y; wake(); };
-    el.onpointerdown = e => { el.setPointerCapture(e.pointerId); if (!down) held++; down = true; act = null; box.classList.remove('acting'); move(e); }; el.onpointermove = e => down && move(e);
-    el.onpointerup = el.onpointercancel = () => { if (down) held--; down = false; stick[i * 2] = stick[i * 2 + 1] = 0; };
+    el.onpointerdown = e => {
+      if (pointer !== null) return;
+      el.setPointerCapture(e.pointerId); pointer = e.pointerId; held++;
+      act = null; box.classList.remove('acting'); move(e);
+    };
+    el.onpointermove = e => { if (e.pointerId === pointer) move(e); };
+    el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
+      if (e.pointerId !== pointer) return;
+      pointer = null; held--; stick[i * 2] = stick[i * 2 + 1] = 0;
+    };
     el.onkeydown = e => { if (CODES[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); act = null; box.classList.remove('acting'); keys.add(e.code); wake(); } }; el.onkeyup = e => keys.delete(e.code); el.onblur = () => keys.clear();
   });
   picks.forEach(b => b.onclick = () => { choose(+b.dataset.mode); show($('.tries [aria-pressed=true]', box)?.dataset.fn || 'thr'); }); tries.forEach(b => b.onclick = () => show(b.dataset.fn));

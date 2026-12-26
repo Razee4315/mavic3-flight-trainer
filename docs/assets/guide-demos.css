@@ -28,24 +28,26 @@ html:not(.js) .g-live{display:none}
 
 /* Three drones letting go of the stick at the same line */
 .g-lane{display:grid;grid-template-columns:5.2em 1fr;align-items:center;gap:0 12px;min-height:78px}.g-lane b{font:var(--h3);font-size:20px}.g-way{position:relative;height:56px}
-.g-way{overflow-x:clip;overflow-y:visible}
+.g-way{overflow-x:clip;overflow-y:visible;container-type:inline-size}
 .g-way:before,.g-rule:before{content:"";position:absolute;left:calc(8/42*100%);top:-11px;bottom:-11px;border-left:1.5px dashed var(--mist)}
 .g-way i{position:absolute;left:calc(8/42*100%);top:50%;height:3px;margin-top:-1.5px;width:calc(var(--d)/42*100%);background:var(--pad);transform-origin:0 0}.g-way picture{position:absolute;top:50%;left:calc((8 + var(--d))/42*100%);width:64px;translate:-78% -50%}
 .g-way span{position:absolute;top:50%;left:calc((8 + var(--d))/42*100%);margin-left:20px;translate:0 -50%;white-space:nowrap}
 .g-rule{position:relative;height:30px;margin-left:calc(5.2em + 12px);border-top:1px solid var(--night-rule);color:var(--mist)}.g-rule:before{display:none}.g-rule span{position:absolute;top:8px;translate:-50% 0}
 .g-stop.g-go .g-way span{visibility:hidden}.g-stop .g-row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:18px}.prose .g-stop .g-row p{margin:0;flex:1 1 260px}
-@media(max-width:700px){.g-lane{grid-template-columns:1fr;gap:4px;padding:8px 0}.g-rule{margin-left:0}.g-way{height:44px}.g-way picture{width:46px}.g-way:before{top:-4px;bottom:-4px}.g-lane[data-m=S] .g-way span{left:auto;right:0;margin:0;translate:0 -190%}}
+@container (max-width:700px){.g-lane[data-m=S] .g-way span{left:auto;right:0;margin:0;translate:0 -185%}}
+@media(max-width:700px){.g-lane{grid-template-columns:1fr;gap:4px;padding:8px 0}.g-rule{margin-left:0}.g-way{height:44px}.g-way picture{width:46px}.g-way:before{top:-4px;bottom:-4px}.g-lane[data-m] .g-way span{left:auto;right:0;top:-26px;margin:0;translate:none}}
 
 /* Hold the ring without satellites */
 .g-ring{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:24px 32px}.g-sky{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--night-2);container-type:inline-size}
-.g-sky>*{position:absolute}.g-ringmark{left:50%;top:50%;width:25cqw;height:25cqw;translate:-50% -50%;border:2px dashed var(--mist);border-radius:50%}.g-ring.g-in .g-ringmark{border:2px solid var(--snow)}
-.g-sky picture{left:50%;top:50%;width:13cqw;translate:-50% -50%;rotate:-90deg}.g-sky .g-blow{inset:0}.g-blow i{position:absolute;width:12%;height:1.5px;background:var(--mist);opacity:.35;rotate:20deg}
+.g-sky>*{position:absolute}.g-ringmark{left:50%;top:50%;width:calc(100% / 6);aspect-ratio:1;translate:-50% -50%;border:2px dashed var(--mist);border-radius:50%}.g-ring.g-in .g-ringmark{border:2px solid var(--snow)}
+.g-sky picture{left:50%;top:50%;width:12cqw;translate:-50% -50%}.g-sky img{rotate:-90deg}.g-sky .g-blow{inset:0}.g-blow i{position:absolute;width:12%;height:1.5px;background:var(--mist);opacity:.35;rotate:20deg}
 .g-ring.g-go .g-blow i{animation:g-blow 1.5s linear infinite}@keyframes g-blow{from{translate:-140% -51cqw;opacity:0}25%,75%{opacity:.45}to{translate:140% 51cqw;opacity:0}}
 .g-arrow{left:16px;top:14px;font:var(--small);color:var(--mist)}.g-side{display:grid;gap:18px;align-content:start}.g-stick{position:relative;width:148px;height:148px;border:1.5px solid var(--mist);border-radius:50%;touch-action:none;cursor:grab;background:linear-gradient(var(--night-rule),var(--night-rule)) 50%/1.5px 100% no-repeat,linear-gradient(var(--night-rule),var(--night-rule)) 50%/100% 1.5px no-repeat}
 .g-stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--pad)}.g-stick:active{cursor:grabbing}
 .g-check{display:flex;align-items:center;gap:10px;min-height:44px;font:var(--small);cursor:pointer}.g-check input{width:22px;height:22px;margin:0;accent-color:var(--pad)}.g-ring .g-say{grid-column:1/-1;margin:0}
 .g-count{display:flex;flex-wrap:wrap;gap:24px}.g-count dd{font:600 22px/1.2 var(--font);white-space:nowrap}.g-count dt{white-space:nowrap}
-@media(max-width:760px){.g-count{gap:16px}.g-count dd{font-size:18px}.g-ring{grid-template-columns:1fr}.g-side{grid-template-columns:148px 1fr;align-items:center}}
+@media(max-width:760px){.g-count{gap:16px}.g-count dd{font-size:18px}.g-ring{grid-template-columns:minmax(0,1fr)}.g-side{grid-template-columns:148px minmax(0,1fr);align-items:center}}
+@media(max-width:400px){.g-ring{margin-inline:calc(-1 * var(--edge))}.g-side{gap:12px}.g-side .g-btn{padding-inline:10px}.g-check{gap:6px}.g-check input{flex:none}.g-arrow{top:8px;left:10px;font-size:14px}}
 
 /* Return to Home, seen from the side */
 .g-home svg{display:block;width:100%;height:clamp(210px,40vw,380px);overflow:visible}.g-home text{font:400 14px var(--mono);fill:var(--mist)}.g-ground{stroke:var(--mist);stroke-width:1.5}.g-thing{fill:#3c474d}.g-home image{filter:brightness(1.4)}.g-homepad{stroke:var(--pad);stroke-width:5}
@@ -68,7 +70,7 @@ html:not(.js) .g-live{display:none}
 @media(max-width:560px){.g-paper img{width:92px}.g-paper{gap:16px}}
 
 /* Tables whose rows become short lists on a phone */
-.g-wide td,.g-wide th{white-space:nowrap}.prose :is(.g-stack,.g-wide,.g-lamps)+p{margin-top:24px}.prose .g-wide+p.small{margin-top:12px}
+@media(min-width:841px){.g-wide td,.g-wide th{white-space:nowrap}}.prose :is(.g-stack,.g-wide,.g-lamps)+p{margin-top:24px}.prose .g-wide+p.small{margin-top:12px}
 @media(max-width:700px){.g-stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.g-stack :is(table,tbody,tr,th,td){display:block}.g-stack tr{padding:14px 0;border-top:1px solid var(--rule)}.g-stack .table tr>*{padding:0;border:0}.g-stack .table td{position:relative;margin-top:6px;padding-left:8em}.g-stack td:before{content:attr(data-h);position:absolute;left:0;top:2px;color:var(--ink-3);font:var(--small)}.g-stack .table tr:last-child{border-bottom:1px solid var(--rule)}}
 
 /* Skills and lessons */
