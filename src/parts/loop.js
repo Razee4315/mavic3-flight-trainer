@@ -56,7 +56,7 @@ function drawLaunch() {
 }
 
 function renderMenu(now) {
-  if (document.hidden || $('#menu').hidden || APP.panel || $('#training').open) return;
+  if (document.hidden || $('#menu').hidden || APP.panel || $('#training').open || !$('#loader').hidden) return;
   if (now < nextMenuDraw) {
     // WebKit may clear the first composited frame after revealing or resizing the canvas.
     // Present the saved picture once more, without advancing the scene or starting a loop.
@@ -68,7 +68,9 @@ function renderMenu(now) {
     return;
   }
   if ($('#places').open && !DAY.from) return;
-  const still = APP.started || stillMenu.matches, opening = !still && (INTRO.t < 4.4 || !!DAY.from), dt = clamp((now - (INTRO.last || now)) / 1000, 0, .1); INTRO.last = now;
+  // A CPU renderer can spend seconds on each decorative frame. Keep the
+  // preview interactive, drawing on a drag, tour step or lighting change.
+  const still = APP.started || stillMenu.matches || softwareGPU, opening = !still && (INTRO.t < 4.4 || !!DAY.from), dt = clamp((now - (INTRO.last || now)) / 1000, 0, .1); INTRO.last = now;
   // Full rate while something is happening, then ease off. Slow machines settle at 15 fps.
   if (opening && dt) { INTRO.gaps += dt; INTRO.n++; }
   const w = innerWidth, h = innerHeight, r = preview.getBoundingClientRect();
@@ -278,7 +280,7 @@ if (/debug/.test(location.search)) window.__T = { audio: () => AU, apron, tick, 
 
 /* ---------- boot ---------- */
 buildRC(); resetDrone(); setView('chase', true); applyHudMode(); applyQuality(); refreshMenu(); chooseTod(S.tod, true);
-if (!stillMenu.matches) { poseFold(1); DR.dark = true; }
+if (!stillMenu.matches && !softwareGPU) { poseFold(1); DR.dark = true; }
 // Link main and controller programs before handing the sticks to the pilot.
 $('#bootStatus').textContent = 'Preparing the aircraft…';
 await Promise.all([PIPE.compile(scene, cam), PIPE.compile(rcScene, rcCam, PIPE.overlayTarget(2, 2))]);

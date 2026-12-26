@@ -8,7 +8,14 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.info.autoReset = false; // counted over a whole frame, reset in draw()
-const modestGPU = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /Intel|SwiftShader|Mali|Adreno|PowerVR|Basic Render/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return false; } })();
+const graphicsName = (() => {
+  try {
+    const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info');
+    return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER);
+  } catch { return ''; }
+})();
+const softwareGPU = /SwiftShader|llvmpipe|softpipe|Basic Render|Software Rasterizer/i.test(graphicsName);
+const modestGPU = softwareGPU || /Intel|Mali|Adreno|PowerVR/i.test(graphicsName);
 // Integrated GPUs pay dearly for wide anisotropic filtering across a full-screen lawn.
 const MAX_ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 

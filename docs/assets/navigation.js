@@ -11,7 +11,8 @@
   const ignore = new Set('a an i the my why is do in how does to of you can wont cant not dont doesnt problem stuck unable failed fail broken with at it on and for'.split(' '));
   const normalize = s => words(s).replace(/\btake off\b/g,'takeoff').replace(/\brth\b/g, 'return home')
     .replace(/\b(rc n1|rcn 1)\b/g, 'rcn1').replace(/\btakeoff button\b/g, 'takeoff').replace(/\bremote control(ler)?\b/g,'remote');
-  let index;
+  let index, loading;
+  const pendingKeys = [];
   function render() {
     if (!index) return;
     const query = normalize(input.value);
@@ -45,42 +46,63 @@
     }
     list.scrollTop = 0;
   }
+  async function loadTopics() {
+    const response = await fetch(find.dataset.src);
+    if (!response.ok) throw Error();
+    return (await response.json()).map(([path, title, group, text]) => ({
+      path, title, group, name:normalize(title), type:normalize(group), info:normalize(text)
+    }));
+  }
+  function navigate(key) {
+    const links = [...list.querySelectorAll('a')], focused = document.activeElement;
+    if (key === 'Enter') {
+      (focused === input ? links[0] : links.find(a => a === focused))?.click();
+      return;
+    }
+    const next = focused === input && key === 'ArrowUp' ? links.length-1 : links.indexOf(focused) + (key === 'ArrowDown' ? 1 : -1);
+    (links[next] || input).focus();
+  }
   async function search() {
     if (find.open) return;
     input.value = '';
+    pendingKeys.length = 0;
     find.showModal();
     input.focus({ preventScroll:true });
     if (!index) {
       count.textContent = say('Loading topics…', 'Завантаження…');
       try {
-        const response = await fetch(find.dataset.src);
-        if (!response.ok) throw Error();
-        index = (await response.json()).map(([path, title, group, text]) => ({
-          path, title, group, name:normalize(title), type:normalize(group), info:normalize(text)
-        }));
+        const topics = await (loading ||= loadTopics());
+        // Closing and reopening quickly should not replace the results twice.
+        if (index || !find.open) return;
+        index = topics;
       } catch {
+        loading = null;
         count.textContent = say('Search is unavailable. Reopen search to try again.', 'Пошук недоступний. Спробуйте ще раз.');
         return;
       }
     }
     render();
+    for (const key of pendingKeys.splice(0)) {
+      if (!find.open) break;
+      navigate(key);
+    }
   }
   for (const opener of opens) opener.addEventListener('click', search);
-  input.addEventListener('input', render);
+  input.addEventListener('input', () => { pendingKeys.length = 0; render(); });
+  input.addEventListener('blur', () => { pendingKeys.length = 0; });
   find.addEventListener('click', e => {
     if (e.target === find || e.target.closest('a')) find.close();
   });
   find.addEventListener('keydown', e => {
+    if (e.isComposing) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       find.close();
-    } else if (e.key === 'Enter' && e.target === input) {
-      e.preventDefault(); list.querySelector('a')?.click();
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    } else if ((e.key === 'Enter' && e.target === input) || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      const links = [...list.querySelectorAll('a')];
-      const next = e.target === input && e.key === 'ArrowUp' ? links.length-1 : links.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1);
-      (links[next] || input).focus();
+      // The user may type faster than the first request for the index.
+      if (index) navigate(e.key);
+      else if (loading && e.target === input && !e.repeat) pendingKeys.push(e.key);
     }
   });
   document.addEventListener('keydown', e => {

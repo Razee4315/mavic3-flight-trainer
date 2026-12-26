@@ -93,7 +93,14 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.info.autoReset = false; // counted over a whole frame, reset in draw()
-const modestGPU = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /Intel|SwiftShader|Mali|Adreno|PowerVR|Basic Render/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return false; } })();
+const graphicsName = (() => {
+  try {
+    const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info');
+    return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER);
+  } catch { return ''; }
+})();
+const softwareGPU = /SwiftShader|llvmpipe|softpipe|Basic Render|Software Rasterizer/i.test(graphicsName);
+const modestGPU = softwareGPU || /Intel|Mali|Adreno|PowerVR/i.test(graphicsName);
 // Integrated GPUs pay dearly for wide anisotropic filtering across a full-screen lawn.
 const MAX_ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
@@ -7822,7 +7829,7 @@ $$('#placeList button').forEach(b => b.onclick = () => { initAudio(); S.place = 
 $$('#todPick2 button').forEach(b => b.onclick = () => { chooseTod(b.dataset.tod); UI.slide($('#todPick2'), x => x === b); });
 /* ---------- time of day ---------- */
 const TODS = ['day', 'golden', 'dusk'];
-function chooseTod(k, instant) { S.tod = TODS.includes(k) ? k : 'day'; saveS(); setTod(S.tod, instant || stillMenu.matches); UI.slide($('#todPick'), b => b.dataset.tod === S.tod); nextMenuDraw = 0; }
+function chooseTod(k, instant) { S.tod = TODS.includes(k) ? k : 'day'; saveS(); setTod(S.tod, instant || stillMenu.matches || softwareGPU); UI.slide($('#todPick'), b => b.dataset.tod === S.tod); nextMenuDraw = 0; }
 function cycleTod() { chooseTod(TODS[(TODS.indexOf(S.tod) + 1) % 3]); toast({ day: 'Daylight', golden: 'Golden hour', dusk: 'Dusk' }[S.tod]); }
 $$('#todPick button').forEach(b => b.onclick = () => { initAudio(); sfx.beep(740); chooseTod(b.dataset.tod); });
 /* ---------- preflight view: unfold, rotate by hand or inspect the aircraft one part at a time ---------- */
@@ -8226,7 +8233,8 @@ function pictureQuality() {
   PIPE.setup({ msaa: low ? 0 : eased > 1 || modestGPU ? 2 : 4, smooth: low, bloom: !low, ao: renderTier === 'high' && !modestGPU && !eased }, false);
 }
 function applyQuality(tier) {
-  const q = renderTier = S.quality === 'auto' ? (tier || (modestGPU || matchMedia('(pointer: coarse)').matches ? 'medium' : 'high')) : S.quality;
+  const initial = softwareGPU ? 'low' : modestGPU || matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
+  const q = renderTier = S.quality === 'auto' ? tier || initial : S.quality;
   timing.start = timing.frames = timing.slow = timing.fast = 0; resScale = 1; eased = 0;
   // shadow map size, frustum & update cadence
   const ms = q === 'low' ? 1024 : 2048;
@@ -8394,7 +8402,7 @@ function drawLaunch() {
 }
 
 function renderMenu(now) {
-  if (document.hidden || $('#menu').hidden || APP.panel || $('#training').open) return;
+  if (document.hidden || $('#menu').hidden || APP.panel || $('#training').open || !$('#loader').hidden) return;
   if (now < nextMenuDraw) {
     // WebKit may clear the first composited frame after revealing or resizing the canvas.
     // Present the saved picture once more, without advancing the scene or starting a loop.
@@ -8406,7 +8414,9 @@ function renderMenu(now) {
     return;
   }
   if ($('#places').open && !DAY.from) return;
-  const still = APP.started || stillMenu.matches, opening = !still && (INTRO.t < 4.4 || !!DAY.from), dt = clamp((now - (INTRO.last || now)) / 1000, 0, .1); INTRO.last = now;
+  // A CPU renderer can spend seconds on each decorative frame. Keep the
+  // preview interactive, drawing on a drag, tour step or lighting change.
+  const still = APP.started || stillMenu.matches || softwareGPU, opening = !still && (INTRO.t < 4.4 || !!DAY.from), dt = clamp((now - (INTRO.last || now)) / 1000, 0, .1); INTRO.last = now;
   // Full rate while something is happening, then ease off. Slow machines settle at 15 fps.
   if (opening && dt) { INTRO.gaps += dt; INTRO.n++; }
   const w = innerWidth, h = innerHeight, r = preview.getBoundingClientRect();
@@ -8616,7 +8626,7 @@ if (/debug/.test(location.search)) window.__T = { audio: () => AU, apron, tick, 
 
 /* ---------- boot ---------- */
 buildRC(); resetDrone(); setView('chase', true); applyHudMode(); applyQuality(); refreshMenu(); chooseTod(S.tod, true);
-if (!stillMenu.matches) { poseFold(1); DR.dark = true; }
+if (!stillMenu.matches && !softwareGPU) { poseFold(1); DR.dark = true; }
 // Link main and controller programs before handing the sticks to the pilot.
 $('#bootStatus').textContent = 'Preparing the aircraft…';
 await Promise.all([PIPE.compile(scene, cam), PIPE.compile(rcScene, rcCam, PIPE.overlayTarget(2, 2))]);

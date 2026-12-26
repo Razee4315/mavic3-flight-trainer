@@ -156,7 +156,9 @@ def places(page):
     # The picker opens, downtown builds behind the loader, and its traffic and people move.
     page.click("#btnFree")
     page.click('#placeList [data-place="city"]')
-    page.wait_for_function("document.querySelector('#loader').hidden && __T.WORLD.key === 'city'")
+    # The first visit links a second set of shaders. Software GL on a shared
+    # runner can take longer than the default wait for a single interaction.
+    page.wait_for_function("document.querySelector('#loader').hidden && __T.WORLD.key === 'city'", timeout=120000)
     city = page.evaluate("""() => {
       const t = __T, c = t.CITY, before = c.cars.map(v => v.s), walk = c.people.map(p => [p.x, p.z]);
       for (let i = 0; i < 60 * 40; i++) c.update(1/60);

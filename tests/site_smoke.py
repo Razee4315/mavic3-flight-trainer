@@ -209,9 +209,19 @@ def navigation(browser, address, errors):
     search.press("Enter")
     page.locator(".qa details:target[open]").wait_for()
     assert "take off" in page.locator(".qa details:target summary").inner_text()
+    # Press Down before the index arrives. A pilot on a slow link should not lose that key.
+    page.evaluate("""() => {
+        const fetch = window.fetch.bind(window);
+        const ready = new Promise(done => { window.releaseTopics = done; });
+        window.fetch = async (...args) => {
+            if (String(args[0]).includes("topics.json")) await ready;
+            return fetch(...args);
+        };
+    }""")
     page.locator(".lead .find-open").click()
     search.fill("keyboard")
     search.press("ArrowDown")
+    page.evaluate("releaseTopics()")
     assert page.locator(".matches a:focus").get_attribute("href").endswith("controls/#keyboard")
     page.keyboard.press("Enter")
     page.wait_for_url("**/controls/#keyboard")

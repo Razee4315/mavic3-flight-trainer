@@ -87,7 +87,7 @@ $$('#placeList button').forEach(b => b.onclick = () => { initAudio(); S.place = 
 $$('#todPick2 button').forEach(b => b.onclick = () => { chooseTod(b.dataset.tod); UI.slide($('#todPick2'), x => x === b); });
 /* ---------- time of day ---------- */
 const TODS = ['day', 'golden', 'dusk'];
-function chooseTod(k, instant) { S.tod = TODS.includes(k) ? k : 'day'; saveS(); setTod(S.tod, instant || stillMenu.matches); UI.slide($('#todPick'), b => b.dataset.tod === S.tod); nextMenuDraw = 0; }
+function chooseTod(k, instant) { S.tod = TODS.includes(k) ? k : 'day'; saveS(); setTod(S.tod, instant || stillMenu.matches || softwareGPU); UI.slide($('#todPick'), b => b.dataset.tod === S.tod); nextMenuDraw = 0; }
 function cycleTod() { chooseTod(TODS[(TODS.indexOf(S.tod) + 1) % 3]); toast({ day: 'Daylight', golden: 'Golden hour', dusk: 'Dusk' }[S.tod]); }
 $$('#todPick button').forEach(b => b.onclick = () => { initAudio(); sfx.beep(740); chooseTod(b.dataset.tod); });
 /* ---------- preflight view: unfold, rotate by hand or inspect the aircraft one part at a time ---------- */

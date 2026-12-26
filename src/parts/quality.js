@@ -31,7 +31,8 @@ function pictureQuality() {
   PIPE.setup({ msaa: low ? 0 : eased > 1 || modestGPU ? 2 : 4, smooth: low, bloom: !low, ao: renderTier === 'high' && !modestGPU && !eased }, false);
 }
 function applyQuality(tier) {
-  const q = renderTier = S.quality === 'auto' ? (tier || (modestGPU || matchMedia('(pointer: coarse)').matches ? 'medium' : 'high')) : S.quality;
+  const initial = softwareGPU ? 'low' : modestGPU || matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
+  const q = renderTier = S.quality === 'auto' ? tier || initial : S.quality;
   timing.start = timing.frames = timing.slow = timing.fast = 0; resScale = 1; eased = 0;
   // shadow map size, frustum & update cadence
   const ms = q === 'low' ? 1024 : 2048;
