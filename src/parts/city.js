@@ -207,6 +207,20 @@ function buildCity() {
   for (const a of [-92, 92]) for (const off of [2.3, 6.4]) { lane([[a + off, 300], [a + off, far0]], zStop(nsStops(1, 0), 300, -1), 9, 11 + R() * 2); lane([[a - off, far0], [a - off, 300]], zStop(nsStops(-1, 0), far0, 1), 9, 11 + R() * 2); }
   // the avenue ends at the square, so its traffic turns
   const zA = Z[0]; { const inb = [[420, zA - 3.2], [14.4, zA - 3.2], ...bend(14.4, zA - 11.2, 8, Math.PI / 2, Math.PI), [6.4, far0]]; lane(inb, [{ k: 0, way: 'ew', s: 420 - 107 }, { k: 0, way: 'ew', s: 420 - 16.5 }, ...Z.slice(1).map((z, i) => ({ k: i + 1, way: 'ns', s: 420 - 14.4 + 12.6 + Math.abs(z + 11.4 - (zA - 11.2)) }))], 13, 10.5);
+    // Stage the exercise once, while the lesson is loading. The incoming
+    // lane runs straight north from the bend to far0. Prefer a car already
+    // on this block. If it is empty, start a distant car in an open gap.
+    const avenue = lanes.at(-1);
+    CITY.startFollow = () => {
+      const cars = avenue.cars, zero = avenue.len + far0;
+      const nearby = cars.filter(c => c.kind !== 1 && c.s >= zero + 56 && c.s <= zero + 110);
+      if (nearby.length) return nearby.sort((a, b) => a.s - b.s)[0];
+      const car = cars.find(c => c.kind !== 1 && Math.abs(c.s - zero) > 260);
+      const start = [72, 85, 98].map(d => zero + d).find(s => cars.every(c => Math.abs(c.s - s) > 26));
+      if (!car || start == null) return null;
+      car.s = start; car.v = 2; car.yaw = 0;
+      return car;
+    };
     const out = [[-6.4, far0], [-6.4, zA - 11.2], ...bend(-14.4, zA - 11.2, 8, 0, Math.PI / 2), [-420, zA - 3.2]]; lane(out, [...Z.slice(1).map((z, i) => ({ k: i + 1, way: 'ns', s: Math.abs(z - 11.4 - far0) })).sort((a, b) => a.s - b.s), { k: 0, way: 'ns', s: Math.abs(zA - 12 - far0) }, { k: 0, way: 'ew', s: Math.abs(zA - 11.2 - far0) + 12.6 + 92 - 14.4 - 16.5 }], 13, 10.5); }
   for (const [k, z] of Z.entries()) { const e = [-92, 0, 92]; lane([[-420, z + 3.2], [420, z + 3.2]], e.map(x => ({ k, way: 'ew', s: x - 16.5 + 420 })), k ? 8 : 10, 9.5); if (k) lane([[420, z - 3.2], [-420, z - 3.2]], e.map(x => ({ k, way: 'ew', s: 420 - x - 16.5 })).sort((a, b) => a.s - b.s), 8, 9.5); }
   lane([[-420, 55.2], [420, 55.2]], [], 7, 9); lane([[420, 48.8], [-420, 48.8]], [], 7, 9);
@@ -240,7 +254,11 @@ function buildCity() {
         const c = l.cars[i], f = l.cars[(i + 1) % n]; let gap = f.s - c.s - (f.len + c.len) / 2; if (i === n - 1) gap += l.len; let vf = f.v;
         for (const st of l.stops) { const dS = st.s - c.s - c.len / 2; if (dS > -.5 && dS < gap && sig[st.k] !== st.way && dS > c.v * c.v / 11 - 1) { gap = dS; vf = 0; } }
         // intelligent-driver model: keep a time gap, brake smoothly, pull away gently
-        const want = 2 + Math.max(0, c.v * 1.25 + c.v * (c.v - vf) / 5.2), acc = 2 * (1 - (c.v / l.speed) ** 4 - (want / Math.max(.4, gap)) ** 2); c.brake = acc < -.7 || c.v < .3; c.v = Math.max(0, c.v + clamp(acc, -7, 2.2) * dt); c.s += c.v * dt;
+        // The subject of the tracking exercise drives at a practice pace.
+        // It still obeys lights and the same following distance as traffic.
+        const subject = L.cur?.id === 'follow' && L.st.car === c;
+        const speed = !subject ? l.speed : L.st.gap == null ? 2 : lerp(6.5, 3.5, smoothstep(25, 65, L.st.gap));
+        const want = 2 + Math.max(0, c.v * 1.25 + c.v * (c.v - vf) / 5.2), acc = 2 * (1 - (c.v / speed) ** 4 - (want / Math.max(.4, gap)) ** 2); c.brake = acc < -.7 || c.v < .3; c.v = Math.max(0, c.v + clamp(acc, -7, 2.2) * dt); c.s += c.v * dt;
       }
       for (const c of l.cars) { if (c.s > l.len) c.s -= l.len; let j = 1; while (j < l.L.length - 1 && l.L[j] < c.s) j++; const a = l.P[j - 1], b = l.P[j], u = (c.s - l.L[j - 1]) / (l.L[j] - l.L[j - 1]); at.lerpVectors(a, b, u); dir.subVectors(b, a); const yaw = Math.atan2(-dir.x, -dir.z); c.yaw = c.yaw == null ? yaw : c.yaw + wrapPi(yaw - c.yaw) * Math.min(1, dt * 7); c.x = at.x; c.z = at.z; V.place(c, at.x, at.z, c.yaw); }
     }

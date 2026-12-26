@@ -225,7 +225,7 @@ const UI = {
 function updateMotionUI() {
   const hs = Math.hypot(D.vel.x, D.vel.z);
   $('#speedVig').style.opacity = (smoothstep(8, 21, hs) * .85).toFixed(2);
-  if (L.cur) updateStickCoach();
+  if (L.cur && !D.crashed) updateStickCoach();
   showInputHint();
 }
 /* ---------- toasts ---------- */
@@ -242,7 +242,7 @@ function toast(msg, cls = '', ms = 2600) {
 /* ---------- controls ---------- */
 const ZOOM_STEPS = [1, 2, 4, 7, 14, 28];
 const FN = { held: false, usedZoom: false, cooldown: 0 };
-function setMode(m) { if (D.mode === m) return; D.mode = m; UI.modeCard(m); sfx.beep(m === 'S' ? 1200 : 900); }
+function setMode(m) { if (D.mode === m) return; D.mode = m; if (L.cur?.steps[L.step].control !== 'modeBadge') UI.modeCard(m); sfx.beep(m === 'S' ? 1200 : 900); }
 function togglePV() { rcPress('rcPV'); if (D.rec) stopRec(); D.video = !D.video; toast(D.video ? 'Video mode' : 'Photo mode'); }
 function startRec() {
   if (APP.paused || recording) return;
@@ -305,6 +305,11 @@ function setZoom(z) {
 function pausePress() {
   if (L.cur) L.st.paused = true;
   if (D.lowBatT > 0 || D.rthPrompt) APP.cancelRth();
+  if (!D.gps) {
+    if (D.auto && D.auto.type !== 'force') endAuto();
+    toast('No GPS. Tap against the drift to slow down.', 'warn');
+    return;
+  }
   if (D.auto && D.auto.type !== 'force') endAuto(D.auto.type === 'rth' ? 'Return cancelled, hovering' : 'Cancelled, hovering');
   if (D.airborne) { D.pauseT = 2.5; D.pauseAge = 0; D.pauseNeutral = false; D.hold = null; D.altHold = null; toast('Braking to a hover'); }
   else toast(touchSticksOn() ? 'In the air, this brakes and hovers' : 'In the air, Space brakes and hovers. Hold H to return home.');

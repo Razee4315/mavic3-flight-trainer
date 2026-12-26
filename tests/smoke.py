@@ -211,34 +211,61 @@ def places(page):
 
 
 def coach_completes(page):
-    # A pilot who only does what the stick coach says must be able to finish these lessons.
-    lessons = ["yaw", "box1", "box2", "nosein", "orbit", "eight", "roof", "rth", "cine", "street", "inspect"]
+    # Fly the full course through stick hints and controls. The accelerated
+    # clock skips most renders, so render the lens when judging a photograph.
+    lessons = ["remote", "hover", "yaw", "box1", "box2", "box3", "nosein", "orbit",
+               "eight", "roof", "atti", "rth", "cine", "street", "follow", "inspect"]
     results = page.evaluate("""(ids) => {
       const pad = {axes: [0,0,0,0], buttons: Array.from({length: 17}, () => ({pressed: false, value: 0})), connected: true, id: 'test pad', index: 0};
       navigator.getGamepads = () => [pad];
-      const t = __T, d = t.D, L = t.L, A = pad.axes, key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, {code}));
-      const hold = code => { key('keydown', code); for (let i = 0; i < 66; i++) t.update(1/60, i/60); key('keyup', code); };
+      const t = __T, d = t.D, L = t.L, A = pad.axes;
+      const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, {code}));
+      const press = (code, frames = 0) => {
+        key('keydown', code);
+        for (let i = 0; i < frames; i++) t.update(1/60, i/60);
+        key('keyup', code);
+        t.update(1/60, 0);
+      };
       return ids.map(id => {
         t.startLesson(id); let i = 0;
-        for (; i < 60 * 200 && L.cur && !d.crashed; i++) {
-          A.fill(0); const s = L.cur.steps[L.step];
-          if (/Take off|Lift off from/.test(s.title) && !d.airborne && !d.auto) { hold('KeyT'); continue; }
-          if (/Bring it home/.test(s.title) && d.airborne && !d.auto) { hold('KeyH'); continue; }
+        for (; i < 60 * 220 && L.cur && !d.crashed; i++) {
+          A.fill(0);
+          const s = L.cur.steps[L.step];
+          if (s.control === 'modeBadge') { press(id === 'remote' ? 'Digit2' : 'Digit1'); continue; }
+          if (s.control === 'tiltSlider') { press('KeyE', 8); continue; }
+          if (s.control === 'tiltCenter' && d.gimbalTarget == null) { press('KeyF'); continue; }
+          if (s.control === 'btnPause' || s.cancelReturn) { press('Space'); continue; }
+          if (s.control === 'btnView') { press('KeyC'); continue; }
+          if (id === 'hover' && L.step === 0) { press('KeyX', 50); continue; }
+          if ((s.lift || s.land) && !d.airborne && !d.auto) { press('KeyT', 66); continue; }
+          if (s.returnHome && d.airborne && !d.auto) { press('KeyH', 66); continue; }
           const hints = t.coachHint();
-          // No stick to move: press the button the coach names, if it names one.
-          const named = !hints.length && !d.auto && d.airborne && Math.hypot(d.vel.x, d.vel.z) < .4 && t.coachSay().match(/(Press|Hold) <kbd>([A-Z])</);
-          if (/Cancel RTH/.test(s.title)) { key('keydown', 'Space'); key('keyup', 'Space'); t.update(1/60, 0); continue; }
-          if (/Switch to Cine/.test(s.title)) { key('keydown', 'Digit1'); key('keyup', 'Digit1'); t.update(1/60, 0); continue; }
-          if (named && named[2] === 'P') { t.tick(1/60, i/60); L.cur.onPhoto(); t.update(1/60, 0); continue; }
-          if (named && named[2] === 'H') { hold('KeyH'); continue; }
-          if (named) { key('keydown', 'Key' + named[2]); for (let k = 0; k < 6; k++) t.update(1/60, k/60); key('keyup', 'Key' + named[2]); continue; }
-          for (const h of hints) { const o = h.s === 'L' ? 0 : 2; if (h.x) A[o] = h.x * .7; if (h.y) A[o + 1] = -h.y * .7; }
+          if (!hints.length && !d.auto && d.airborne && s.say && Math.hypot(d.vel.x, d.vel.z) < .4) {
+            if (id === 'cine' && i % 6 === 0) t.draw(.1, i / 60);
+            const named = t.coachSay().match(/(Press|Hold) <kbd>([A-Z])</);
+            if (named) {
+              press('Key' + named[2], named[1] === 'Hold' ? 6 : 0);
+              if (named[2] === 'P') t.tick(1/60, i/60);
+              continue;
+            }
+          }
+          const strength = d.locked || !d.airborne ? 1 : .7;
+          for (const h of hints) {
+            const o = h.s === 'L' ? 0 : 2;
+            if (h.x) A[o] = h.x * strength;
+            if (h.y) A[o + 1] = -h.y * strength;
+          }
           t.update(1/60, i/60);
         }
-        return [id, !L.cur && !d.crashed, d.crashed ? d.crashReason : Math.round(i / 60) + ' s'];
+        if (id === 'follow' && t.CITY.cars.some(c => ![c.x, c.z, c.v].every(Number.isFinite))) {
+          return [id, false, 'A car lost its position or speed'];
+        }
+        return [id, !L.cur && !d.crashed && !!t.S.done[id], d.crashed ? d.crashReason :
+          L.cur ? L.cur.steps[L.step].title : Math.round(L.t) + ' s'];
       });
     }""", lessons)
     assert all(done for _, done, _ in results), results
+    page.wait_for_function("__T.APP.photos.length >= 4")
     print("Passed coach-only flights:", ", ".join(f"{name} {note}" for name, _, note in results) + ".")
 
 

@@ -10,7 +10,7 @@ function showModal({ eyebrow, title, body, buttons }) {
   buttons.forEach(x => { const e = document.createElement('button'); e.className = 'btn ' + (x.cls || ''); e.textContent = x.label; e.onclick = () => { modalClose(); x.fn(); }; b.appendChild(e); });
   $('#modal').hidden = false; b.querySelector('button')?.focus();
 }
-function modalClose() { $('#modal').hidden = true; }
+function modalClose() { $('#modal').hidden = true; UI.cid = null; $('#fx').hidden = true; }
 function pauseFlight() {
   APP.paused = true;
   dismissFlightPop();
@@ -235,7 +235,7 @@ $('#btnStart').addEventListener('click', () => {
 });
 $('#btnResume').addEventListener('click', () => { initAudio(); closeMenu(); });
 $('#lRestart').addEventListener('click', restartLesson);
-$('#lExit').addEventListener('click', () => { const noGps = !D.gps; exitLesson(); toast(noGps ? 'Free flight, GPS is back on' : 'Free flight'); });
+$('#lExit').addEventListener('click', () => { const noGps = !D.gps; exitLesson(); reflectLessonLink(null); toast(noGps ? 'Free flight, GPS is back on' : 'Free flight'); });
 addEventListener('resize', () => { hud.t = 0; UI.slide($('#todPick'), b => b.dataset.tod === S.tod); });
 $('#pClose').addEventListener('click', closePanel);
 $('#panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); });
@@ -257,7 +257,7 @@ const table = (head, rows) => {
 };
 const PANELS = {
   controls() {
-    const touch = touchSticksOn(), k = c => `<kbd>${c}</kbd>`;
+    const touch = touchSticksOn(), noGps = L.cur?.gps === false, k = c => `<kbd>${c}</kbd>`;
     const WORD = { thr: ['Down', 'Up'], yaw: ['Turn left', 'Turn right'], pit: ['Back', 'Forward'], rol: ['Slide left', 'Slide right'] };
     const stick = s => {
       const word = (axis, dir) => { const a = s + axis, fn = Object.keys(MAPS[S.stickMode]).find(f => MAPS[S.stickMode][f] === a); return `<span>${touch ? '' : k(KEYMAP[a][dir > 0 ? 0 : 1])}${WORD[fn][dir > 0 ? 1 : 0]}</span>`; };
@@ -268,9 +268,10 @@ const PANELS = {
       : `<button class="btn primary" id="btnLaunchCoach" ${$('#btnStart').disabled ? 'disabled' : ''}>Start guided flight</button>`;
     return `<div class="row-btns control-actions">${mainAction}<button class="btn" id="btnToggleHudPanel">Switch to the ${S.hudMode === 'beginner' ? 'Pro' : 'Beginner'} HUD</button></div>`
     + sections([
-      ['Sticks', `<div class="sticks">${stick('l')}${stick('r')}</div><p>Let go and the drone brakes and holds its place.${touch ? '' : ` Hold ${k('Shift')} for small, fine movements.`}${S.stickMode === 2 ? '' : ` You are using stick mode ${S.stickMode}.`}</p>`],
+      ['Sticks', `<div class="sticks">${stick('l')}${stick('r')}</div><p>${noGps ? 'Without GPS, the wind carries the drone when you let go. Push gently against the drift to slow down.' : 'Let go and the drone brakes and holds its place.'}${touch ? '' : ` Hold ${k('Shift')} for small, fine movements.`}${S.stickMode === 2 ? '' : ` You are using stick mode ${S.stickMode}.`}</p>`],
       ...(touch ? [['On this screen', table(null, [
-        ['Takeoff, Land', 'Hold for one second'], ['Return', 'Hold for one second to fly home and land'], ['Hover', 'Tap to stop at once, or to cancel Return and Land'],
+        ['Takeoff, Land', 'Hold for one second'], ...(noGps ? [['No GPS', 'Hover and Return are unavailable. Steer back to the pad by hand.']] :
+          [['Return', 'Hold for one second to fly home and land'], ['Hover', 'Tap to stop at once, or to cancel Return and Land']]),
         ['Flight mode', 'Tap the mode at the top for Cine, Normal or Sport.'],
         ['Views', 'Choose Drone camera to see through the lens. Camera only hides the controls until you tap the picture.'],
         ['Camera tilt', 'Swipe up or down on the picture. Tap the angle to choose Down or Level.'],
@@ -279,8 +280,8 @@ const PANELS = {
         ['More help', 'Hold a button other than Takeoff, Land or Return to read its tip.']])]] : []),
       ['Buttons and keys', table(['On the real remote', 'Keyboard', 'Gamepad'], [
         ['Take off or land by itself', `hold ${k('T')}`, 'hold Start'],
-        ['Brake and hover, cancel a return', k('Space'), 'B'],
-        ['Return to Home (RTH)', `hold ${k('H')}`, 'hold B'],
+        ...(noGps ? [['Cancel automatic takeoff or landing', k('Space'), 'B']] :
+          [['Brake and hover, cancel a return', k('Space'), 'B'], ['Return to Home (RTH)', `hold ${k('H')}`, 'hold B']]),
         ['Flight mode: Cine, Normal, Sport', `${k('1')} ${k('2')} ${k('3')}`, 'D-pad ← ↑ →'],
         ['Start or stop the motors by hand', `hold ${k('X')}`, 'both sticks down and in'],
         ['Tilt the camera', `${k('Q')} up, ${k('E')} down`, 'LT up, RT down'],

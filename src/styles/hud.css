@@ -121,7 +121,7 @@
 .fcard .fbar{margin:10px 0 0;background:#dce4ef}
 .fcard .fbar i{background:var(--signal)}
 #lBar i{width:100%;transform-origin:left;transform:scaleX(0)}
-#lProg,#lWarn{margin-top:8px;color:var(--blue);font:670 14px/20px var(--flight-font)}
+#lProg,#lWarn{font-variant-numeric:tabular-nums;margin-top:8px;color:var(--blue);font:670 14px/20px var(--flight-font)}
 #lWarn{color:#9d4700}
 #lProg:empty,#lWarn:empty{display:none}
 #lCscWrap{display:grid;gap:8px}
@@ -132,13 +132,24 @@
 #lHintText{padding-left:12px;box-shadow:inset 2px 0 0 #9cbbe8;color:var(--mist);font:var(--t-13)}
 #lExpand .i{rotate:180deg}
 #lesson.brief #lExpand .i{rotate:0deg}
+@media(min-width:350px) and (min-height:531px),(min-width:705px) and (max-height:530px){
+  #app #left #lesson.brief #lExpand{display:flex;align-items:center;justify-content:center;border-radius:10px;width:auto;gap:3px;padding:0 6px;color:var(--blue)}
+  #lesson.brief #lExpand::before{content:"Details";font:680 12px/16px var(--flight-font)}
+}
 #lesson.brief :is(#lTitle,#lStep p,.dots,#lSticks svg){display:none}
 #lesson.brief #lSticks{display:block;border:0;margin:6px 0 0;padding:0}
 #lesson.brief #lSay{font-size:15px}
 #lesson.brief #lSay small{display:inline;margin-left:8px}
 #lesson.brief{cursor:pointer}
-#lSticks{display:grid;grid-template-columns:50px 50px 1fr;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid #cad6e6}
-#lSticks svg{width:50px;height:50px;overflow:visible;opacity:.6}
+#lSticks{display:grid;grid-template-columns:43px 43px minmax(0,1fr);gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #cad6e6}
+#lSticks.no-sticks{grid-template-columns:1fr}
+#lSticks.no-sticks svg{display:none}
+#lSay kbd{white-space:nowrap}
+#app .lesson-target:not(:focus-visible){outline:2px solid white;outline-offset:1px;box-shadow:0 0 0 5px #1469d9,0 6px 20px #032c6240}
+#app #btnShutter.lesson-target:not(:focus-visible){outline:3px solid #1469d9;outline-offset:2px;box-shadow:0 0 0 6px #fff,0 4px 15px #001c4733}
+#app #tiltSlider.lesson-target{outline:0;box-shadow:none;accent-color:var(--signal)}
+#app #tiltCenter.lesson-target:not(:focus-visible){outline:none;box-shadow:none;background:var(--signal);color:white}
+#lSticks svg{width:43px;height:43px;overflow:visible;opacity:.6}
 #lSticks svg.want{opacity:1}
 #lSticks .o{fill:#eef4fc;stroke:#a6b6cc;stroke-width:1.5}
 #lSticks .x{stroke:#b8c8db}
@@ -149,7 +160,7 @@
 #lSticks .k{fill:#fff;stroke:#27486e;stroke-width:1.5}
 #lSticks .hit .o{stroke:#24895f}#lSticks .hit .p{animation:none}#lSticks .hit .k{fill:#24895f}
 #lSay{font:700 16px/20px var(--flight-font);letter-spacing:-.02em;color:var(--blue)}
-#lSay small{display:block;margin-top:3px;color:#3e5067;font:var(--t-13);letter-spacing:0}
+#lSay small{display:block;margin-top:3px;color:#3e5067;font:var(--t-13);font-weight:580;letter-spacing:0}
 #raceHud{min-height:62px;max-height:none;width:max-content;color:white;background:var(--flight-card);display:flex;align-items:center;gap:18px;flex:none!important;padding:12px 8px 14px 18px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #raceHud .clock{min-width:88px;color:#fff;font:700 34px/38px var(--num-font);letter-spacing:-.03em}
 #raceHud .mini{color:#fff}#raceHud small{display:block;color:var(--ink-2);font:var(--t-12)}
@@ -446,7 +457,11 @@
   #lesson .dots{margin:0 0 8px}
   #lesson:has(#lCscWrap:not([hidden])) .stt{display:none}
   #lesson.brief #lHintWrap,#lesson.brief:has(#lCscWrap:not([hidden])) #lSticks{display:none}
-  #lesson.brief:has(#lSticks:not([hidden])) #lProg{display:none}
+  #lesson.brief #lBar{margin-top:4px;height:3px}
+  #lesson.brief #lProg{margin-top:2px;font-size:13px;line-height:17px}
+  #lesson.brief #lSay{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+  #lesson.brief #lSay small{margin:0}
+  #lesson.brief #lSay small kbd{white-space:nowrap}
   #lesson.brief #lSticks{margin-top:3px;padding-top:0}
   #lesson.brief #lSay{line-height:18px}
   #lesson.brief #lSay small{font-size:12px}
@@ -595,7 +610,25 @@
   #app #left #lesson.brief #lSticks{margin:1px 0 0;padding:0}
   #app #left #lesson.brief #lSay{font-size:13px;line-height:16px}
   #app #left #lesson.brief #lProg{font-size:12px;line-height:15px;margin-top:2px}
-  #app #left #lesson.brief #lSay small{display:none}
+  #app #left #lesson.brief #lSay{column-gap:6px}
+  #app #left #lesson.brief #lSay small{margin:0;line-height:16px}
+  #app #left #lesson.brief:not(.score-only):has(#lProg:not(:empty)) #lStep .stt{display:none}
+  #app #left #lesson.brief:has(#lProg:not(:empty)) #lProg{color:var(--pen);font:700 14px/17px var(--flight-font)}
+  /* On a short phone the warning shares the header. Keep both the
+     target and the direction in view without scrolling while flying. */
+  #app #left #lesson.brief:has(#lWarn:not(:empty)) #lNum{visibility:hidden}
+  #app #left #lesson.brief:has(#lWarn:not(:empty)) #lExpand::before{display:none}
+  #app #left #lesson.brief #lWarn:not(:empty){position:absolute;top:2px;left:11px;right:101px;height:30px;display:flex;align-items:center;font-size:12px;line-height:14px;margin:0}
+  #app #left #lesson.brief #lSay kbd{font-size:12px;line-height:14px;padding:1px 4px}
+  #app #left #lesson.brief #lSticks.combo #lSay{font-size:12px;column-gap:4px}
+  #app #left #lesson.brief #lBar{height:3px;margin-top:3px}
+  #app #left #lesson.brief #lSticks.no-sticks #lSay:has(b) span{display:none}
+  #app #left #lesson.brief #lSticks.no-sticks #lSay small:not(:has(b),:has(kbd)){display:none}
+  #app #left #lesson.brief #lSticks:not(.no-sticks) #lSay small:has(kbd){color:#243d60}
+  #app #left #lesson.brief.score-only #lProg{display:none}
+  #app #left #lesson.brief .fc-top .fc-no{white-space:nowrap}
+  #app #left #lesson .fc-top{margin-right:-4px}
+  #app #left #lesson.brief{padding-bottom:4px}
   #app #left #lesson .fc-top{top:-2px}
   #app.remote-lesson #left:not(:has(#btnPause:not([hidden]))) #lesson{max-height:calc(100dvh - var(--top) - var(--bottom) - var(--stick) - 40px)}
   #app #left #lesson:has(#lCscWrap:not([hidden])){max-height:calc(100dvh - var(--top) - var(--bottom) - var(--stick) - 33px)}

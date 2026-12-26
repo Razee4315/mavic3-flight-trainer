@@ -67,7 +67,7 @@ def unwrap(f):
 
 
 def orbit(u, r=18):
-    a = math.tau * u; return r * math.sin(a), r * math.cos(a), 14, -math.degrees(a)
+    a = math.tau * u; return r * math.sin(a), r * math.cos(a), 18, -math.degrees(a)
 
 
 def nose_first():
@@ -129,12 +129,12 @@ DRILLS = [
           'Flying closer to yourself than you meant to. Leave a gap of at least 10 m and stop there.',
           'From above: markers 9 m left and right, one nearer the pilot and one further away, the drone always facing the pilot', ('Ru', 'Rd', 'Rl', 'Rr'), (-24.5, -28, 49),
           Flight(0, -14, 4, 180).go(1.6, x=-9).go(2.4, x=9).go(1.6, x=0).go(1.6, z=-5).go(2.2, z=-22).go(1.5, z=-14), marks=[('cone', -9, -14), ('cone', 9, -14), ('cone', 0, -5), ('cone', 0, -22), ('pilot', 0, 4), ('across', -9, 9, -24.8, '18 m')]),
-    Drill('Orbit', 8, '14 m high, about 18 m from the subject',
+    Drill('Orbit', 8, '18 m high, about 18 m from the subject',
           'Point the camera at a tree or a tower. Slide right and turn left at the same time, both gently, and keep the subject in the middle of the picture.',
           'Right stick right, left stick left', 'One full circle with the subject centred, never closer than 10 m.',
           'Correcting the distance with a big push forward. Fix it with the turn first: too far out means turn a little more.',
           'From above: a circle of 18 m around a tower, the nose always pointing at the tower', ('Ll', 'Rr'), (-32, -23, 64),
-          Flight(0, 18, 14).curve(11, orbit), marks=[('tower', 0, 0), ('reach', 0, 0, 18, '18 m')]),
+          Flight(0, 18, 18).curve(11, orbit), marks=[('tower', 0, 0), ('reach', 0, 0, 18, '18 m')]),
     Drill('Figure eight', 9, '5 m high, about 32 m from end to end',
           'Hold the drone at a steady forward speed and steer with the left stick only: a wide turn one way, straight through the middle, a wide turn the other way.',
           'Right stick up, left stick to steer', 'Seven gates without stopping.',

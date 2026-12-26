@@ -31,7 +31,7 @@ function resetDrone(o = {}) {
   D.downT = 0; D.stopProg = 0; D.cscT = 0; D.cscProg = 0; D.cscFired = false; D.cscCut = false; D.needCenter = false; D.centerToastT = 0;
   D.braking = false; D.apasBypass = false; D.overWater = false;
   D.locked = !!o.locked; D.lowBatPrompt = 0; D.lowBatT = -1; D.rthPrompt = null;
-  D.pauseT = 0; D.pauseAge = 0; D.pauseNeutral = false; D.video = false; D.recT = 0; D.sats = D.gps ? 20 : 0;
+  D.landedAt = null; D.pauseT = 0; D.pauseAge = 0; D.pauseNeutral = false; D.video = false; D.recT = 0; D.sats = D.gps ? 20 : 0;
   D.radar.fill(Infinity); D.radarUp = Infinity; D.radarDown = Infinity;
   CSC_ASSIST.active = false; CSC_ASSIST.t = 0; CSC_ASSIST.fired = false; CSC_ASSIST.keyT = 0; CSC_ASSIST.keyFired = false;
   modalClose?.();
@@ -548,7 +548,11 @@ function crash(reason) {
   if (n) { D.vel.x *= -0.3; D.vel.z *= -0.3; }
   D.impact = 2.2; UI.pulse('bad'); UI.rumble(1, 1, 420); FX.burst(D.pos, D.yaw, .1, 0xffa050, 40); for (let i = 0; i < 30; i++) FX.puff(D.pos.x, D.pos.y - .05, D.pos.z, 1, false);
   sfx.crash(); say('Aircraft crashed');
-  if (L.cur) L.crashes++;
+  if (L.cur) {
+    L.crashes++;
+    $('#lesson').hidden = true;
+    rcHl = []; rcGhost = []; highlightControl(null);
+  }
   clearTimeout(crash.timer); crash.timer = setTimeout(showCrash, 1700);
 }
 function crashStep(h, gnd) {

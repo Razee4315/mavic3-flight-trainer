@@ -87,9 +87,13 @@ function itemReached(it) {
   return false;
 }
 const _tmpV = new V3();
+// The three camera zones share a vertical axis. Hide the poles and
+// translucent cylinders once aligned so the pilot can see the subject.
+function framingWall(d) { return d.photo && padDist(d.x, d.z) < d.r; }
 function updateCourse(t, auto = true, dt = 0) {
   COURSE.items.forEach((it, i) => {
     const cur = i === COURSE.next, { ring, spin } = it.obj.userData;
+    if (it.def.photo) it.obj.visible = cur && !framingWall(it.def);
     if (it.done) it.pop = Math.min(1, it.pop + dt * 1.7);
     it.mat.color.setRGB(...(it.done ? GLOW.done : cur ? GLOW.live : GLOW.later));
     // Only the live gate and the one after it compete for attention.

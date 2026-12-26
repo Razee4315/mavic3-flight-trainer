@@ -128,7 +128,7 @@
       </section>
 
       <section id="lesson" class="fcard" aria-label="Lesson" hidden>
-        <div class="fc-top"><span class="fc-no" id="lNum">Lesson</span><button id="lExpand" class="mini" aria-label="Collapse instructions" aria-expanded="true" title="Show or hide the lesson instructions"><svg class="i " aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="lRestart" class="mini" aria-label="Restart lesson" title="Restart (R)"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg></button><button id="lExit" class="mini" aria-label="Leave lesson" title="Leave lesson"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div class="fc-top"><span class="fc-no" id="lNum">Lesson</span><button id="lExpand" class="mini" aria-controls="lStep lHintWrap" aria-label="Collapse instructions" aria-expanded="true" title="Show or hide the lesson instructions"><svg class="i " aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="lRestart" class="mini" aria-label="Restart lesson" title="Restart (R)"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg></button><button id="lExit" class="mini" aria-label="Leave lesson" title="Leave lesson"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
         <h2 id="lTitle"></h2>
         <div id="lDots" class="dots"></div>
         <div id="lStep" aria-live="polite"></div>
@@ -145,8 +145,8 @@
           <button id="btnCscAssist" class="btn">Start motors</button>
         </div>
         <div id="lHintWrap" hidden>
-          <button id="btnHint">Need a hint?</button>
-          <div id="lHintText" hidden></div>
+          <button id="btnHint" aria-controls="lHintText">Show hint</button>
+          <div id="lHintText" role="status" hidden></div>
         </div>
       </section>
 

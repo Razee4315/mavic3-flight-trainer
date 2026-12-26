@@ -2,15 +2,15 @@
 # In an answer, {base} is the site's address and {size} the size of the offline file.
 LESSONS = [  # group, minutes, lessons: (long title, what it teaches), (short title, one line) for the home page
     ('Basics', 10, [
-        ('Meet your RC-N1 remote', 'Explore every stick, mode switch and camera button on the 3D controller while the propellers stay safely locked.', 'Meet the remote', 'Every stick and button, with the propellers locked'),
-        ('First takeoff and steady hover', 'Lift off with Auto Takeoff or the two-stick start command, let GPS hold a steady hover, and touch down gently.', 'First takeoff', 'Up, hold still, and down again'),
-        ('Climb and turn', 'Climb smoothly to 10 m, turn a full circle each way on the spot, and land on the home pad.', 'Climb and turn', 'Up to 10 m, one full turn each way'),
-        ('Fly forward, back and sideways', 'Glide through five floating gates with the right stick: forward and back is pitch, left and right is roll.', 'Move in every direction', 'Five gates, forward, back and sideways'),
+        ('Meet your RC-N1 remote', 'Try both sticks, the mode switch, camera tilt and the brake with the propellers locked.', 'Meet the remote', 'Practise with the propellers locked'),
+        ('First takeoff and steady hover', 'Start the motors, lift off, let GPS hold a steady hover and touch down gently.', 'First takeoff', 'Up, hold still, and down again'),
+        ('Climb and turn in place', 'Climb smoothly to 10 m, turn a full circle each way on the spot, and land on the home pad.', 'Climb and turn', 'Up to 10 m, one full turn each way'),
+        ('Fly forward, back and sideways', 'Climb to 4 m and pass five gates without turning the nose.', 'Move in every direction', 'Five gates, forward, back and sideways'),
     ]),
     ('Orientation', 12, [
-        ('Square pattern, facing away', 'Fly to all four corners of a 25 m square with the tail towards you, so left stays left and right stays right.', 'Square, facing away', 'A 25 m square with the tail towards you'),
+        ('Square with the tail toward you', 'Fly to all four corners of a 25 m square with the tail towards you, so left stays left and right stays right.', 'Square, facing away', 'A 25 m square with the tail towards you'),
         ('Nose-forward circuit', 'Fly the 25 m square again, turning at each corner so the camera always faces the way you travel.', 'Square, nose first', 'The same square, turning at every corner'),
-        ('Facing you, with the controls reversed', 'Hover and steer while the drone points towards you, until the mirrored left and right feel calm.', 'Facing you', 'Left and right swap over. Get used to it here'),
+        ('Flying toward yourself', 'Watch from the ground and practise moving left and right while the drone faces you.', 'Facing you', 'Steer from the ground with the nose facing you'),
         ('Orbit the water tower', 'Slide sideways and turn gently at the same time to circle a landmark and keep it in the middle of the picture.', 'Circle the water tower', 'Slide and turn together'),
     ]),
     ('Advanced', 15, [
@@ -18,7 +18,7 @@ LESSONS = [  # group, minutes, lessons: (long title, what it teaches), (short ti
         ('Rooftop precision landing', 'Climb above the clubhouse roof, line up with the downward camera, land on the rooftop pad and fly back home.', 'Land on a roof', 'Line up with the downward camera'),
         ('Wind without GPS (ATTI mode)', 'Lose position hold in a 7 m/s crosswind and lean against the breeze by hand to stay in place.', 'No GPS, side wind', 'Hold your spot by hand in a 7 m/s wind'),
         ('Return to Home', 'Fly across the field, start the automatic Return to Home, practise cancelling it, then let the drone land itself.', 'Return to Home', 'Start it, cancel it, then let it land'),
-        ('Cinematic gimbal and zoom shot', 'Switch to the gentle Cine mode, tilt the gimbal, frame the church with the 1x to 28x zoom and take the picture.', 'A film shot', 'Slow mode, gimbal and zoom'),
+        ('Cinematic gimbal and zoom shot', 'Switch to Cine, find the church through the drone camera and line up the shot before using zoom.', 'A film shot', 'Slow mode, gimbal and zoom'),
     ]),
     ('City', 10, [
         ('Fly a street between towers', 'Follow the middle of a busy avenue, duck under a cable your sensors cannot see, and keep clear of people.', 'Down a city street', 'Under a cable the sensors cannot see'),

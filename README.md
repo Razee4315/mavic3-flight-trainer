@@ -137,7 +137,17 @@ python tests/site_check.py
 python tests/site_smoke.py
 ```
 
-The test runs the first guided flight with keyboard input, starts all 16 lessons, checks speeds and stopping distances, and completes the remote tutorial with touch events in mobile emulation. It also loads downtown, checks that its traffic never overlaps, and flies eleven lessons by doing only what the stick coach says. The remaining parts cover damaged or old saved settings, crash and Return Home recovery, and the layout at eight window sizes and on eight phones and tablets. Name parts to run them separately, for example `python tests/smoke.py desktop places`.
+The fast tests fly all 16 lessons using the coach and check that the camera actually saves the four required photos. They cover the guided flight, touch controls, speeds and braking, traffic, crash recovery, Return Home, saved settings, and screen layouts. To run just the lesson and touch checks, use `python tests/smoke.py coach touch`.
+
+For a real-time flight through the course, use the commands below. Each run starts a fresh Chrome session, follows the in-flight cues, takes photos through the shutter, chooses Next lesson after each flight, and reloads to check progress. The desktop run uses the keyboard. The phone runs use Chrome device emulation with multi-touch input. They use the normal simulation clock.
+
+```bash
+python tests/lesson_flights.py desktop
+python tests/lesson_flights.py mobile
+python tests/lesson_flights.py landscape --first 7 --last 12
+```
+
+The default target is the offline file. Pass `--url` with the hosted simulator address ending in `/app/` to test a deployment. Use `--output` with a directory for per-lesson screenshots and flight logs.
 
 ## About
 

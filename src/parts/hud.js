@@ -143,7 +143,8 @@ function updateHUD(dt) {
   $('#btnPause').hidden = !(flying || (D.locked && L.step === 8)) || D.auto?.type === 'force' || showRth;
   put($('#pauseLbl'), D.auto ? 'Cancel' : 'Hover');
   $('#btnPause').setAttribute('aria-label', D.auto ? 'Cancel automatic flight' : 'Stop and hover');
-  if (D.auto?.type === 'takeoff' && !D.airborne) $('#btnPause').hidden = true;
+  if ((!D.gps && !D.auto) || (D.auto?.type === 'takeoff' && !D.airborne)) $('#btnPause').hidden = true;
+  $('#btnPause').title = D.auto ? 'Cancel automatic flight (Space)' : 'Brake at once and hover (Space)';
   $('#btnTakeoff').setAttribute('aria-label', D.airborne ? 'Hold 1 second to land' : 'Hold 1 second to take off');
   $('#app').classList.toggle('on-pad', !active);
   $('#app').classList.toggle('automatic', !!D.auto);
@@ -219,14 +220,17 @@ function proj(v, W, H) { _tmpV.copy(v).project(cam); return { x: (_tmpV.x + 1) /
 function tag(c, text, x, y) { c.save(); c.fillStyle = '#fff'; c.font = `600 14px ${UI_FONT}`; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 5; c.fillText(text, x, y); c.fillText(text, x, y); c.restore(); }
 function edgeArrow(c, p, W, H, col, label) {
   let [nx, ny] = p.ndc; if (!p.front) { nx = -nx; ny = -ny; }
-  const a = Math.atan2(-ny, nx), m = 46; const ex = W / 2 + Math.cos(a) * (W / 2 - m), ey = H / 2 + Math.sin(a) * (H / 2 - m);
-  const x = clamp(ex, m, W - m), y = clamp(ey, m + 50, H - m);
+  // Keep off-screen directions clear of the phone's two button rails.
+  const portrait = W <= 720 && H > W, mx = portrait ? 96 : 46;
+  const a = Math.atan2(-ny, nx), ex = W / 2 + Math.cos(a) * (W / 2 - mx), ey = H / 2 + Math.sin(a) * (H / 2 - 46);
+  const x = clamp(ex, mx, W - mx), y = portrait ? clamp(ey, H * .38, H * .62) : clamp(ey, 96, H - 46);
   c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.moveTo(14, 0); c.lineTo(-8, -10); c.lineTo(-3, 0); c.lineTo(-8, 10); c.closePath(); c.fill(); c.restore();
   if (label) tag(c, label, x, y + 26);
 }
 function marker(c, v, W, H, col, label, ring = 12) {
   const p = proj(v, W, H);
-  const on = p.front && p.x > 0 && p.x < W && p.y > 0 && p.y < H;
+  const margin = W <= 720 && H > W ? 79 : 0;
+  const on = p.front && p.x > margin && p.x < W - margin && p.y > 0 && p.y < H;
   if (!on) { edgeArrow(c, p, W, H, col, label); return; }
   c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x, p.y - ring); c.lineTo(p.x + ring, p.y); c.lineTo(p.x, p.y + ring); c.lineTo(p.x - ring, p.y); c.closePath(); c.stroke();
   if (label) tag(c, label, p.x, p.y - ring - 8);
@@ -235,7 +239,12 @@ function drawOverlay(W, H) {
   const c = oc; c.clearRect(0, 0, W, H);
   if (!APP.started || APP.paused && !APP.started) return;
   const it = COURSE.items[COURSE.next];
-  if (it) { const d = it.def; const tgt = _hv.set(d.x, d.type === 'pad' ? groundAt(d.x, d.z) + 0.3 : d.y, d.z); marker(c, tgt, W, H, '#46c8ff', `${Math.round(U.d(D.pos.distanceTo(tgt)))} ${U.ud()}`, 11); }
+  if (L.cur?.id === 'cine' && L.cur.steps[L.step].hint === frameHint && VIEW.mode === 'fpv') {
+    marker(c, churchPoint, W, H, '#46c8ff', churchFrame() === 'ready' ? '' : 'Church', 10);
+  } else if (it?.def.type === 'car' && L.st.car) {
+    const c1 = L.st.car;
+    marker(c, _hv.set(c1.x, 3.8, c1.z), W, H, L.st.good ? '#67f6af' : '#46c8ff', `${Math.round(U.d(L.st.gap))} ${U.ud()}`, 9);
+  } else if (it && !framingWall(it.def)) { const d = it.def; const tgt = _hv.set(d.x, d.type === 'pad' ? groundAt(d.x, d.z) + 0.3 : d.y, d.z); marker(c, tgt, W, H, '#46c8ff', `${Math.round(U.d(D.pos.distanceTo(tgt)))} ${U.ud()}`, 11); }
   if (VIEW.mode === 'pilot' && !D.crashed) {
     const p = proj(D.pos, W, H), on = p.front && p.x > 0 && p.x < W && p.y > 0 && p.y < H;
     const dist = D.pos.distanceTo(cam.position), lab = `${Math.round(U.d(dist))} ${U.ud()} away, ${U.d(D.pos.y - D.home.y).toFixed(0)} ${U.ud()} up`;

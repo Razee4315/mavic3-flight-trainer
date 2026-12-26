@@ -35,7 +35,7 @@
 .stars .on{animation:starIn .55s var(--spring) both;animation-delay:calc(.2s + var(--i)*.18s)}
 #loader{animation:fadeIn .3s ease-out both}
 @keyframes fadeIn{from{opacity:0}}
-#loader.out{animation:leave .6s var(--ease) both}
+#loader.out{animation:leave .6s var(--ease) both;pointer-events:none}
 #loader img{animation:drift 6s var(--ease) both}
 #loader i{animation:grow 1.6s var(--ease) both}
 
