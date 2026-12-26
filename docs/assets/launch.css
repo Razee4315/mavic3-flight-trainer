@@ -1,5 +1,5 @@
-/* Simulator typography and the preflight screen. The offline edition embeds these two fonts. */
-@font-face{font-family:Manrope;src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* Simulator typography and the preflight screen. The offline edition embeds the same fonts as the website. */
+/* shared text faces */
 /* Arrows and the star, drawn for this project, so key caps look the same on every computer. */
 @font-face{font-family:"Trainer Symbols";src:url(fonts/trainer-symbols.woff2) format("woff2");unicode-range:U+2190-2193,U+2605}
 :root{

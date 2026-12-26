@@ -89,7 +89,10 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;h
 .bar .jump{display:none}
 @media(max-width:1030px){
  .bar ul,.js .bar b{display:none}
- .js .bar .jump{display:block;min-width:0;max-width:100%;height:44px;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:16px;cursor:pointer}
+ .js .bar .jump{display:block;-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;height:44px;padding:0 22px 0 0;border:0;border-radius:0;color:inherit;font:inherit;font-size:16px;cursor:pointer;
+   background:linear-gradient(45deg,transparent 39%,currentColor 40% 63%,transparent 64%) right 8px center/6px 6px no-repeat,
+              linear-gradient(-45deg,transparent 39%,currentColor 40% 63%,transparent 64%) right 3px center/6px 6px no-repeat}
+ @media(forced-colors:active){.js .bar .jump{appearance:auto;padding:0;background:none}}
  .bar .btn{flex-shrink:0;margin-left:auto}.bar .jump option{background:var(--bg);color:var(--fg)}
 }
 @media(max-width:375px){.bar .btn{padding-inline:14px}.bar .jump{letter-spacing:-.02em}}

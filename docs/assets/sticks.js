@@ -4,6 +4,8 @@
 //   start(stage, deck, calm)   stage: the element with data-three and data-model. deck: holds .stick[data-pad=L|R] and .moves li[data-m]
 //   deck.dataset.mode          stick mode 1, 2 (default) or 3, so a guide can switch it while it runs
 //   poster(stage, w, h)        the first frame as a PNG address, for game/site-shots/shoot_sticks.py
+import { afterCanvasResize } from './canvas-resize.js';
+
 const AXES = { 1: ['yaw', 'pit', 'rol', 'thr'], 2: ['yaw', 'thr', 'rol', 'pit'], 3: ['rol', 'pit', 'yaw', 'thr'] }; // left x, left y, right x, right y
 const VIEW = { dist: 1.55, el: 13, fov: 32, aim: -.105 }, HOVER = .36, UNIT = .28; // metres, degrees; UNIT turns the flight sums below into metres
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -70,6 +72,7 @@ export async function loadAircraft(T, stage) {
 async function build(stage, size) {
   const T = await import(stage.dataset.three), {craft, root} = await loadAircraft(T, stage);
   const canvas = document.createElement('canvas'), gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'default', preserveDrawingBuffer: !!size });
+  const copyAfterResize = afterCanvasResize(canvas);
   gl.toneMapping = T.AgXToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.VSMShadowMap; gl.setClearColor(0, 0);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(VIEW.fov, 2, .05, 40);
 
@@ -120,6 +123,7 @@ async function build(stage, size) {
     sun.position.set(-.16, y + 2.6, .1); sun.target.position.set(0, y, 0); sun.shadow.radius = 3 + 22 * y;
     for (const r of spin) r.g.rotation.y += r.dir * dt * 9; // slow turn of a smeared blade: fast rotors look still to a camera
     gl.render(scene, cam);
+    copyAfterResize?.();
   };
   return { T, gl, canvas, d, fit, place, get dirty() { return dirty; }, set dirty(v) { dirty = v; } };
 }

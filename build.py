@@ -71,13 +71,12 @@ def link_assets(body, resolve):
     return body, seen
 
 
-def typeface(body):
-    """Use the website's font as soon as its files are in docs/assets/fonts (same names as in site/layout.py). Until then, Manrope."""
+def typeface(body, layout):
+    """Keep the portable simulator, hosted launch screen and handbook typography in sync."""
     folder = ASSETS / 'fonts'
-    if (folder / 'wix-madefor-display-latin.woff2').is_file():
-        body = body.replace('font-family:Manrope;src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800',
-                            'font-family:"Wix Madefor Display";src:url(fonts/wix-madefor-display-latin.woff2) format("woff2");font-weight:400 800')
-        body = re.sub(r'\bManrope, ?', '"Wix Madefor Display",', body)   # the tokens, and text painted on canvases
+    body = fill(body, '/* shared text faces */', layout.font_faces('fonts/'))
+    if layout.FONT['family'] != 'Manrope':
+        body = re.sub(r'\bManrope, ?', f'"{layout.FONT["family"]}",', body)
     if (folder / 'b612-mono.woff2').is_file():
         body = fill(body, '--key-font:var(--flight-font)', '--key-font:"Trainer Symbols","B612 Mono",monospace')
         body = body.replace('/* Arrows and the star', '@font-face{font-family:"B612 Mono";src:url(fonts/b612-mono.woff2) format("woff2");font-display:swap}\n/* Arrows and the star', 1)
@@ -150,7 +149,7 @@ def main():
     for token, value in [('/* shared launch styles */', text(ASSETS / 'launch.css')), ('/* maneuver styles */', maneuvers.CSS),
                          ('/* maneuver drawings */ {}', json.dumps({k: maneuvers.svg(k) for k in maneuvers.DRAWINGS}))]:
         body = fill(body, token, value)
-    body = typeface(body)
+    body = typeface(body, layout)
     single = offline(body)
     write(ROOT / 'Mavic 3 Flight Trainer.html', single)
     write(ROOT / 'docs' / layout.OFFLINE, single)   # what the website's download links give people

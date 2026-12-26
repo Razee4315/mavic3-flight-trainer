@@ -68,17 +68,23 @@ def download(text, cls='more'):
 # The first family whose files are present is used. To switch, put the files and their licence in docs/assets/fonts/ and rebuild.
 LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD'
 FONTS = [
-    {'family': 'Wix Madefor Display', 'weights': '400 800', 'files': [('wix-madefor-display-latin.woff2', LATIN), ('wix-madefor-display-cyrillic.woff2', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116')],
+    {'family': 'Wix Madefor Display', 'files': [('wix-madefor-display-latin.woff2', '400 800', LATIN), ('wix-madefor-display-cyrillic.woff2', '400 800', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116')],
      'fallback': 'size-adjust:104%;ascent-override:96%;descent-override:24%;line-gap-override:0%'},
-    {'family': 'Manrope', 'weights': '200 800', 'files': [('manrope.woff2', '')], 'fallback': 'size-adjust:103%;ascent-override:103%;descent-override:29%;line-gap-override:0%'},
+    {'family': 'Manrope', 'files': [('manrope-text.woff2', '200 559', ''), ('manrope-display.woff2', '560 800', '')], 'fallback': 'size-adjust:103%;ascent-override:103%;descent-override:29%;line-gap-override:0%'},
 ]
 MONO = ('B612 Mono', 'b612-mono.woff2')
 FOLDER = DOCS / 'assets' / 'fonts'
-FONT = next(f for f in FONTS if all((FOLDER / n).is_file() for n, _ in f['files']))
+FONT = next(f for f in FONTS if all((FOLDER / n).is_file() for n, _, _ in f['files']))
+
+
+def font_faces(folder):
+    """The website, simulator and portable build should agree on the weight ranges."""
+    return ''.join(f'@font-face{{font-family:"{FONT["family"]}";src:url({folder}{name}) format("woff2");font-weight:{weights};font-display:swap{";unicode-range:" + chars if chars else ""}}}'
+                   for name, weights, chars in FONT['files'])
 
 
 def font_css():
-    out = ''.join(f'@font-face{{font-family:"{FONT["family"]}";src:url({BASE}assets/fonts/{n}) format("woff2");font-weight:{FONT["weights"]};font-display:swap{";unicode-range:" + r if r else ""}}}' for n, r in FONT['files'])
+    out = font_faces(f'{BASE}assets/fonts/')
     out += f'@font-face{{font-family:Standby;src:local(Arial);{FONT["fallback"]}}}'
     mono = (FOLDER / MONO[1]).is_file()
     if mono: out += f'@font-face{{font-family:"{MONO[0]}";src:url({BASE}assets/fonts/{MONO[1]}) format("woff2");font-display:swap}}'
@@ -284,7 +290,8 @@ def render(p):
     where = dict(LANGS); alternates = ''.join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{s}">\n' for c, s in [*LANGS, ('x-default', '')]) if p.slug in where.values() else ''
     home = not p.slug; share = media.share(p.image); shot = media.SHOTS[p.image]
     first = css('base') + (css('hero') if home else css('page-first'))
-    font = FONT['files'][1 if p.lang == 'uk' and len(FONT['files']) > 1 else 0][0]
+    preloads = ''.join(f'<link rel="preload" href="{BASE}assets/fonts/{name}" as="font" type="font/woff2" crossorigin>'
+                       for name, _, chars in FONT['files'] if not chars or (chars == LATIN) == (p.lang != 'uk'))
     head = p.head(p) if callable(p.head) else p.head
     return f'''<!doctype html>
 <html lang="{p.lang}">
@@ -294,7 +301,7 @@ def render(p):
 <title>{esc(p.title)}</title>
 <meta name="description" content="{esc(p.desc)}">
 {f'<link rel="canonical" href="{p.url}">' if p.index else '<meta name="robots" content="noindex">'}
-{alternates}{head}<link rel="preload" href="{BASE}assets/fonts/{font}" as="font" type="font/woff2" crossorigin>
+{alternates}{head}{preloads}
 <script>{START}</script>
 <style>{squeeze(font_css() + first)}</style>
 {'' if home else sheet_link() + chr(10)}<meta name="theme-color" content="{'#d9ebfb' if home else '#ffffff'}">

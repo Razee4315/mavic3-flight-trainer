@@ -330,6 +330,7 @@ import * as THREE from 'three';
 const UI_FONT = getComputedStyle(document.documentElement).getPropertyValue('--flight-font').trim();
 await Promise.race([document.fonts.load(`700 16px ${UI_FONT}`), new Promise(done => setTimeout(done, 1500))]).catch(() => {});
 // @include parts/core.js
+// @include ../docs/assets/canvas-resize.js
 // @include parts/render.js
 // @include parts/sky.js
 // @include parts/models.js

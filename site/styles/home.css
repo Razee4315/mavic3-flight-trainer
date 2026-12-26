@@ -120,7 +120,7 @@
 }
 @media(min-width:510px) and (max-height:560px) and (min-aspect-ratio:6/5){
  .sticks{padding-block:32px}.sticks .lede{margin-top:10px;max-width:40em;min-height:0}
- .stick-demo{display:grid;align-items:center;isolation:isolate;margin-top:10px;scroll-margin-top:52px}
+ .stick-demo{display:grid;align-items:center;isolation:isolate;margin-top:10px;scroll-margin-top:68px}
  .stick-demo .stage,.stick-demo .deck{grid-area:1/1;margin:0}
  .stick-demo .stage{width:min(100%,140svh,750px);max-width:none;justify-self:center}
  .stick-demo .stage picture,.stick-demo .stage canvas{aspect-ratio:2}

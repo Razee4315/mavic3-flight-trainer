@@ -58,6 +58,31 @@ const U = {
   s: v => S.units === 'ft' ? v * 2.23694 : v, us: () => S.units === 'ft' ? 'mph' : 'm/s'
 };
 
+// On the Windows port of WebKit, an existing WebGL canvas can become transparent
+// after its drawing buffer changes size. WebGL still draws the right pixels.
+// Only on that port, present the finished image on a 2D layer after the first
+// resize. Keep the original canvas in place for gestures and context recovery.
+export function afterCanvasResize(source) {
+  if (!/^Win/.test(navigator.platform) || navigator.vendor !== 'Apple Computer, Inc.') return null;
+  let width, height, ctx;
+  return () => {
+    if (width === undefined) { width = source.width; height = source.height; return; }
+    if (!ctx) {
+      if (width === source.width && height === source.height) return;
+      const layer = document.createElement('canvas');
+      layer.className = 'canvas-copy';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.style.pointerEvents = 'none';
+      ctx = layer.getContext('2d');
+      if (!ctx) return;
+      source.after(layer);
+    }
+    if (ctx.canvas.width !== source.width) ctx.canvas.width = source.width;
+    if (ctx.canvas.height !== source.height) ctx.canvas.height = source.height;
+    ctx.globalCompositeOperation = 'copy';
+    ctx.drawImage(source, 0, 0);
+  };
+}
 /* ---------- renderer ---------- */
 const glCanvas = $('#gl');
 // The canvas only ever receives finished pictures from PIPE below, so it needs no edge smoothing or stencil of its own.
@@ -8314,7 +8339,8 @@ function capturePhoto(W, H) {
 /* ---------- main loop ---------- */
 let last = performance.now(), radarT = 0;
 const pipEl = $('#pipFrame'), scopeCam = new THREE.PerspectiveCamera(5, 1.6, .3, 9000);
-let menuPoll = 0, nextMenuDraw = 0;
+let menuPoll = 0, nextMenuDraw = 0, presentStill = false;
+const copyAfterResize = afterCanvasResize(glCanvas);
 const menuCam = new THREE.PerspectiveCamera(36,1,.025,9000);
 menuCam.layers.enable(GRASS_LAYER);
 
@@ -8368,14 +8394,25 @@ function drawLaunch() {
 }
 
 function renderMenu(now) {
-  if (document.hidden || $('#menu').hidden || now < nextMenuDraw || APP.panel || $('#training').open) return;
+  if (document.hidden || $('#menu').hidden || APP.panel || $('#training').open) return;
+  if (now < nextMenuDraw) {
+    // WebKit may clear the first composited frame after revealing or resizing the canvas.
+    // Present the saved picture once more, without advancing the scene or starting a loop.
+    if (presentStill) {
+      presentStill = false;
+      PIPE.show(PIPE.hdr, 0, 0, innerWidth, innerHeight);
+      copyAfterResize?.();
+    }
+    return;
+  }
   if ($('#places').open && !DAY.from) return;
   const still = APP.started || stillMenu.matches, opening = !still && (INTRO.t < 4.4 || !!DAY.from), dt = clamp((now - (INTRO.last || now)) / 1000, 0, .1); INTRO.last = now;
   // Full rate while something is happening, then ease off. Slow machines settle at 15 fps.
   if (opening && dt) { INTRO.gaps += dt; INTRO.n++; }
-  nextMenuDraw = still && !DAY.from ? Infinity : opening ? 0 : now + (INTRO.n && INTRO.gaps / INTRO.n > .042 ? 1000/15 : 1000/31);
   const w = innerWidth, h = innerHeight, r = preview.getBoundingClientRect();
   if (!r.width || !r.height) return;
+  presentStill = still && !DAY.from;
+  nextMenuDraw = presentStill ? Infinity : opening ? 0 : now + (INTRO.n && INTRO.gaps / INTRO.n > .042 ? 1000/15 : 1000/31);
   padStakes.visible = APP.started;
   INTRO.sx = .5 - (r.left + .5*r.width) / w;
   INTRO.sy = .5 - (r.top + .5*r.height) / h;
@@ -8409,6 +8446,7 @@ function renderMenu(now) {
   if (APP.started || renderTier === 'low') PIPE.scene(menuCam);
   else drawLaunch();
   PIPE.show(PIPE.hdr, 0, 0, w, h);
+  copyAfterResize?.();
   COURSE.group.visible = guides;
   pointAtPart(r);
   if (!preview.classList.contains('live')) preview.classList.add('live');
@@ -8432,7 +8470,12 @@ function frame(now) {
   adaptQuality(now);
   tick(dt, now / 1000);
 }
+stillMenu.addEventListener('change', () => {
+  nextMenuDraw = 0;
+  if (stillMenu.matches) INTRO.t = Math.max(4.4, INTRO.t);
+});
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) nextMenuDraw = 0;
   if (document.hidden && APP.started && !APP.paused) { toggleMenu(true); updateAudio(0); }
   last = performance.now();
 });
@@ -8561,6 +8604,7 @@ function draw(dt, t) {
     sky.position.copy(pipCam.position);
     PIPE.inset(pipCam, x, y, w, h);
   }
+  copyAfterResize?.();
   updateHUD(dt);
   if (!draw.nextMap || t >= draw.nextMap) { drawNav(); draw.nextMap = t + .045; }
   if (!VIEW.clean) drawOverlay(W, H);

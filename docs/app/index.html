@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
 <style>
-/* Simulator typography and the preflight screen. The offline edition embeds these two fonts. */
-@font-face{font-family:Manrope;src:url(../assets/fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* Simulator typography and the preflight screen. The offline edition embeds the same fonts as the website. */
+@font-face{font-family:"Manrope";src:url(../assets/fonts/manrope-text.woff2) format("woff2");font-weight:200 559;font-display:swap}@font-face{font-family:"Manrope";src:url(../assets/fonts/manrope-display.woff2) format("woff2");font-weight:560 800;font-display:swap}
 /* Arrows and the star, drawn for this project, so key caps look the same on every computer. */
 @font-face{font-family:"Trainer Symbols";src:url(../assets/fonts/trainer-symbols.woff2) format("woff2");unicode-range:U+2190-2193,U+2605}
 :root{
@@ -367,7 +367,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px)}
    One default layout for a desktop window, then four blocks at the end: smaller windows, tablets, phones upright, phones sideways. */
 #app{position:fixed;inset:0;overflow:hidden;background:var(--g-0);user-select:none;-webkit-user-select:none;
   --top:calc(60px + var(--st));--card-w:348px;--dial:148px;--num:26px;--stick:clamp(105px,32vw,142px)}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl,#gl+.canvas-copy{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gl:active{cursor:grabbing}
 #ov,#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #fx{z-index:46}
@@ -645,7 +645,7 @@ input[type=checkbox]:checked::after{transform:translateX(18px)}
 
 /* ---------- what steps aside ---------- */
 #app.menu-open :is(#topbar,#deck,.rail,#gimbalScale,#rcWrap,#keybar,#rcShowFloat,#photoCount,.tstick,#pipFrame,#touchTilt,#count,#speedVig,#pulse,#ov){visibility:hidden}
-#app.camera-only>:not(#gl,.tstick,#modal,#panel,#menu,#cleanHint){visibility:hidden!important}
+#app.camera-only>:not(#gl,.canvas-copy,.tstick,#modal,#panel,#menu,#cleanHint){visibility:hidden!important}
 #app.camera-only .tstick{opacity:0}
 #app.camera-only .tstick:active{opacity:.65}
 #app.camera-only #gl{cursor:pointer}
@@ -1452,7 +1452,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <link rel="modulepreload" href="files/three.3e690ac7d1.js">
-<script type="module" src="files/trainer.4c4f054d0d.js"></script>
+<script type="module" src="files/trainer.651981880c.js"></script>
 
 </body>
 </html>
