@@ -1,4 +1,4 @@
-// Two sticks flying the simulator's own drone model. home.js loads this when the section comes near; the picture in the
+// Two sticks flying the simulator's own drone model. home.js loads this on activation; the picture in the
 // page stays until the first frame is ready, and for good if anything here fails.
 //
 //   start(stage, deck, calm)   stage: the element with data-three and data-model. deck: holds .stick[data-pad=L|R] and .moves li[data-m]
@@ -34,7 +34,7 @@ async function unpack(THREE, file, mats, other) {
   return root;
 }
 
-async function loadAircraft(T, stage) {
+export async function loadAircraft(T, stage) {
   const loader = new T.TextureLoader(), maps = JSON.parse(stage.dataset.maps), mats = {};
   const file = fetch(stage.dataset.model).then(res => {
     if (!res.ok) throw new Error('Model request failed');
@@ -55,11 +55,15 @@ async function loadAircraft(T, stage) {
   const black = new T.MeshStandardMaterial({color: 0x0c1115, roughness: .12});
   const off = new T.MeshStandardMaterial({color: 0x3b403b, roughness: .3});
   const root = await unpack(T, file, mats, k => /coat|window/.test(k) ? lens : /led/.test(k) ? off : black);
-  const craft = new T.Group();
+  // Mirror the whole assembly, as in the simulator. The exported nodes
+  // already carry a 0.001 scale that converts millimetres to metres.
+  const craft = new T.Group(), left = new T.Group();
+  left.scale.x = -1;
+  craft.add(left);
   for (const o of root.children.slice()) {
     if (/_L1|^brand|^(blade|hub)_/.test(o.name)) continue;
     craft.add(o);
-    if (/^(arm|led)_(FR|RR)/.test(o.name)) { const left = o.clone(); left.scale.x = -1; craft.add(left); }
+    if (/^(arm|led)_(FR|RR)/.test(o.name)) left.add(o.clone());
   }
   return {craft, root};
 }

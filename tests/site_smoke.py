@@ -79,6 +79,30 @@ def less_motion(browser, address, errors):
     page.context.close()
 
 
+def check_stick_arms(page):
+    """Each arm must reach the correct motor without losing the model's millimetre scale."""
+    arms = page.locator("#sticks .stage").evaluate("""async stage => {
+        const T = await import(stage.dataset.three);
+        const {loadAircraft} = await import(stage.dataset.script);
+        const {craft} = await loadAircraft(T, stage);
+        const boxes = [];
+        craft.updateMatrixWorld(true);
+        craft.traverse(node => {
+            if (!['arm_FR', 'arm_RR'].includes(node.name)) return;
+            const box = new T.Box3().setFromObject(node, true);
+            boxes.push([node.name, box.min.toArray(), box.max.toArray()]);
+        });
+        return boxes;
+    }""")
+    # Motor centres from the flight model, in metres. Allow for the shaft above the arm.
+    for name, x, z in [("arm_FR", .16278, -.07478), ("arm_RR", .1298, .16772)]:
+        pair = [(lo, hi) for part, lo, hi in arms if part == name]
+        assert len(pair) == 2, arms
+        for side in (-1, 1):
+            assert any(lo[0] <= side * x <= hi[0] and lo[2] <= z <= hi[2]
+                       and .08 < hi[0] - lo[0] < .18 for lo, hi in pair), (name, side, pair)
+
+
 def home_works(browser, address, errors):
     """The preflight viewer, locations, the lesson map, the remote's parts and the keyboard."""
     page = tab(browser, errors, (1440, 900))
@@ -98,8 +122,10 @@ def home_works(browser, address, errors):
     pre.get_by_role("button", name="Replay").click()
     pre.get_by_role("button", name="Pause").click()
     assert pre.locator("video").evaluate("v => v.paused")
+    assert pre.locator("video").evaluate("v => Math.abs(v.playbackRate - 0.65) < 0.001")
     pre.get_by_role("button", name="Play", exact=True).click()
     pre.get_by_role("button", name="Replay").wait_for(timeout=10000)
+    check_stick_arms(page)
     page.get_by_role("group", name="Show a place").get_by_role("button", name="Downtown").click()
     page.wait_for_function("document.querySelector('.place.active').id === 'city'")
     assert page.locator(".picks [aria-pressed=true]").inner_text() == "Downtown"

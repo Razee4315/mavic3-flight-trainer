@@ -135,7 +135,8 @@ loaded.then(wake);
     video = el('video', { muted: true, playsInline: true, preload: 'none', tabIndex: -1 });
     video.setAttribute('aria-hidden', 'true');
     video.src = host.dataset.clip;
-    video.playbackRate = .85;
+    // Keep the same pace on initial load, resume and replay.
+    video.defaultPlaybackRate = video.playbackRate = .65;
     studio.append(video);
     label = el('span');
     transport = el('button', { type: 'button', className: 'transport' });
