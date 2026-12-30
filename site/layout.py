@@ -23,11 +23,13 @@ ICON = {
     'left': line_icon('M20 12H4m6-6-6 6 6 6', width=2.2), 'right': line_icon('M4 12h16m-6-6 6 6-6 6', width=2.2),
 }
 _KEY = {'up': 'up arrow', 'down': 'down arrow', 'left': 'left arrow', 'right': 'right arrow'}
+_KEY_UK = {'up': 'стрілка вгору', 'down': 'стрілка вниз', 'left': 'стрілка ліворуч', 'right': 'стрілка праворуч'}
 
 
-def key(*names):
+def key(*names, lang='en'):
     """Key caps. Arrows are drawn, because few small web fonts carry all four."""
-    return ' '.join(f'<kbd>{ICON[n]}<span class="sr">{_KEY[n]}</span></kbd>' if n in _KEY else f'<kbd>{esc(n)}</kbd>' for n in names)
+    arrows = _KEY_UK if lang == 'uk' else _KEY
+    return ' '.join(f'<kbd>{ICON[n]}<span class="sr">{arrows[n]}</span></kbd>' if n in arrows else f'<kbd>{esc(n)}</kbd>' for n in names)
 
 
 # ---------------------------------------------------------------- addresses
@@ -121,7 +123,7 @@ MAKER = {'@type': 'Organization', 'name': NAME, 'url': SITE + 'about/'}
 
 
 def crumbs_ld(p):
-    trail = [('', 'Home'), *p.parents, (p.slug, p.crumb)]
+    trail = [('', WORDS[p.lang]['home']), *p.parents, (p.slug, p.crumb)]
     return {'@context': LD, '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': n, 'item': SITE + s} for i, (s, n) in enumerate(trail, 1)]}
 
@@ -139,21 +141,25 @@ def faq_ld(qs, lang='en'):
 def app_ld(lessons):
     """The simulator itself. No ratings and no reviews: there are none to report."""
     return {'@context': LD, '@type': 'WebApplication', '@id': SITE + '#app', 'name': NAME, 'url': SITE + 'app/',
-            'description': 'Unofficial free 3D simulator for practising the DJI Mavic 3 and RC-N1 remote. Runs in the browser and offline.',
+            'description': 'Practise Mavic 3 flight and camera controls with a virtual RC-N1 remote. This free, independent simulator works in a browser, online or offline.',
             'applicationCategory': 'GameApplication', 'applicationSubCategory': 'Flight simulator', 'operatingSystem': 'Windows, macOS, Linux, Android, iOS',
             'browserRequirements': 'Requires JavaScript and WebGL 2', 'isAccessibleForFree': True, 'inLanguage': 'en',
-            'featureList': [f'{lessons} guided lessons', 'Alpine airfield, lakeside and downtown', 'Cine, Normal and Sport modes', 'Keyboard, gamepad and touch controls', 'Obstacle sensing and Return to Home'],
-            'downloadUrl': SITE + ('download/' if exists('download/') else OFFLINE), 'screenshot': [SITE + media.url(n, 1280, 'webp')[len(BASE):].split('?')[0] for n in ('place-valley', 'place-lake', 'place-city')],
+            'featureList': [f'{lessons} guided lessons', 'Alpine airfield, Lakeside and Downtown', 'Cine, Normal and Sport modes', 'Keyboard, gamepad and touch controls', 'Obstacle sensing and Return to Home'],
+            'downloadUrl': SITE + OFFLINE, 'screenshot': [SITE + media.url(n, 1280, 'webp')[len(BASE):].split('?')[0] for n in ('place-valley', 'place-lake', 'place-city')],
             'image': SITE + 'assets/img/og.jpg', 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'publisher': MAKER}
 
 
 # ---------------------------------------------------------------- page frame
 WORDS = {  # the frame's own text in each language
-    'en': {'skip': 'Skip to content', 'menu': 'Menu', 'close': 'Close', 'main': 'Main', 'here': 'On this page', 'learn': 'Learn', 'guides': 'Guides', 'project': 'Project', 'home': 'Home', 'fly': 'Start flying', 'play': 'Play in browser', 'trail': 'Breadcrumb',
-           'line': 'Learn the controls and practise flying the Mavic 3 in your browser.', 'unofficial': 'Unofficial. Not affiliated with or endorsed by DJI.', 'other': ('uk/', 'uk', 'Українською')},
-    'uk': {'skip': 'Перейти до вмісту', 'menu': 'Меню', 'close': 'Закрити', 'main': 'Головне меню', 'here': 'На цій сторінці', 'learn': 'Навчання', 'guides': 'Посібники', 'project': 'Проєкт', 'home': 'Головна', 'fly': 'Почати політ', 'play': 'Грати в браузері', 'trail': 'Шлях',
-           'line': 'Вивчайте керування й тренуйтеся літати на Mavic 3 у браузері. Решта сторінок англійською.', 'unofficial': "Неофіційний проєкт. Не пов'язаний з DJI і не схвалений DJI.", 'other': ('', 'en', 'English'),
-           'names': {'lessons/': 'Уроки', 'controls/': 'Керування', 'features/': 'Можливості', 'faq/': 'Запитання', 'about/': 'Про проєкт'}},   # the pages themselves are in English
+    'en': {'skip': 'Skip to content', 'menu': 'Menu', 'close': 'Close', 'main': 'Main', 'here': 'On this page', 'learn': 'Learn', 'guides': 'Guides', 'project': 'Project', 'home': 'Home', 'fly': 'Start flying', 'play': 'Launch simulator', 'trail': 'Breadcrumb',
+           'line': 'Learn the controls and practise flying the Mavic 3 in your browser.', 'unofficial': 'Independent project. DJI does not sponsor or endorse this simulator.', 'other': ('uk/', 'uk', 'Українською')},
+    'uk': {'skip': 'Перейти до вмісту', 'menu': 'Меню', 'close': 'Закрити', 'main': 'Головне меню', 'here': 'На цій сторінці', 'learn': 'Навчання', 'guides': 'Посібники', 'project': 'Проєкт', 'home': 'Головна', 'fly': 'Почати політ', 'play': 'Відкрити симулятор', 'trail': 'Навігаційний шлях',
+           'line': 'Тренуйтеся керувати Mavic 3 у браузері. Симулятор та інші сторінки сайту доступні англійською.', 'unofficial': 'Незалежний проєкт без участі й офіційної підтримки DJI.', 'other': ('', 'en', 'English'),
+           'alt': {'og': 'Mavic 3 завис над полем на тлі альпійських будинків і засніжених гір.'},
+           'names': {'lessons/': 'Уроки', 'controls/': 'Керування', 'features/': 'Можливості', 'faq/': 'Запитання', 'about/': 'Про проєкт',
+                     'guides/': 'Посібники', 'guides/first-drone-flight/': 'Перший політ', 'guides/drone-maneuvers/': 'Маневри',
+                     'guides/mavic-3-flight-modes/': 'Режими польоту Mavic 3', 'guides/cinematic-drone-moves/': 'Прийоми відеозйомки',
+                     'how-it-was-made/': 'Як створювали симулятор', 'download/': 'Завантаження'}},   # the pages themselves are in English
 }
 
 
@@ -193,7 +199,7 @@ def header(p):
 
 
 def finder(p):
-    search, hint, close = ('Пошук', 'Уроки, пульт, посібники…', 'Закрити') if p.lang == 'uk' else ('Search', 'Find a lesson, control or guide', 'Close search')
+    search, hint, close = ('Пошук', 'Пошук англійською', 'Закрити пошук') if p.lang == 'uk' else ('Search', 'Find a lesson, control or guide', 'Close search')
     return (f'<dialog id="finder" aria-label="{search}" data-src="{script("topics.json")}" data-base="{BASE}">'
             f'<div class="find-head">{ICON["search"]}<input autofocus type="search" spellcheck="false" autocomplete="off" aria-label="{search}" placeholder="{hint}">'
             f'<form method="dialog"><button aria-label="{close}">{ICON["close"]}</button></form></div>'
@@ -213,12 +219,12 @@ def search_index():
         ('controls/#sticks', 'Try the sticks', 'Controls', 'touch practice move pitch yaw roll throttle steer'),
         ('app/#fly=race', 'Time trial', 'Simulator', 'race game gates against clock challenge'),
         ('features/#not-modelled', 'Simulator limits', 'Features', 'differences real drone'),
-        ('how-it-was-made/', 'How we made it', 'Project', 'behind the scenes build making blender model parts texture mesh wireframe drone'),
+        ('how-it-was-made/', 'How it was made', 'Project', 'behind the scenes build making blender model parts texture mesh wireframe drone'),
         ('#inside', 'Take the model apart', 'Project', 'assembly how made hinges motor gimbal parts exploded'),
         ('faq/#devices', 'Check my device', 'FAQ', 'requirements support webgl mobile browser compatible phone slow graphics'),
-        ('app/#fly=coach', 'Start a guided flight', 'Simulator', 'coach beginner new learn tutorial how fly'),
+        ('app/#fly=coach', 'Start guided flight', 'Simulator', 'coach beginner new learn tutorial how fly'),
     ]
-    taken = {e[0] for e in entries} | {'download/'}
+    taken = {e[0] for e in entries}
     for q in pages.PAGES.values():
         if not q.index or q.slug in taken: continue
         group = 'Guide' if q.group == 'guides' and q.slug != 'guides/' else 'Page'
@@ -261,10 +267,10 @@ def footer(p):
         return f'<div class="foot-links"><h2>{title}</h2><ul id="foot-{group}">{items}</ul></div>'
 
     # Keep a short set of direct actions here. The full catalogue belongs on the Guides page.
-    learn = column('learn', 'Тренажер' if uk else 'Simulator', [
+    learn = column('learn', 'Симулятор' if uk else 'Simulator', [
         item('lessons/'), item('controls/'), item('features/'),
         button('Вільний політ' if uk else 'Free flight', app(fly='free', place='valley'), 'quick-flight'),
-        button('На час' if uk else 'Time trial', app(fly='race'), 'quick-flight'),
+        button('Політ на час' if uk else 'Time trial', app(fly='race'), 'quick-flight'),
     ])
     guides = column('guides', w['guides'], [
         item('guides/first-drone-flight/'), item('guides/drone-maneuvers/'),
@@ -317,6 +323,7 @@ def render(p):
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<" + chr(92) + "/")}</script>\n' for x in schema)
     where = dict(LANGS); alternates = ''.join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{s}">\n' for c, s in [*LANGS, ('x-default', '')]) if p.slug in where.values() else ''
     home = not p.slug; share = media.share(p.image); shot = media.SHOTS[p.image]
+    share_alt = WORDS[p.lang].get('alt', {}).get(p.image, shot.alt)
     first = css('base') + (css('hero') if home else css('page-first'))
     preloads = ''.join(f'<link rel="preload" href="{BASE}assets/fonts/{name}" as="font" type="font/woff2" crossorigin>'
                        for name, _, chars in FONT['files'] if not chars or (chars == LATIN) == (p.lang != 'uk'))
@@ -336,16 +343,19 @@ def render(p):
 <link rel="icon" type="image/svg+xml" href="{script("logo.svg")}">
 <meta property="og:type" content="{'article' if p.group == 'guides' else 'website'}">
 <meta property="og:site_name" content="{NAME}">
-<meta property="og:locale" content="{'uk_UA' if p.lang == 'uk' else 'en_US'}">
+<meta property="og:locale" content="{'uk_UA' if p.lang == 'uk' else 'en_GB'}">
 <meta property="og:title" content="{esc(p.title)}">
 <meta property="og:description" content="{esc(p.desc)}">
 <meta property="og:url" content="{p.url}">
 <meta property="og:image" content="{share}">
 <meta property="og:image:width" content="{shot.w}">
 <meta property="og:image:height" content="{shot.h}">
-<meta property="og:image:alt" content="{esc(shot.alt)}">
+<meta property="og:image:alt" content="{esc(share_alt)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(p.title)}">
+<meta name="twitter:description" content="{esc(p.desc)}">
 <meta name="twitter:image" content="{share}">
+<meta name="twitter:image:alt" content="{esc(share_alt)}">
 {ld}</head>
 <body class="{'home' if home else 'inner'}{' ' + p.theme if p.theme else ''}" data-page="{p.slug.strip('/').split('/')[-1]}">
 <a class="skip" href="#main">{WORDS[p.lang]['skip']}</a>
@@ -377,7 +387,7 @@ def render_art(name, first=True):
             f'{"fetchpriority=high" if first else "loading=lazy"} decoding="async">')
 
 
-def intro(h1, answer, actions='', shot=None):
+def intro(h1, answer, actions='', shot=None, *, alt=None):
     primary = f'<div class="acts">{actions}</div>' if actions else ''
     lead = f'<h1>{h1}</h1><p class="lede">{answer}</p>{primary}'
     if not shot:
@@ -386,7 +396,7 @@ def intro(h1, answer, actions='', shot=None):
         art = render_art(shot)
         style = ' detail' if shot in ('airframe-optics','airframe-detail','airframe-rotor') else ' cut'
     else:
-        art = media.picture(shot, '(min-width: 1550px) 720px, (min-width: 901px) 48vw, 92vw', first=True)
+        art = media.picture(shot, '(min-width: 1550px) 720px, (min-width: 901px) 48vw, 92vw', first=True, alt=alt)
         style = ' cut' if media.SHOTS[shot].alpha else ''
     return (f'<div class="wrap opener"><div class="lead">{lead}</div>'
             f'<figure class="lead-shot{style}" data-art="{shot}">{art}</figure></div>')

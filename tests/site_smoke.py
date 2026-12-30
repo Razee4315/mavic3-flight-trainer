@@ -170,9 +170,9 @@ def home_works(browser, address, errors):
     assert "city" in page.locator(".place.active a").get_attribute("href")
     page.locator(".units").get_by_role("button", name="Advanced").click()
     page.locator(".book li a").nth(8).focus()
-    assert page.locator(".log .side figcaption").inner_text().startswith("Seven gates")
+    assert page.locator(".log .side figcaption").inner_text().startswith("Seven rings")
     page.get_by_role("button", name="Gimbal wheel").click()
-    assert page.get_by_text("Tilts the camera.").is_visible() and not page.get_by_text("Up, down and turn.").is_visible()
+    assert page.get_by_text("Tilts the camera.").is_visible() and not page.get_by_text("Climb, descend and turn.").is_visible()
     page.goto(address)
     page.keyboard.press("Tab")
     assert page.evaluate("document.activeElement.className") == "skip"
@@ -198,7 +198,7 @@ def navigation(browser, address, errors):
     page.set_default_timeout(16000)
     page.goto(address)
     assert page.locator(".hero .btn").get_attribute("href") == pages.BASE + "app/"
-    assert page.locator(".top .utilities .launch").inner_text() == "Play in browser"
+    assert page.locator(".top .utilities .launch").inner_text() == "Launch simulator"
     assert page.locator(".top .utilities .launch").get_attribute("href") == pages.BASE + "app/"
     assert page.locator(".hero .peek,.hero [href='#inside'],.home a[href$='/download/']").count() == 0
     assert "I wanted to learn how to fly a drone" in page.locator("#inside").inner_text()
@@ -472,7 +472,7 @@ def hosted_app(browser, address, errors):
     # again should reload that exact link with the real scripts and assets.
     page.route("**/files/trainer.*.js", lambda route: route.fulfill(content_type="application/javascript", body=""), times=1)
     page.goto(address + "app/?debug#lesson=2")
-    assert page.locator("#launchTitle").text_content() == "First takeoff and steady hover"
+    assert page.locator("#launchTitle").text_content() == "Take off and hover"
     assert not page.locator("#btnStart").is_visible()
     page.locator("#bootStatus button").click()
     page.wait_for_function("window.__T && __T.L.cur && __T.L.cur.id === 'hover'")

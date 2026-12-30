@@ -6,7 +6,7 @@ const APP = {
   startCSCAssist() {
     initAudio();
     if (D.crashed) return;
-    if (D.airborne) { toast('That starts and stops the motors on the ground only', 'warn'); return; }
+    if (D.airborne) { toast('This motor control only works on the ground', 'warn'); return; }
     if (D.locked) { toast('Motors are locked in this lesson', 'warn'); return; }
     CSC_ASSIST.active = true; CSC_ASSIST.t = 0; CSC_ASSIST.fired = false;
   },
@@ -204,7 +204,7 @@ const UI = {
     const e = $('#modeCard');
     clearTimeout(UI.mt);
     e.hidden = false;
-    e.innerHTML = `<b>${MODES[m].name}</b> ${Math.round(U.s(MODES[m].vmax))} ${U.us()}  ·  ${m === 'S' || S.avoid === 'off' ? 'Sensors off' : 'Sensors on'}`;
+    e.innerHTML = `<b>${MODES[m].name}</b> ${Math.round(U.s(MODES[m].vmax))} ${U.us()}  ·  ${avoidOn() ? 'Sensors on' : 'Sensors off'}`;
     UI.mt = setTimeout(() => e.hidden = true, 1800);
   },
   stars: n => `<div class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}" style="--i:${i}">${icon('star')}</span>`).join('')}</div>`,
@@ -260,18 +260,18 @@ function startRec() {
     recorder.onerror = () => { session.failed = true; if (recording === session) stopRec(); };
     recorder.onstop = () => {
       if (recording === session) stopRec();
-      if (session.failed || !session.chunks.length) return toast('Could not save that clip. Close other busy tabs or lower Graphics in Settings, then try again.', 'warn', 4200);
+      if (session.failed || !session.chunks.length) return toast('Couldn’t save the clip. Close other tabs or lower the graphics quality in Settings and try again.', 'warn', 4200);
       const type = session.chunks[0].type || recorder.mimeType;
       const blob = new Blob(session.chunks, { type });
-      if (blob.size < 32) return toast('Clip too short to save');
+      if (blob.size < 32) return toast('Clip too short to save. Try recording for longer.', 'warn');
       saveMedia(clips, blob, type.includes('mp4') ? 'mp4' : 'webm', 5);
-      toast(`Clip saved (${fmtT(session.duration)})`, 'ok');
+      toast(`Clip added to Gallery (${fmtT(session.duration)})`, 'ok');
     };
     recorder.start(1000);
     recording = session; D.rec = true; D.recT = 0;
   } catch {
     stream?.getTracks().forEach(track => track.stop());
-    return toast('Could not start the recording');
+    return toast('Couldn’t start recording. Try again.', 'warn');
   }
   sfx.beep(1000);
 }
@@ -300,19 +300,22 @@ function setZoom(z) {
     b.classList.toggle('on', +b.dataset.z === z);
     b.setAttribute('aria-pressed', +b.dataset.z === z);
   }
-  if (VIEW.mode !== 'fpv' && !D.locked) toast(`${z}× zoom · ${z >= 7 ? 'Tele' : 'Wide'} lens`, '', 1400);
+  if (VIEW.mode !== 'fpv' && !D.locked) toast(`${z}× zoom · ${z >= 7 ? 'Telephoto' : 'Wide'} lens`, '', 1400);
 }
 function pausePress() {
   if (L.cur) L.st.paused = true;
-  if (D.lowBatT > 0 || D.rthPrompt) APP.cancelRth();
+  const countdown = D.lowBatT > 0 || D.rthPrompt, automatic = D.auto?.type;
+  if (countdown) APP.cancelRth();
   if (!D.gps) {
-    if (D.auto && D.auto.type !== 'force') endAuto();
-    toast('No GPS. Tap against the drift to slow down.', 'warn');
+    if (automatic && automatic !== 'force') endAuto();
+    if (automatic === 'force') toast('Battery critically low. Landing continues.', 'crit');
+    else toast('No GPS. Steer gently against the drift to slow down.', 'warn');
     return;
   }
-  if (D.auto && D.auto.type !== 'force') endAuto(D.auto.type === 'rth' ? 'Return cancelled, hovering' : 'Cancelled, hovering');
-  if (D.airborne) { D.pauseT = 2.5; D.pauseAge = 0; D.pauseNeutral = false; D.hold = null; D.altHold = null; toast('Braking to a hover'); }
-  else toast(touchSticksOn() ? 'In the air, this brakes and hovers' : 'In the air, Space brakes and hovers. Hold H to return home.');
+  if (automatic && automatic !== 'force') endAuto({ rth: 'Return cancelled', land: 'Landing cancelled', takeoff: 'Take-off cancelled' }[automatic]);
+  if (D.airborne) { D.pauseT = 2.5; D.pauseAge = 0; D.pauseNeutral = false; D.hold = null; D.altHold = null; }
+  if (automatic === 'force') toast('Battery critically low. Landing continues.', 'crit');
+  else if (!automatic && !countdown) toast(D.airborne ? 'Braking to a hover' : 'Use this in flight to brake and hover.');
   sfx.beep(700);
 }
 const HOLD = { rth: { t: 0, on: false, fired: false, btn: '#btnRth' }, to: { t: 0, on: false, fired: false, btn: '#btnTakeoff' } };
@@ -343,9 +346,10 @@ function holdEnd(k, source = 'remote') {
   // Even if the GPU stalled across the one-second mark, honour the real hold.
   if (holdAge(H) >= 1) fireHold(H);
   if (!H.fired && !APP.paused && !D.crashed) {
-    if (k === 'rth' && source === 'button' && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? 'Hold Return for 1 second' : 'Take off before returning home');
+    if (k === 'rth' && source === 'button' && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? `Hold ${$('#rthLbl').textContent} for 1 second` : 'Take off before returning home');
     else if (k === 'rth') pausePress();
-    else toast(D.airborne ? 'Hold Land for 1 second' : 'Hold Takeoff for 1 second');
+    else if (source === 'button') toast(D.airborne ? 'Hold for 1 second to land' : 'Hold for 1 second to take off');
+    else toast(`Hold ${source === 'gamepad' ? 'Start' : 'T'} for 1 second to ${D.airborne ? 'land' : 'take off'}`);
   }
   holdCancel(k);
 }

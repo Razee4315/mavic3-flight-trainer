@@ -14,55 +14,56 @@ def groups():
     mb = offline_size(); own = 'rc-n1-simulator/'
     return [
         ('start', 'Getting started', [
-            ("I've never flown a drone. Where do I start?", f'Choose {A(app(fly="coach"), "Start guided flight")} to take off with the coach. You’ll learn to hover, fly through a ring and come home. After that, go on with {A(app(lesson=1), "lesson 1")}.'),
-            ('Is it free?', 'Yes. There is nothing to pay and no account to make. The source is on GitHub.'),
-            ('The drone will not take off. What is wrong?', 'Most likely the button was not held long enough. Hold T, or the Takeoff button on the screen, for a full second. In lesson 1 the motors are locked on purpose, because that lesson is only about the remote.'),
-            ('Left and right feel swapped. Is that a mistake?', f'No. When the drone faces you, its left is your right. It is the same outdoors. If you lose track, let go of the sticks and the drone stops. {A(app(lesson=7), "Lesson 7")} is there to get you used to it.'),
-            ('In which language is it?', 'The simulator is in English. There is an introduction ' + f'<a href="{BASE}uk/" hreflang="uk" lang="uk">українською</a>' + ', in Ukrainian.'),
+            ('I’ve never flown a drone. Where should I start?', f'Choose {A(app(fly="coach"), "Start guided flight")} to practise taking off, hovering, flying through a ring and landing. To try the remote with the motors locked, open {A(app(lesson=1), "lesson 1")}.'),
+            ('Is it free?', f'Yes. All {COUNT} lessons and flight modes are free. You can start in your browser without an account or an installation.'),
+            ('The drone won’t take off. What should I check?', 'In lesson 1 the motors stay locked while you practise with the remote. In guided flight, hold T or the <strong>Take off</strong> button for a full second. In lesson 2, follow the instructions for starting the motors manually.'),
+            ('Why do left and right feel reversed?', f'When the drone faces you, its left is your right. With GPS, release the sticks to brake and hover while you check which way the nose points. {A(app(lesson=7), "Practise this in lesson 7")}.'),
+            ('Which languages are available?', f'The simulator and lessons are in English. You can also read {A(href("uk/"), "an introduction in Ukrainian")}.'),
         ]),
-        ('devices', 'What it runs on', [
-            ('What does my computer need?', 'A browser that was updated in the last three years, on Windows, Mac or Linux. In numbers: Chrome or Edge 89, Firefox 113, Safari 16.4, or anything newer. It also needs WebGL 2, which is how a browser draws 3D graphics. Our automatic tests run in Chrome.'),
-            ('Does it work on a phone or tablet?', 'Yes. Two sticks appear on the screen, one for each thumb. An iPhone or iPad needs iOS 16.4 or later.'),
-            ('Does it work on a Chromebook?', 'It should. A Chromebook runs Chrome, and the simulator needs nothing else. We have not measured how smoothly it runs on one, so try it, and set Graphics to Low in Settings if it stutters.'),
-            ('It is slow. What can I do?', 'Open Settings and set Graphics to Low. Close other tabs, and check that hardware acceleration is switched on in the browser.'),
-            ('Is there an app for it in the App Store or on Google Play?', 'No. It is a web page. If you see an app with this name in a store, it is not ours.'),
+        ('devices', 'Devices and browsers', [
+            ('What does my computer need?', 'Use an up-to-date browser with JavaScript and WebGL 2 enabled. The device check above tests your browser’s graphics support.'),
+            ('Can I fly on a phone or tablet?', 'Yes, if your browser supports WebGL 2. Open the online simulator and use the two on-screen sticks. Hold <strong>Take off</strong> for one second to start a guided flight.'),
+            ('Can I use a Chromebook?', 'Try the device check above, then launch the simulator in Chrome. If the scene stutters, choose Low under Graphics in Settings.'),
+            ('Why is the simulator running slowly?', 'Open Settings and set Graphics to Low. Close other busy tabs and check that hardware acceleration is enabled in your browser.'),
+            ('Is there a mobile app?', 'Mavic 3 Flight Trainer runs in your browser. There’s no separate app to install from the App Store or Google Play.'),
         ]),
-        ('controllers', 'Keyboard, gamepad, remote', [
-            ('Do I need a controller?', f'No. Every control has a key, and you can also drag the sticks with a mouse. {A(href("controls/#keyboard"), "See all the keys")}.'),
-            ('Which gamepads work?', 'Xbox and PlayStation gamepads work at once. Connect one and press any button, because the browser shows a gamepad to a page only after you have touched it.'),
-            ('Can I use an RC transmitter?', 'Yes, if it has a USB joystick mode. Switch it to that mode, connect it, then open Controls in the simulator and pick which axis belongs to which stick.'),
-            ('Can I use my own DJI RC-N1?', 'Not by plugging it in. A computer does not see the RC-N1 as a gamepad.' + (f' {A(href(own), "Here is what you can do instead")}.' if exists(own) else ' Practise with the 3D copy of it on the screen instead: the buttons sit in the same places.')),
-            ('Which stick mode should I use?', 'Mode 2, which is already set. The left stick climbs and turns, the right stick flies forward, back and sideways. It is also how DJI delivers its remotes. You can change to Mode 1 or Mode 3 in Settings.'),
+        ('controllers', 'Keyboard, gamepads and remotes', [
+            ('Do I need a controller?', f'No. Use W, A, S and D for the left stick and the arrow keys for the right. You can also drag the sticks with a mouse. {A(href("controls/#keyboard"), "See the keyboard shortcuts")}.'),
+            ('Which gamepads work?', 'Connect an Xbox, PlayStation or other compatible gamepad and press a button while the simulator is open. If your browser recognises it, open Controls to check the stick assignments. Support varies by device and browser.'),
+            ('Can I use an RC transmitter?', 'If the transmitter supports USB joystick mode, select that mode and connect it. Press a button, then open Controls in the simulator to match the axes to the sticks.'),
+            ('Can I use my own DJI RC-N1?', 'The RC-N1 does not act as a standard USB gamepad when plugged into a computer.' + (f' {A(href(own), "See the RC-N1 connection options")}.' if exists(own) else ' You can practise on the 3D remote in the simulator.')),
+            ('Which stick mode should I choose?', 'Start with Mode 2, the default. Use the left stick to climb, descend and turn. Use the right stick to fly forwards, backwards and sideways. If you already fly in Mode 1 or Mode 3, select that layout in Settings.'),
         ]),
-        ('offline', 'Offline, schools and privacy', [
-            ('Can I use it without internet?', f'Yes. The whole simulator is also one HTML file of about {mb}. Save it, open it in a browser, and it works without a connection. {download("Download it", "")}.'),
-            ('Can I use it in a classroom?', 'Yes. There is nothing to install and no account, so a class can open the link, or you can hand out the offline file. Progress is kept in the browser, so two people who share a computer login also share their stars.'),
-            ('Where is my progress saved?', 'In your browser, on your device. It does not move to another browser or another device, and it is gone if you clear the data of this site.'),
-            ('What do you collect about me?', f'Nothing. The simulator has no account, no advertising and no tracking script, and your flights stay on your device. The website is hosted by GitHub, which {A(GITHUB_PAGES, "logs the IP address of visitors")} for security.'),
+        ('offline', 'Downloads, progress and privacy', [
+            ('Can I fly offline?', f'Yes. {download("Download the simulator", "")} and save the HTML file (about {mb}). Open it in a browser with WebGL 2 support whenever you want to fly offline.'),
+            ('Can I use the trainer in a classroom?', 'Yes. Students can open the website or use the offline file. If they share a browser profile, they may also share lesson progress.'),
+            ('Where is my progress saved?', 'The trainer saves your settings, stars and best times in this browser when local storage is available. The website and the offline file keep separate records. Clearing site data removes your progress.'),
+            ('Where are my photos and videos?', 'Open Gallery in the simulator menu. Download the photos and clips you want to keep before reloading or closing the tab. Video recording depends on browser support.'),
+            ('What data does the site collect?', f'The simulator has no account system or advertising trackers. Flight progress stays in your browser. The website runs on GitHub Pages, which {A(GITHUB_PAGES, "logs visitors’ IP addresses")} for security.'),
         ]),
-        ('real', 'How close to the real drone', [
-            ('How realistic is it?', f"Speed, lean, braking distance, wind limit and sensor range follow the figures DJI publishes for the Mavic 3. The air and the weather are simpler than outdoors. {A(href('features/'), 'We measured it against the manual')}, and listed what is missing."),
-            ('Will it make me ready for a real flight?', "It trains your hands and your sense of direction. You still need the manual, your country's rules, and practice in a wide open place with light wind."),
-            ('Is it an FPV simulator?', 'No. It behaves like a camera drone with GPS: let go of the sticks, and it stops and hovers. An FPV drone in manual mode keeps going.'),
-            ('Does it help with other DJI drones?', 'The stick work does, because the sticks do the same job on any camera drone flown in Mode 2. The speeds, sensors and camera are those of the Mavic 3.'),
+        ('real', 'How the simulator compares with a real drone', [
+            ('How realistic is the trainer?', f'You can practise stick movements, flight modes, camera controls and Return to Home. The trainer simplifies wind, battery use, obstacle sensing and automatic flight. {A(href("features/#figures"), "Compare the flight figures")} or {A(href("features/#not-modelled"), "see the simulator’s limits")}.'),
+            ('Can it replace hands-on practice?', 'No. Use the trainer to learn the controls and rehearse manoeuvres. Before flying a real drone, read the manual for your aircraft and check the rules where you plan to fly.'),
+            ('Is it an FPV simulator?', 'The Drone camera view shows what the camera sees. Flight behaves like a GPS camera drone. With GPS, releasing the sticks makes the drone brake and hover. In the ATTI lesson, the drone can still drift.'),
+            ('Will these lessons help me fly other drones?', 'The stick movements carry over to other camera drones using the same layout. Check the manual for your aircraft before relying on its speed limits, sensors or automatic flight modes.'),
         ]),
         ('project', 'About the project', [
-            ('Is this made by DJI?', f'No. I built this simulator to learn how to fly a drone. DJI has no affiliation with it. {A(href("about/"), "Who made it and why")}.'),
-            ('I found a mistake. Where do I tell you?', f'Open an issue on {A(REPO + "/issues", "GitHub")}. Say what you did, which browser you used, and what happened.'),
+            ('Is this an official DJI product?', f'No. Mavic 3 Flight Trainer is independent. DJI does not sponsor or endorse it. {A(href("about/"), "Read the project story")}.'),
+            ('How can I report a problem?', f'Open an issue on {A(REPO + "/issues", "GitHub")}. Include the page or lesson, your browser, what you tried and what happened.'),
         ]),
     ]
 
 
 CHECK = '''<div class="check"><h3>Will it run on this device?</h3><ul>
-<li data-row="gl"><b>3D graphics</b><span>This check needs JavaScript, and so does the simulator.</span></li>
-<li data-row="hands"><b>You can fly with</b><span>Keyboard, mouse, gamepad or touch.</span></li>
+<li data-row="gl"><b>3D graphics</b><span>Enable JavaScript to check WebGL 2 support.</span></li>
+<li data-row="hands"><b>Controls</b><span>Keyboard, mouse, gamepad or touch.</span></li>
 <li data-row="pad"><b>Gamepad</b><span>Connect one and press a button on it.</span></li>
-<li data-row="keep"><b>Saving progress</b><span>In this browser.</span></li></ul><p class="small">The check runs on your device. Nothing is sent.</p></div>'''
+<li data-row="keep"><b>Saving progress</b><span>Depends on browser storage.</span></li></ul><p class="small">This check runs on your device. The results stay in your browser.</p></div>'''
 
 
-@page('faq/', 'Mavic 3 Simulator FAQ: Phones, Gamepads, Offline',
-      'Short answers about the free Mavic 3 simulator: what it runs on, which controllers work, how to use it offline and how close it is to the real drone.',
-      crumb='FAQ', group='project', nav='FAQ', order=40, updated='2026-12-26', teaser='What it runs on, which controllers work, offline use and privacy.',
+@page('faq/', 'Frequently Asked Questions | Mavic 3 Flight Trainer',
+      'Find out how to start flying, connect a controller, check your device, fly offline and save your lesson progress, photos and videos.',
+      crumb='FAQ', group='project', nav='FAQ', order=40, updated='2026-12-30', teaser='Device checks, controllers, offline flights and privacy.',
       schema=lambda p: [faq_ld([q for *_, qs in groups() for q in qs])])
 def faq(p):
     parts = groups()
@@ -77,47 +78,48 @@ def faq(p):
 
 CHECKED = [  # what we took from the manual, printed page
     ('Speeds, lean, climb, wind limit, flight time, battery', '77 and 79'), ('Stopping distance and flight modes', '14'), ('Return to Home and its 5 m and 50 m rules', '16 to 19'), ('Sensor ranges and what the sensors miss', '21 and 22'),
-    ('RC-N1 buttons and stick modes', '11, 12 and 57 to 60'), ('Take-off to 1.2 m, starting and stopping the motors', '74 and 75')]
+    ('RC-N1 buttons and stick modes', '11, 12 and 57 to 60'), ('Automatic takeoff, starting and stopping the motors', '74 and 75')]
 CHANGES = [  # date, what changed. From the project's history on GitHub.
+    ('2026-12-30', 'Clearer instructions for each lesson, updated flight guides and control labels that match the action available in flight.'),
     ('2026-12-26', 'A slower guided flight with live stick cues, a clear view through the drone camera and a hands-on practice area on the homepage.'),
     ('2026-12-24', 'Gamepads work in the menus, tablets have their own layout, and saved progress survives a second open tab.'),
     ('2026-12-23', 'Downtown and the lakeside, three city lessons, and a drone that leans, coasts and brakes with weight.'),
     ('2026-12-12', 'New alpine scenery, controls for phones, and the offline file.'),
     ('2026-12-08', 'New flight physics, a closer copy of the RC-N1, and the display in plain words.'),
-    ('2026-10-19', 'First version: the airfield, the RC-N1 and 13 lessons.')]
+    ('2026-10-19', 'The first version included the airfield, the RC-N1 and 13 lessons.')]
 
 
 @page('about/', 'Why I Built Mavic 3 Flight Trainer',
       'I wanted to learn how to fly a drone, so I built this free Mavic 3 simulator to practise. See how the controls and flight speeds were tested.',
-      crumb='About', group='project', order=60, updated='2026-12-26', teaser='Why it exists, how the figures were checked, and what changed when.', image='og-about')
+      crumb='About', group='project', order=60, updated='2026-12-30', teaser='Why I built the trainer, how it was tested and what’s changed.', image='og-about')
 def about(p):
     log = ''.join(f'<li>{day(d)}<span>{t}</span></li>' for d, t in CHANGES)
     return (intro('Why I built it', 'I wanted to learn how to fly a drone, so I built this simulator to practise.',
-                  link('how-it-was-made/', 'How we made it', 'btn') + link('lessons/', 'Explore lessons'), 'airframe-optics')
+                  link('how-it-was-made/', 'How it was made', 'btn') + link('lessons/', 'Explore lessons'), 'airframe-optics')
             + f'''<div class="wrap doc"><div class="prose">
 <h2 id="why">Getting a feel for the sticks</h2>
-<p>Try moving the right stick to the left. Now turn the drone around until it faces you and try again. The same movement sends it the other way across your screen.</p>
-<p>That’s the kind of thing I wanted to practise. You can take your time, make a mistake and try again. If you’re just getting started, {A(href('lessons/'), 'the first lesson')} lets you try the controls with the motors locked.</p>
+<p>Stand behind the drone in Pilot view and move the right stick to the left in Mode 2. Now turn the drone to face you and try again. The same movement sends it the other way across your screen.</p>
+<p>That’s the kind of thing I wanted to practise. You can take your time, make a mistake and try again. If you’re just getting started, {A(app(lesson=1), 'the first lesson')} lets you try the controls with the motors locked.</p>
 <h2 id="checked">How the figures were checked</h2>
-<p>They come from the DJI Mavic 3 User Manual, version 2.3 of June 2024. This is where to find them.</p>
+<p>I used the June 2024 edition of the DJI Mavic 3 User Manual (v2.3) as a reference. The table lists the printed page numbers.</p>
 {table(('What', 'Printed page'), CHECKED, label='Where each figure is in the manual')}
-<p>The simulator was then flown with the same settings to measure its response. {A(href('features/#figures'), 'Both columns are on the Features page')}, with {A(href('features/#not-modelled'), 'the list of what is missing')}.</p>
+<p>I checked the simulator’s response in test flights. You can {A(href('features/#figures'), 'compare the figures')} and see {A(href('features/#not-modelled'), 'which features the trainer leaves out')}.</p>
 <h2 id="made-of">Where the images come from</h2>
 <p>The aircraft and controller are renders of the simulator’s 3D models. The homepage shows the aircraft against an AI-generated mountain landscape. The flight previews show the simulator itself.</p>
-<p>In the simulator, the skies and most surfaces are photographs that {A('https://polyhaven.com/license', 'Poly Haven')} gives away freely. A few textures, such as the grass and the distant mountains, were made with an image generator and then corrected. The 3D engine is {A('https://threejs.org/', 'Three.js')}, and the typeface is {A('https://github.com/googlefonts/manrope', 'Manrope')}.</p>
+<p>In the simulator, the skies and most surfaces are based on photographs from {A('https://polyhaven.com/license', 'Poly Haven')}. A few textures, such as the grass and the distant mountains, were made with an image generator and then corrected. The 3D engine is {A('https://threejs.org/', 'Three.js')}, and the typeface is {A('https://github.com/googlefonts/manrope', 'Manrope')}.</p>
 {link('how-it-was-made/', 'How the drone and the remote were made')}
 <h2 id="not-claimed">Limits of the simulator</h2>
-<ul><li>This is not a DJI product, and DJI has not approved it.</li><li>It is not a certified training device, and it gives no certificate.</li><li>Flying well here does not mean you may fly outside. That depends on your country's rules.</li></ul>
+<p>This independent simulator simplifies real flight. It provides practice only and does not issue a pilot certificate. Before flying outdoors, read the manual for your aircraft and check the rules where you intend to fly.</p>
 <h2 id="changes">What changed, and when</h2>
 <ul class="log-list">{log}</ul>
-<h2 id="contact">Tell us what is wrong</h2>
+<h2 id="contact">Report a problem</h2>
 <p>If something is wrong or unclear, open an issue on {A(REPO + '/issues', 'GitHub')}. The source of the simulator and of this website is there too.</p>
 </div></div>''' + sources(p, [manual('11 to 22, 57 to 60, 74, 75, 77 and 79'), ("DJI's download page for the Mavic 3", MANUAL_PAGE)], ('features/', 'lessons/', 'how-it-was-made/', 'faq/')))
 
 
-@page('404.html', 'Page not found | Mavic 3 Flight Trainer', 'This page does not exist.', index=False, order=99)
+@page('404.html', 'Page not found | Mavic 3 Flight Trainer', 'Return to the Mavic 3 Flight Trainer home page or find a lesson.', index=False, order=99)
 def not_found(p):
     return (f'<div class="wrap opener missing"><div class="lead"><p class="error-code">404</p><h1>Page not found</h1>'
-            f'<p class="lede">This link may have changed. Go back to the trainer or find the lesson you were looking for.</p>'
+            f'<p class="lede">The link may be out of date. Check the address or choose one of the links below.</p>'
             f'<div class="acts">{button("Back to home", BASE)}{link("lessons/", "Find a lesson")}</div></div>'
             f'<figure class="lead-shot detail">{render_art("airframe-rotor")}</figure></div>')

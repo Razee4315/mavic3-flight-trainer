@@ -77,9 +77,9 @@ function graphicsLost() {
   APP.lost = true; APP.paused = true;
   const media = APP.photos.length + clips.length;
   showModal({
-    eyebrow: 'Flight paused', title: 'The graphics card stopped responding',
-    body: `<p>The browser lost its connection to the graphics card, often after sleep or a driver update. Reload with lighter graphics to keep flying.${media ? ' Download anything you want from the gallery first.' : ''}</p>`,
-    buttons: [{ label: 'Reload on Low', cls: 'primary', fn: () => { S.quality = 'low'; saveS(); location.reload(); } }, ...(media ? [{ label: 'Open gallery', fn: () => openPanel('photos') }] : [])]
+    eyebrow: 'Flight paused', title: 'The 3D view stopped working',
+    body: `<p>${media ? 'Reloading clears the gallery. Download any photos or clips you want to keep, then reload the trainer with graphics set to Low.' : 'Reload the trainer with graphics set to Low.'}</p>`,
+    buttons: [{ label: 'Reload with low graphics', cls: 'primary', fn: () => { S.quality = 'low'; saveS(); location.reload(); } }, ...(media ? [{ label: 'Open gallery', fn: () => openPanel('photos') }] : [])]
   });
 }
 glCanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (VIEW.clean) setCleanView(false); pauseFlight(); if (!APP.panel) graphicsLost(); else APP.lost = true; });
@@ -132,11 +132,11 @@ function capturePhoto(W, H) {
   try {
     captureGimbal(c.getContext('2d'));
     c.toBlob(blob => {
-      if (!blob?.size) return toast('Could not save photo');
+      if (!blob?.size) return toast('Couldn’t save the photo. Try again.', 'warn');
       saveMedia(APP.photos, blob, 'jpg', 30);
-      toast('Photo saved', 'ok');
+      toast('Photo added to Gallery', 'ok');
     }, 'image/jpeg', 0.92);
-  } catch { return toast('Could not save photo'); }
+  } catch { return toast('Couldn’t save the photo. Try again.', 'warn'); }
   const f = $('#flash'); f.style.transition = 'none'; f.style.opacity = 0.75; void f.offsetWidth; f.style.transition = 'opacity .35s'; f.style.opacity = 0;
   sfx.shutter();
   L.cur?.onPhoto?.();

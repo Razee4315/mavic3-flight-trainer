@@ -38,7 +38,7 @@ function buildCity() {
   }));
   // The square is framed on three sides; the avenue opens to the north.
   for (const s of [-1, 1]) { tower(s * 60, -14, 28, 30, 27, s < 0 ? 'stone' : 'brick', { red: s > 0 }); tower(s * 60, 19, 28, 30, 21, s < 0 ? 'terra' : 'stone'); }
-  tower(-62, 78, 46, 26, 34, 'grid'); tower(62, 78, 46, 26, 40, 'deco'); tower(0, 82, 50, 24, 19, 'stone', { tiers: 1, civic: true, name: 'the city hall' });
+  tower(-62, 78, 46, 26, 34, 'grid'); tower(62, 78, 46, 26, 40, 'deco'); tower(0, 82, 50, 24, 19, 'stone', { tiers: 1, civic: true, name: 'city hall' });
   addCyl(0, 82, 5, 19, 33, 'the city hall dome');
   const domeM = add(new THREE.Mesh(new THREE.SphereGeometry(5.2, 28, 14, 0, 7, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x4f7f70, roughness: .62, envMapIntensity: .6 }))); domeM.castShadow = domeM.receiveShadow = true; domeM.position.set(0, 27, 82);
   for (const s of [-1, 1]) for (let j = 0; j < 2; j++) tower(s * 137, -14 + j * 33, 58, 31, 24 + R() * 24, pick(keys));

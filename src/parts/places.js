@@ -29,9 +29,9 @@ for (const o of [...scene.children]) if (!o.isLight && o !== sky && o !== sun.ta
 scene.add(WORLD.groups.valley);
 WORLD.warm = { valley: true };
 const PLACES = {
-  valley: { name: 'Alpine airfield', note: 'Open meadow, village and mountains. The easiest place to learn.', world: 'valley', x: 0, z: 0 },
-  lake: { name: 'Lakeside', note: 'Fly low over water and along the shore. Mind the power line.', world: 'valley', x: LAKESIDE.x, z: LAKESIDE.z },
-  city: { name: 'Downtown', note: 'Traffic, people and tight gaps between towers.', world: 'city', x: 0, z: 0 }
+  valley: { name: 'Alpine airfield', note: 'Practise hovering over the grass, then circle the water tower.', world: 'valley', x: 0, z: 0 },
+  lake: { name: 'Lakeside', note: 'Follow the shoreline past the pier and watch for the power line.', world: 'valley', x: LAKESIDE.x, z: LAKESIDE.z },
+  city: { name: 'Downtown', note: 'Fly between towers and watch for traffic, pedestrians and cables.', world: 'city', x: 0, z: 0 }
 };
 function showWorld(key) {
   if (key !== WORLD.key) {

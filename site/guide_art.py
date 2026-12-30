@@ -31,7 +31,7 @@ def mode_switch():
     """The three-way switch. Pure HTML and CSS: radio buttons change the lean, the figures and the sensing."""
     keys = ''.join(f'<label><input type="radio" name="flight-mode" aria-label="{name}" value="{k}"{" checked" if k == "n" else ""}><span>{name}</span></label>' for k, _, name, *_ in MODES)
     air = ''.join(f'<i style="top:{y}%;animation-delay:{-d}s"></i>' for y, d in ((14, .1), (27, .55), (41, .3), (63, .8), (78, .2), (90, .62)))
-    reads = ''.join(f'<dl class="g-read g-{k}">' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in (('Top speed', f'{v} m/s'), ('Climb', f'{up} m/s'), ('Descent', f'{down} m/s'), ('Lean', f'{tilt}°'), ('Sees obstacles', 'Yes' if sees else 'No'))) + '</dl>'
+    reads = ''.join(f'<dl class="g-read g-{k}">' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in (('Top speed', f'{v} m/s'), ('Climb', f'{up} m/s'), ('Descent', f'{down} m/s'), ('Max tilt', f'{tilt}°'), ('Obstacle sensing', 'Available' if sees else 'Off'))) + '</dl>'
                     for k, _, _, v, up, down, tilt, sees in MODES)
     return (f'<div class="g-demo g-modes"><fieldset class="g-switch"><legend class="sr">Flight mode</legend>{keys}</fieldset>'
             f'<div class="g-lean"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path class="g-sight" d="M575 88a190 190 0 0 1 0 124M640 58a285 285 0 0 1 0 184M705 28a380 380 0 0 1 0 244M225 88a190 190 0 0 0 0 124M160 58a285 285 0 0 0 0 184M95 28a380 380 0 0 0 0 244"/></svg><div class="g-air">{air}</div>{side()}</div>{reads}</div>')
@@ -51,7 +51,7 @@ def stopping():
     rule = ''.join(f'<span class="mono" style="left:{(8 + m) / 42 * 100:.2f}%">{m}{" m" if m == 30 else ""}</span>' for m in (0, 10, 20, 30))
     data = json.dumps({k: [v, path] for k, (v, _, path) in STOPS.items()}, separators=(',', ':'))
     return (f"<div class=\"g-demo g-stop\" data-demo=\"stop\" data-traces='{data}'>{lanes}<div class=\"g-rule\" aria-hidden=\"true\">{rule}</div>"
-            f'<div class="g-row"><button type="button" class="g-btn g-live">Fly in and let go</button><p>Sticks released at the dashed line, in real time. Measured in the simulator, full speed, no wind.</p></div></div>')
+            f'<div class="g-row"><button type="button" class="g-btn g-live">Compare braking</button><p>The sticks return to centre at the dashed line. Each run starts at full speed in still air.</p></div></div>')
 
 
 # ---------------------------------------------------------------- ATTI
@@ -63,18 +63,18 @@ def ring():
 <svg class="g-drift" viewBox="-18 -13.5 36 27" aria-hidden="true"><polyline points="0,0"/></svg>
 <span class="g-scale" aria-hidden="true">6 m</span>{picture('drone-top', '120px')}</div>
 <div class="g-side g-live"><div class="g-stick" tabindex="0" role="application" aria-label="Right stick. Drag it, or use the arrow keys."><i></i></div>
-<div><button type="button" class="g-btn">Start</button><label class="g-check"><input type="checkbox"> Satellites on</label><dl class="g-count"><div><dt>In the ring</dt><dd>0.0 s</dd></div><div><dt>Best</dt><dd>0.0 s</dd></div></dl></div></div>
-<p class="g-say" role="status"><b>Stay inside the ring for ten seconds.</b> You are above the drone, looking down. Drag the stick or use the arrow keys.</p>
+<div><button type="button" class="g-btn">Start</button><label class="g-check"><input type="checkbox"> Satellites on</label><dl class="g-count"><div><dt>In the ring</dt><dd>0.0 s</dd></div><div><dt>Best without GPS</dt><dd>0.0 s</dd></div></dl></div></div>
+<p class="g-say" role="status"><b>Stay inside the ring for ten seconds.</b> Drag the stick or use the arrow keys. The timer resets if you leave the ring.</p>
 </div>'''
 
 
 LAMPS = [  # colour, second colour, pattern, words for the pattern, meaning. Page 15 of the Mavic 3 manual v2.3
-    ('#27c94f', '', 'g-slow', 'Slow green', 'Satellites in use. Position hold works.'),
-    ('#27c94f', '', 'g-two', 'Double green', 'No satellites, but the cameras hold the position.'),
-    ('#f5c400', '', 'g-slow', 'Slow yellow', 'Neither satellites nor cameras. This is ATTI mode.'),
-    ('#f5c400', '', 'g-fast', 'Fast yellow', 'The remote has lost contact with the drone.'),
+    ('#27c94f', '', 'g-slow', 'Slow green', 'Satellite positioning is enabled.'),
+    ('#27c94f', '', 'g-two', 'Double green', 'Vision positioning is enabled.'),
+    ('#f5c400', '', 'g-slow', 'Slow yellow', 'Satellite and vision positioning are unavailable.'),
+    ('#f5c400', '', 'g-fast', 'Fast yellow', 'The drone has lost the remote signal.'),
     ('#e5322d', '', 'g-slow', 'Slow red', 'Low battery.'), ('#e5322d', '', 'g-fast', 'Fast red', 'Critically low battery.'), ('#e5322d', '', '', 'Solid red', 'Critical error. Do not fly.'),
-    ('#e5322d', '#f5c400', 'g-swap', 'Red and yellow in turn', 'The compass needs calibrating.'),
+    ('#e5322d', '#f5c400', 'g-swap', 'Red and yellow in turn', 'The compass needs calibration.'),
 ]
 
 
@@ -84,18 +84,18 @@ def way_home():
     X = lambda m: 34 + m * 700 / 125; Y = lambda m: 340 - m * 300 / 80
     tree = lambda x, h: f'<path class="g-thing" d="M{X(x):.0f} {Y(h):.0f}L{X(x + 2.6):.0f} {Y(1.5):.0f}H{X(x - 2.6):.0f}Z"/>'
     w = 92; h = w * 380 / 900
-    pic = f'''<svg viewBox="0 0 768 370" role="img" aria-label="Side view: the drone climbs to its return height, flies level above the trees and the church, and lands at home">
+    pic = f'''<svg viewBox="0 0 768 370" role="img" aria-label="The drone climbs to 60 m, clears the trees and church spire, and lands at home.">
 <path class="g-level" d="M{X(0):.0f} {Y(60):.0f}H{X(125):.0f}"/><text x="{X(125):.0f}" y="{Y(60) - 8:.0f}" text-anchor="end">Return height 60 m</text>{tree(26.6, 14)}{tree(33.4, 15)}{tree(30, 17)}
 <path class="g-thing" d="M{X(76):.0f} {Y(41):.0f}L{X(79.2):.0f} {Y(26):.0f}V{Y(12):.0f}H{X(92):.0f}V{Y(0):.0f}H{X(72.8):.0f}V{Y(26):.0f}Z"/><path class="g-ground" d="M0 {Y(0):.0f}H768"/><path class="g-homepad" d="M{X(-3):.0f} {Y(0):.0f}H{X(3):.0f}"/><text x="{X(0):.0f}" y="364" text-anchor="middle">Home</text>
 <path class="g-route" d="M{X(100):.0f} {Y(24):.0f}V{Y(60):.0f}H{X(0):.0f}V{Y(0):.0f}"/><image href="{url('drone-side', 300, 'webp')}" width="{w}" height="{h:.0f}" x="{-w / 2:.0f}" y="{-h * .62:.0f}" transform="translate({X(100):.0f} {Y(24):.0f}) scale(-1 1)"/></svg>'''
-    return (f'<div class="g-demo g-home" data-demo="home">{pic}<p class="g-say" role="status"><b>100 m away: it climbs to 60 m, then flies home.</b> It clears the tallest thing on the way by 19 m.</p>'
+    return (f'<div class="g-demo g-home" data-demo="home">{pic}<p class="g-say" role="status"><b>From 100 m away, the drone climbs to 60 m and flies home.</b> It clears the highest obstacle by 19 m.</p>'
             f'<div class="g-ranges g-live">{slider("Distance from home", 2, 120, 100, " m")}{slider("Starting height", 3, 100, 24, " m")}{slider("Return height", 20, 120, 60, " m", 5)}</div><button type="button" class="g-btn g-live">Send it home</button></div>')
 
 
 # ---------------------------------------------------------------- the first ten minutes
 PLAN = [  # minutes, name, height in metres over the two minutes as (minute, height) points
     ('0 to 2', 'Hover', [(0, 0), (.25, 1.2), (.5, 1.2), (.7, 3), (2, 3)]), ('2 to 4', 'Up and down', [(2.2, 3), (2.7, 10), (3, 10), (3.5, 3), (4, 3)]),
-    ('4 to 6', 'Turn', [(4.2, 5), (6, 5)]), ('6 to 8', 'Four directions', [(6.2, 4), (8, 4)]), ('8 to 10', 'Land, twice', [(8.7, 0), (8.9, 0), (9.1, 3), (9.4, 3), (9.9, 0), (10, 0)]),
+    ('4 to 6', 'Turn', [(4.2, 5), (6, 5)]), ('6 to 8', 'Four directions', [(6.2, 4), (8, 4)]), ('8 to 10', 'Land twice', [(8.7, 0), (8.9, 0), (9.1, 3), (9.4, 3), (9.9, 0), (10, 0)]),
 ]
 
 
@@ -106,7 +106,7 @@ def hill():
     marks = ''.join(f'<span aria-hidden="true" style="left:{t * 10}%;top:{Y(h) / 184 * 100:.1f}%">{h} m</span>' for t, h in ((1.35, 3), (2.85, 10), (5.1, 5), (7.1, 4)))
     names = ''.join(f'<li><b>{n}</b>Minutes {m}</li>' for m, n, _ in PLAN)
     axis = ''.join(f'<span>{m}</span>' for m in (0, 2, 4, 6, 8, '10 min'))
-    return (f'<div class="g-plan"><div class="g-peak"><svg class="g-hill" viewBox="0 0 1000 184" preserveAspectRatio="none" role="img" aria-label="Height over ten minutes: hover at 3 m, climb to 10 m and back, turn at 5 m, fly at 4 m, land twice"><path class="g-fill" d="M0 178L{line}V178Z"/>{cuts}<path class="g-line" d="M{line}"/><path class="g-base" d="M0 178H1000"/></svg>{marks}</div><div class="g-minutes" aria-hidden="true">{axis}</div>'
+    return (f'<div class="g-plan"><div class="g-peak"><svg class="g-hill" viewBox="0 0 1000 184" preserveAspectRatio="none" role="img" aria-label="In ten minutes, hover at 3 m, climb to 10 m and back, turn at 5 m, fly at 4 m and land twice."><path class="g-fill" d="M0 178L{line}V178Z"/>{cuts}<path class="g-line" d="M{line}"/><path class="g-base" d="M0 178H1000"/></svg>{marks}</div><div class="g-minutes" aria-hidden="true">{axis}</div>'
             f'<ol class="g-steps">{names}</ol></div>')
 
 

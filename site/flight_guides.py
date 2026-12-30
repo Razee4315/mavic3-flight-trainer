@@ -1,6 +1,7 @@
 # Three guides about what the aircraft does by itself: flight modes, ATTI mode and Return to Home.
 # Facts come from the Mavic 3 manual v2.3 (June 2024) and DJI's specification page unless the text says otherwise.
 from pages import page
+from guide_kit import TODAY
 from layout import article, article_ld, table, note, qa, practise, button, link, app
 from guide_art import frame, stack, mode_switch, stopping, ring, way_home, LAMPS, MODES, kmh, mph
 
@@ -15,50 +16,50 @@ H_MODES = 'Mavic 3 flight modes'
 
 
 @page('guides/mavic-3-flight-modes/', 'Mavic 3 Flight Modes: Cine, Normal and Sport',
-      'How fast the Mavic 3 flies in Cine, Normal and Sport, how far it takes to stop, and which mode turns obstacle sensing off. Try each switch position.',
-      crumb='Mavic 3 flight modes', parents=HUB, group='guides', order=140, updated=PUBLISHED, image='og-modes',
+      'Compare Mavic 3 speeds and obstacle sensing in Cine, Normal and Sport. See how far the simulator travels after you release the sticks.',
+      crumb='Mavic 3 flight modes', parents=HUB, group='guides', order=140, updated=TODAY, image='og-modes',
       teaser='Speed, stopping distance and sensing in Cine, Normal and Sport.', schema=lambda p: [article_ld(p, H_MODES, PUBLISHED)])
 def flight_modes(p):
-    speed = [(f'{name} ({a})', f'{v} m/s', kmh(v), mph(v), f'{up} m/s', f'{down} m/s', f'{tilt}°', 'On' if sees else '<strong>Off</strong>') for _, a, name, v, up, down, tilt, sees in MODES]
+    speed = [(f'{name} ({a})', f'{v} m/s', kmh(v), mph(v), f'{up} m/s', f'{down} m/s', f'{tilt}°', 'Available' if sees else '<strong>Off</strong>') for _, a, name, v, up, down, tilt, sees in MODES]
     speed.append(('Sport in the EU', '19 m/s', kmh(19), mph(19), '8 m/s', '6 m/s', '35°', '<strong>Off</strong>'))
     return frame(article(p, H_MODES,
-        'Cine, Normal and Sport change the speed and stopping distance of the drone. Compare the three settings before you try them in free flight.',
-        [('compare', 'Three modes, side by side', f'''
-<p>The mode sets four limits at once: how fast the drone may fly, how fast it may climb and sink, how far it may lean, and whether it looks out for obstacles. The sticks do the same job in every mode. A full push just asks for more.</p>
+        'Use Cine for gentle movements, Normal for everyday flying and Sport for speed. Compare how much room each mode needs to stop.',
+        [('compare', 'Compare the three modes', f'''
+<p>Try the switch below. It changes the speed, climb and descent rates, maximum tilt and obstacle sensing. The controls stay in the same places.</p>
 {mode_switch()}
-<div class="g-wide">{table(('Mode', 'Top speed', 'km/h', 'mph', 'Climb', 'Descent', 'Lean', 'Obstacle sensing'), speed, stack=True)}</div>
-<p class="small">Published by DJI for the Mavic 3 and Mavic 3 Cine: near sea level, no wind.</p>
-<p>Lean matters because leaning is how a drone moves. It tips forward and part of the lift pulls it along. More lean means more speed, and more push against the wind.</p>'''),
-         ('stopping', 'How far each mode takes to stop', f'''
-<p>Let go of the sticks and the drone leans back until it stands still. DJI asks you to keep at least 30 m free in Sport with no wind, and at least 10 m above and below you while climbing or descending. The manual gives no distance for Cine or Normal, so we measured all three in the simulator.</p>
+<div class="g-wide">{table(('Mode', 'Top speed', 'km/h', 'mph', 'Climb', 'Descent', 'Max tilt', 'Obstacle sensing'), speed, stack=True)}</div>
+<p class="small">DJI lists these maximum speeds for the Mavic 3 and Mavic 3 Cine at sea level in still air. The simulator uses 21 m/s for Sport.</p>
+<p>The drone tilts to move. As it pitches forwards, some of the thrust from the propellers pushes it forwards. A steeper tilt lets it accelerate harder.</p>'''),
+         ('stopping', 'How much room do you need to stop?', f'''
+<p>With position hold active, releasing the sticks makes the drone brake. It still travels some distance as it slows. Compare the three simulated flights below.</p>
 {stopping()}
-<p>Normal is three times as fast as Cine, but takes more than five times the distance to stop. That surprises most people the first time. Let go early, before the drone reaches the place where you want it.</p>
-<p>In the mountains, leave more room. Above 3,000 m, DJI asks for at least 25 m to the front and 20 m up and down.</p>
-{practise((4, 'Practise stopping at five gates'))}'''),
-         ('sport-sensing', 'Does obstacle avoidance work in Sport mode?', '''
-<p><strong>No.</strong> In Sport, the forward, backward, side and upward cameras stop looking for obstacles. The drone will fly into a tree at 21 m/s if you ask it to.</p>
-<p>In Cine and Normal it can steer around an obstacle or stop in front of it, depending on whether Obstacle Avoidance is set to Bypass or Brake in DJI Fly. Switched off there, it stays off in every mode. Even when it is on, it can miss power lines, thin branches, glass and water, and it needs light to see.</p>
-<p>So check the switch before you take off. It is easy to nudge it in a bag, and nothing about a gentle take-off tells you that you are in Sport.</p>'''),
-         ('which', 'Which mode to use', f'''
-<ul><li><strong>Cine</strong> for your first flights, for filming, and for anything close to a wall, a tree or a roof. It climbs and sinks at 1 m/s only, so allow time to come down.</li>
-<li><strong>Normal</strong> for everyday flying. Obstacle sensing is on and there is enough speed to get home against a breeze.</li>
-<li><strong>Sport</strong> for open space with nothing ahead, or when Normal makes too little headway against the wind. Turn the nose towards home first and keep the drone well above everything.</li></ul>
-{practise((1, 'Find the switch on the 3D remote'), (13, 'Film in Cine mode'))}'''),
-         ('europe', 'Why it flies slower in Europe', '''
-<p>EU rules sort drones into classes. A class C1 drone must weigh less than 900 g or pass an impact test, and may fly no faster than 19 m/s. The Mavic 3 fits that class at 895 g. DJI sold a certified version of it, the V2.0, and holds the drone to 19 m/s (68 km/h) in the EU.</p>
-<p>The Mavic 3 Pro weighs 958 g, belongs to class C2, and is listed at 21 m/s. The Mavic 3 Classic has the same 895 g and the same EU limit as the Mavic 3. If you fly either of those, read the specification page of your own model.</p>'''),
-         ('wind', 'The wind limit', f'''
-<p>All three modes share one limit: 12 m/s of wind, which is 43 km/h or 27 mph. It is a limit and not a target. Wind is usually stronger 50 m up than where you stand, and a drone that leans hard just to stay in place has little left for coming home.</p>
-<p>There is also a fourth mode that is not on the switch. When the drone loses both its satellites and its cameras, it goes into ATTI mode and drifts with the wind. {link('guides/atti-mode/', 'What to do in ATTI mode', '')}</p>'''),
+<p>From full speed, the simulator took about 3 m to stop in Cine, 17 m in Normal and 28 m in Sport. In Normal, start braking well before the marker you want to reach.</p>
+<p>For the real Mavic 3, DJI specifies at least <strong>30 m of braking distance in Sport</strong> in still air. Allow at least 10 m to stop a climb or descent in still air. Braking distances increase at high altitude. Check the manual for the conditions where you fly.</p>
+{practise((4, 'Practise stopping at the rings in lesson 4'))}'''),
+         ('sport-sensing', 'Does obstacle sensing work in Sport?', '''
+<p><strong>No.</strong> Sport disables obstacle sensing. Check the mode switch before take-off and leave room to brake in every direction.</p>
+<p>In Cine and Normal, check the obstacle avoidance setting in DJI Fly. <strong>Brake</strong> slows the drone to a stop when it detects an obstacle. <strong>Bypass</strong> tries to steer around it. <strong>Off</strong> leaves avoidance to you.</p>
+<p>Even with avoidance enabled, the sensors can miss thin branches, wires, glass and water. Poor light also limits what they can detect.</p>'''),
+         ('which', 'Choosing a mode', f'''
+<ul><li><strong>Cine</strong> gives you time to frame a shot and make small corrections. Climbing and descending are limited to 1 m/s, so allow time to land.</li>
+<li><strong>Normal</strong> is useful for practising a route. Try it once you can stop and turn smoothly in Cine.</li>
+<li><strong>Sport</strong> responds quickly and needs more clear space. Try the time trial in the simulator to see how early you need to brake.</li></ul>
+{practise((1, 'Find the mode switch in lesson 1'), (13, 'Frame a shot in Cine in lesson 13'))}'''),
+         ('europe', 'Why the top speed is lower in the EU', '''
+<p>DJI limits the Mavic 3 to 19 m/s in the EU, about 68 km/h. This is also the EU maximum level-flight speed for class C1 drones.</p>
+<p>Check the class label and specifications for your exact aircraft. The Mavic 3, Mavic 3 Classic and Mavic 3 Pro are different models.</p>'''),
+         ('wind', 'How wind affects the flight', f'''
+<p>DJI rates the Mavic 3 for wind resistance up to 12 m/s, about 43 km/h. Choose light winds for practice. Gusts and stronger winds higher up can make it hard to get back. Land early if the drone struggles to hold position.</p>
+<p>If vision positioning is unavailable and the satellite signal weakens or the compass suffers interference, the drone can switch to ATTI mode. Wind can then carry it sideways. {link('guides/atti-mode/', 'How to correct drift in ATTI mode', '')}</p>'''),
          ('questions', 'Questions', qa([
-             ('How fast is the Mavic 3?', '21 m/s in Sport, which is 76 km/h or 47 mph, near sea level with no wind. In the EU the limit is 19 m/s, or 68 km/h.'),
-             ('What is Cine mode for?', 'Filming, and learning. It limits the drone to 5 m/s and makes it answer the sticks more gently, so the picture stays smooth.'),
-             ('What wind can a Mavic 3 handle?', 'Up to 12 m/s, or 43 km/h. For your first flights, choose a day with far less.'),
-             ('How do I change the mode in the simulator?', 'Press 1, 2 or 3 on the keyboard, or click the switch on the 3D remote.'),
-             ('Do the modes change the camera?', 'Not the picture settings. They change how fast the drone moves and turns, and Cine is the calmest.')]))],
-        button('Fly all three modes', app(fly='free', place='valley')), 'guide-modes',
+             ('How fast is the Mavic 3?', 'DJI lists a top speed of 21 m/s in Sport, about 76 km/h or 47 mph, at sea level in still air. In the EU the maximum is 19 m/s.'),
+             ('What is Cine mode for?', 'Use Cine for filming and learning the controls. Its top speed is 5 m/s and it makes gentle turns easier.'),
+             ('What does the wind rating mean?', 'The 12 m/s figure is the maximum wind resistance DJI specifies. Leave a margin for gusts and the return flight.'),
+             ('How do I change mode in the simulator?', 'Press 1 for Cine, 2 for Normal or 3 for Sport. You can also use the flight mode selector or the switch on the 3D remote.'),
+             ('Does changing mode affect the camera?', 'The camera settings stay the same. What changes is how quickly the drone moves and turns.')]))],
+        button('Try all three modes', app(fly='free', place='valley')), 'guide-modes',
         [SPECS, MANUAL, ('Mavic 3 Pro specifications', 'https://www.dji.com/global/support/product/mavic-3-pro'), ('Mavic 3 Classic specifications', 'https://www.dji.com/global/support/product/mavic-3-classic'),
-         ('Regulation (EU) 2019/945, class C1', 'https://eur-lex.europa.eu/eli/reg_del/2019/945/oj/eng')],
+         ('EU Regulation 2019/945 on class C1 drones', 'https://eur-lex.europa.eu/eli/reg_del/2019/945/oj/eng')],
         ['guides/return-to-home/', 'guides/atti-mode/', 'guides/first-drone-flight/']))
 
 
@@ -67,60 +68,57 @@ H_ATTI = 'Flying in ATTI mode'
 
 
 @page('guides/atti-mode/', 'ATTI Mode Explained: Flying a DJI Drone Without GPS',
-      'ATTI mode means the drone holds its height and stays level but drifts with the wind. Why it happens, what to do first, and a safe way to practise it.',
-      crumb='ATTI mode', parents=HUB, group='guides', order=150, updated=PUBLISHED, image='og-atti',
-      teaser='What to do when the drone loses GPS and starts to drift.', schema=lambda p: [article_ld(p, H_ATTI, PUBLISHED)])
+      'Learn why a Mavic 3 can drift in ATTI mode, how to respond and what its lights mean. Practise holding position in a simulated crosswind.',
+      crumb='ATTI mode', parents=HUB, group='guides', order=150, updated=TODAY, image='og-atti',
+      teaser='Learn to correct drift when the drone can no longer hold position.', schema=lambda p: [article_ld(p, H_ATTI, PUBLISHED)])
 def atti_mode(p):
-    works = [('Staying level', 'Yes', 'The drone still balances itself. Let go and it returns to level.'),
-             ('Holding its height', 'Yes', 'It feels the air pressure. Expect it to be less exact than usual.'),
-             ('Holding its place', 'No', 'Any wind carries it along.'),
-             ('Stopping when you let go', 'No', 'It coasts. You brake by pushing the other way.'),
-             ('The Pause button', 'No', 'DJI says it brakes and hovers only when satellites or the cameras are available.'),
-             ('Return to Home', 'Not reliably', 'It needs a good satellite signal to find the way.'),
-             ('Seeing obstacles', 'Not reliably', 'On this drone, ATTI starts when the cameras cannot help either.')]
+    works = [('Staying level', 'Yes', 'The drone still stabilises its angle when you centre the sticks.'),
+             ('Holding height', 'Generally', 'Watch the height and adjust it if needed.'),
+             ('Holding position', 'No', 'Wind can carry the drone sideways.'),
+             ('Braking when you release the sticks', 'No', 'The drone coasts. Use small inputs against its movement.'),
+             ('Flight Pause and hover', 'No', 'The brake and hover function needs satellite or vision positioning.'),
+             ('Return to Home', 'Unreliable', 'The drone needs reliable satellite positioning for the return route.'),
+             ('Obstacle sensing', 'Unreliable', 'Watch for obstacles and steer clear yourself.')]
     lamps = [(f'<span class="g-lampname"><span class="g-lamp {cls}" style="--l:{a}{";--l2:" + b if b else ""}"></span><span>{name}</span></span>', what) for a, b, cls, name, what in LAMPS]
     return frame(article(p, H_ATTI,
-        'When the drone loses position hold, it can drift even with both sticks centred. Try the crosswind demo, then practise holding your position in lesson 11.',
-        [('try', 'Feel it first', f'''
-<p>This is the whole problem in one picture. Without satellites, a drone is like a puck on ice. Leaning starts it moving, and only leaning the other way stops it.</p>
+        'In attitude (ATTI) mode, the drone can drift even with both sticks centred. Try the crosswind demo, then practise holding position in lesson 11.',
+        [('try', 'Try the crosswind demo', f'''
+<p>Select <strong>Start</strong> and watch which way the drone moves. The wind pushes it down and to the right on screen. Nudge the stick up and left to stay inside the ring for ten seconds.</p>
 {ring()}
-<p>The hard part is the timing. Push against the drift, then let go <em>before</em> the drone has stopped. If you wait until it stands still, it is already leaving in the other direction.</p>'''),
-         ('works', 'What still works and what stops', f'''
-{stack(('What the drone does', 'Still works', 'For you'), works)}
-<p>Most people learn to stop by letting go, and here that habit fails. In our simulator, a drone let go at 5 m/s without satellites and without wind had coasted 34 m after ten seconds, and was still moving. With satellites, in Cine mode, it stops in about 3 m.</p>'''),
-         ('why', 'Why it happens', '''
-<p>A Mavic 3 has two ways of knowing where it is. The first is satellites, with a compass to tell it which way it faces. The second is its cameras, which watch the ground slide by. DJI's manual says ATTI starts when the cameras are blind or switched off <em>and</em> the satellite signal is weak or the compass is disturbed. Both have to fail.</p>
-<p>These places make that likely:</p>
-<ul><li><strong>Between tall buildings and under bridges.</strong> They hide most of the sky.</li>
-<li><strong>Near steel:</strong> big metal structures, power lines, substations and radio masts can disturb the compass.</li>
-<li><strong>Over water, snow or in the dark.</strong> The cameras find nothing to hold on to, so everything depends on satellites.</li>
-<li><strong>Indoors with little light.</strong> There are no satellites and too little for the cameras to see.</li></ul>
-<p>When the satellite signal is weak and only the downward cameras work, the drone also limits its height to 30 m, or to 3 m in poor light. That limit does not apply if it had a strong signal when you switched it on.</p>'''),
-         ('do', 'What to do, in order', f'''
-<ol><li><strong>Stop pushing.</strong> Centre both sticks and look at the drone, not at the screen.</li>
-<li><strong>See which way it goes.</strong> Give it a second. The drift is the wind.</li>
-<li><strong>Lean gently against it.</strong> Use small pushes on the right stick, and ease off before it stops.</li>
-<li><strong>Climb a little,</strong> but only if the air above is clear. Away from walls there is more sky and more time.</li>
-<li><strong>Move slowly to open ground,</strong> away from buildings and metal. The satellites may come back, and then the drone holds its place again.</li>
-<li><strong>If they do not come back, land by hand.</strong> Pick a wide, empty spot, keep leaning against the drift, and come down steadily.</li></ol>
-<p>Keep the tail of the drone towards you if you can. Then left on the stick is left in the air, which is one thing less to think about.</p>
-{practise((11, 'Fly it: no GPS, side wind'), (7, 'Get used to a drone that faces you'))}'''),
-         ('lights', 'What the lights on the rear arms say', f'''
-<p>Before take-off, the lamps at the ends of the rear arms tell you what the drone knows about its position.</p>
-<div class="g-lamps">{table(('Lamp', 'Meaning on a Mavic 3'), lamps)}</div><div class="g-allpause g-lampkey" data-what="lamps"></div>
-<p>The manual gives this table for a drone that is switched on with its motors off. Once the motors run, the same lamps blink green. In the air, look at the satellite number at the top of DJI Fly instead. A white icon means a strong signal.</p>
-<p>So never take off on slow yellow. Move away from cars, walls and metal and wait for green.</p>'''),
-         ('practise', 'A safe way to practise', f'''
-<p>The switch on a Mavic 3 has only Cine, Normal and Sport, so you cannot choose ATTI for practice on the real drone. Do not hunt for it between buildings. Practise in the simulator, where a gust into a wall costs nothing.</p>
-<p>In lesson 11 the satellites are off and the wind blows at 7 m/s from the side. You hold a ring for 15 seconds, fly upwind to a second ring, and land on the pad. Do it until it is boring. {link('guides/drone-maneuvers/', 'More drills to fly', '')}</p>'''),
+<p>Ease off as the drone slows to avoid sending it too far the other way. Switch on satellite positioning to compare the difference.</p>'''),
+         ('works', 'What changes in ATTI mode?', f'''
+{stack(('Function', 'Available?', 'What to expect'), works)}
+<p>In lesson 11, the simulator switches off GPS position hold and obstacle avoidance. You have to brake manually, and Return to Home is unavailable.</p>'''),
+         ('why', 'Why the Mavic 3 enters ATTI mode', '''
+<p>The Mavic 3 can use satellites or its vision sensors to hold position. Weak GPS alone may still leave the drone able to hover using the ground below as a reference.</p>
+<p>ATTI mode can start when vision positioning is unavailable or disabled <strong>and</strong> the satellite signal is weak or the compass is affected by interference.</p>
+<ul><li><strong>Tall buildings and bridges</strong> can block satellite signals.</li>
+<li><strong>Large metal structures and power lines</strong> can interfere with the compass.</li>
+<li><strong>Water, snow and plain surfaces</strong> can give the vision sensors too few reliable features to track.</li>
+<li><strong>Poor light</strong> makes it harder for the sensors to identify ground features.</li></ul>'''),
+         ('do', 'How to respond to drift', f'''
+<ol><li><strong>Keep the drone in sight.</strong> Check which way the nose points, the direction of drift and the space around it.</li>
+<li><strong>Counter the movement.</strong> Use small corrections on the right stick in Mode 2. If the nose points away and the drone drifts right, move the stick gently left.</li>
+<li><strong>Ease off as it slows.</strong> Keep adjusting for wind. Centring the sticks alone will not stop the drift.</li>
+<li><strong>Land as soon as it is safe.</strong> Choose a clear area away from people and obstacles. Watch the drone as you descend and correct any sideways movement.</li></ol>
+<p>Keep the tail towards you when possible. If the nose faces you, left and right will look reversed from the ground.</p>
+{practise((11, 'Practise in a crosswind in lesson 11'), (7, 'Try nose-in flying in lesson 7'))}'''),
+         ('lights', 'Reading the rear status lights', f'''
+<p>Check these patterns on the Mavic 3 before starting the motors.</p>
+<div class="g-lamps">{table(('Light pattern', 'Meaning on the Mavic 3'), lamps)}</div><div class="g-allpause g-lampkey" data-what="lamps"></div>
+<p>When the motors start, the rear lights flash green. Check the positioning status and warnings in DJI Fly during flight.</p>
+<p>If the rear lights flash yellow slowly before take-off, stay on the ground. Move to an open area away from metal structures, then confirm a strong satellite signal and the correct home point.</p>'''),
+         ('practise', 'Practise in the simulator', f'''
+<p>The Mavic 3 mode switch has three positions, Cine, Normal and Sport. It has no ATTI setting. Keep loss-of-position exercises in the simulator.</p>
+<p>In lesson 11, take off in a 7 m/s crosswind. Collect 15 seconds inside zone 1, fly upwind to zone 2, then land within 2 m of the H. Time outside zone 1 does not count. {link('guides/drone-maneuvers/', 'See the stick movements for this drill', '')}</p>'''),
          ('questions', 'Questions', qa([
-             ('What does ATTI stand for?', 'Attitude, which in flying means the angle of the aircraft. In ATTI mode the drone looks after its angle and its height, and you look after where it is.'),
-             ('Is ATTI mode dangerous?', 'In an open field it is uncomfortable. Close to walls, trees or people it is dangerous, because the drone will not stop by itself. DJI warns about it in tight spaces in particular.'),
-             ('Can I turn it on?', 'Not on a Mavic 3 with its own switch. Some older and professional DJI aircraft have a position for it.'),
-             ('Does Return to Home work without GPS?', 'Do not count on it. It steers by satellites, and DJI says the drone may not get home when the signal is weak. Fly back by hand.'),
-             ('Does ATTI mean my drone is broken?', 'Usually not. If it happens in an open field under a clear sky, land, check for a compass message in DJI Fly, and move away from metal before you try again.')]))],
+             ('What does ATTI stand for?', 'Attitude, the angle of the aircraft. The drone stabilises its tilt while you control its position over the ground.'),
+             ('Why can ATTI mode be dangerous?', 'The drone can coast or drift towards people, trees and walls after you release the sticks. There may be little room to correct it.'),
+             ('Can I select ATTI mode?', 'The Mavic 3 enters ATTI automatically when positioning is unavailable. You can practise it in lesson 11.'),
+             ('Does Return to Home work without GPS?', 'A weak or missing satellite signal can prevent a reliable return. Keep control of the aircraft and find a clear landing area.'),
+             ('Does ATTI mode mean the drone is damaged?', 'Signal loss or interference can trigger it. Land safely, check the warnings in DJI Fly and resolve the cause before flying again.')]))],
         button('Practise in lesson 11', app(lesson=11)), 'guide-atti',
-        [MANUAL, ("DJI's Phantom 4 Pro safety guidelines, which explain A-mode and height by air pressure", 'https://dl.djicdn.com/downloads/phantom_4_pro/20170125/disclaimer+and+safety+guidance/Phantom+4+Pro+Pro+Plus+Disclaimer+and+Safety+Guidelines+Eu.pdf')],
+        [MANUAL, SPECS],
         ['guides/return-to-home/', 'guides/mavic-3-flight-modes/', 'guides/drone-maneuvers/', 'guides/first-drone-flight/']))
 
 
@@ -128,62 +126,63 @@ def atti_mode(p):
 H_RTH = 'Return to Home'
 
 
-@page('guides/return-to-home/', 'DJI Return to Home: How It Works and What Height to Set',
-      'What a DJI Mavic 3 does when you press Return to Home, how distance changes the path, what height to set, and why it sometimes does not climb.',
-      crumb='Return to Home', parents=HUB, group='guides', order=130, updated=PUBLISHED, image='og-rth',
-      teaser='What height to set, and why the drone sometimes does not climb.', schema=lambda p: [article_ld(p, H_RTH, PUBLISHED)])
+@page('guides/return-to-home/', 'Mavic 3 Return to Home: How to Set the Return Height',
+      'See when the Mavic 3 climbs, flies straight home or lands. Test a return height, check the route and learn how to cancel Return to Home.',
+      crumb='Return to Home', parents=HUB, group='guides', order=130, updated=TODAY, image='og-rth',
+      teaser='Set a return height and see how the route changes with distance.', schema=lambda p: [article_ld(p, H_RTH, PUBLISHED)])
 def return_to_home(p):
-    zones = [('Less than 5 m', 'It lands where it is.'), ('5 to 50 m', 'It flies home at the height it already has. Below 2 m it first climbs to 2 m.'),
-             ('More than 50 m', 'It climbs to your return height, then flies home. If it is already higher, it does not climb.')]
-    starts = [('You', 'You hold the Return to Home button until the remote beeps, or tap the icon in DJI Fly.', 'Press the button again.'),
-              ('Low battery', 'The drone works out that it has just enough left for the way back, and warns you.', 'Press the button, but then land soon. DJI warns there may not be enough left to land safely.'),
-              ('Lost signal', 'The remote has been out of contact for more than six seconds.', 'When the signal is back, press the button.')]
-    why = [('It was less than 50 m away', 'Climb by hand first, then press the button.'),
-           ('The setting is Optimal', 'In good light the drone then plans its own path and ignores your return height. Choose Preset if you want it to climb every time.'),
-           ('It was already higher', 'Nothing is wrong. It keeps its height.'),
-           ('The height limit is lower', 'It never climbs above the maximum altitude set in DJI Fly. Raise that limit, within the law, or lower the return height.'),
-           ('A stick was held down', 'Pulling the left stick all the way down during the climb cancels Return to Home.')]
+    zones = [('Less than 5 m', 'The drone starts landing immediately. Check the area below it.'),
+             ('5 to 50 m', 'It returns at its current height. If it starts below 2 m, it first climbs to 2 m.'),
+             ('More than 50 m', 'It climbs to the set return height if needed. If already higher, it stays at that height.')]
+    starts = [('Pilot', 'Hold the RTH button until the remote beeps, or select RTH in DJI Fly.', 'Press the RTH button once.'),
+              ('Low battery', 'DJI Fly warns that the remaining charge may be just enough to get home.', 'Press the RTH button once only if necessary. Land promptly.'),
+              ('Lost signal', 'The controller loses contact for more than six seconds and the signal loss action is set to RTH.', 'Once contact returns, press the RTH button once.')]
+    why = [('The drone was within 50 m of home', 'Check the distance table. The preset return height may not apply.'),
+           ('The setting is Optimal', 'Check the planned route in DJI Fly. The drone chooses its own height in this mode.'),
+           ('The drone was already above the return height', 'In Straight Line RTH it can fly home at that height.'),
+           ('It reached the maximum altitude', 'Check the height limit and route before take-off. If the route cannot clear obstacles within the limit, change the flight plan.'),
+           ('A stick movement cancelled the climb', 'In Straight Line RTH, pulling the throttle fully down during the climb cancels the return. Check the flight status.')]
     return frame(article(p, H_RTH,
-        'Set the return height and watch the route back to the landing pad. Change the distance and obstacles to see how the path changes.',
-        [('try', 'Set a height and press the button', f'''
-<p>Move the three sliders and send the drone home. Watch what happens when it is closer than 50 m, and when the church is taller than your return height.</p>
+        'Return to Home (RTH) uses the recorded home point. Find out when the Mavic 3 climbs, when it starts landing and how to take back control.',
+        [('try', 'Try a return flight', f'''
+<p>Set the distance from home, starting height and return height, then select <strong>Send it home</strong>. Try lowering the return height below the church spire. This diagram shows a straight route with no obstacle avoidance.</p>
 {way_home()}
-{practise((12, 'Fly it: lesson 12, Return to Home'))}'''),
-         ('distance', 'What it does at each distance', f'''
-{table(('Distance from home', 'What a Mavic 3 does'), zones)}
-<p>Those are the rules for the Preset setting, and for flying in the dark. There is a second setting called Optimal. With enough light, the drone then chooses its own height and path, and your return height does not count.</p>
-<p>On the way, the nose always points where the drone is going. When it arrives, it comes down over the place where it took off. Watch it all the way to the ground, and take over if somebody walks underneath.</p>'''),
-         ('starts', 'Three things that start it', f'''
-{stack(('Who starts it', 'When', 'To cancel'), starts)}
-<p>The third one depends on a setting. In DJI Fly you choose what the drone does when the signal is lost: come home, hover, or come down. Check it before each flight. If you stand under a roof or a bridge, coming home is the wrong answer.</p>
-<p>If the signal goes in poor light, when the cameras cannot see, a drone more than 50 m out first backs up along its own track for 50 m. Then it flies the straight line home.</p>'''),
-         ('height', 'What height to set', '''
-<ol><li><strong>Find the tallest thing</strong> between you and the furthest place you will fly. Look for masts, cranes and single trees, not only roofs.</li>
-<li><strong>Measure it with the drone.</strong> Hover at a safe distance with the camera level. When the top of the tree sits on the horizon in your picture, the drone is as high as the tree. Read the height in DJI Fly.</li>
-<li><strong>Add a margin.</strong> DJI only says the height must be above every obstacle. We add at least 10 m, because guesses are often wrong.</li>
-<li><strong>Stay under your legal limit.</strong> That is 120 m above the ground in the EU and 400 feet for recreational flights in uncontrolled airspace in the US.</li></ol>
-<p>DJI sets 100 m from the factory. That clears nearly everything, but higher is not always better. Climbing uses battery just when a low battery may be the reason for coming home. Wind is stronger up there, and DJI notes that a big difference in height makes the battery estimate less exact.</p>
-<p><strong>The height counts from where you took off,</strong> not from the ground below the drone. If you start at the foot of a 30 m hill and set 40 m, you pass its top with only 10 m to spare, and the trees on it may be taller than that.</p>'''),
-         ('no-climb', 'Why did my drone not climb?', table(('Reason', 'What to do'), why)),
-         ('cancel', 'How to cancel it', f'''
-<p><strong>Press the Return to Home button once.</strong> On the RC-N1 that is the same button as Pause. The drone stops, hovers and listens to you again. Pulling the right stick all the way back does the same while it flies home.</p>
-<p>Practise this until your thumb finds the button without looking. Return to Home is most useful when you know you can stop it.</p>
-<p>One landing cannot be cancelled. When the battery is nearly empty, the drone comes down wherever it is. You can still steer it with the right stick, and pushing the left stick up slows the fall while there is power left.</p>'''),
-         ('misses', 'What it can fly into', '''
-<ul><li><strong>Thin things.</strong> DJI says it cannot avoid branches and power lines. Fly to open air before you press the button.</li>
-<li><strong>Anything, in the dark.</strong> Without light the cameras see nothing, and only your return height protects the drone.</li>
-<li><strong>Glass and water,</strong> which the cameras cannot judge.</li>
-<li><strong>Strong wind.</strong> If it blows harder than the drone can fly, the drone does not get home. Come back while you still can.</li></ul>'''),
+{practise((12, 'Practise Return to Home in lesson 12'))}'''),
+         ('distance', 'How distance affects the route', f'''
+<p>The Mavic 3 uses <strong>Straight Line RTH</strong> when conditions are unsuitable for vision-based route planning. The horizontal distance to the home point at the start of the return determines what happens next.</p>
+{table(('Distance from home', 'Straight Line RTH'), zones)}
+<p>When light and surroundings allow, <strong>Advanced RTH</strong> can plan a route around obstacles. In DJI Fly, <strong>Optimal</strong> lets the drone choose the height and route. <strong>Preset</strong> uses the set return height for flights starting more than 50 m away. From 5 to 50 m it plans a route at the current height.</p>
+<p>Monitor the drone and the landing area throughout the return. Be ready to take over if the route becomes unsafe.</p>'''),
+         ('starts', 'What can start a return?', f'''
+{stack(('Trigger', 'How it starts', 'How to cancel'), starts)}
+<p>Before take-off, confirm the home point and check what the drone will do if the controller loses contact. DJI Fly lets you choose Return to Home, hover or land. Failsafe RTH requires a recorded home point and a working compass.</p>
+<p>If vision is unavailable when the link fails and the drone is more than 50 m away, it first retraces 50 m of its route before switching to Straight Line RTH. Regaining the signal alone does not cancel the return.</p>'''),
+         ('height', 'Choosing a return height', '''
+<ol><li><strong>Check the route.</strong> Look for rising ground, trees, masts, wires and cranes between the flight area and home. Check heights using reliable information before flying.</li>
+<li><strong>Use the take-off point as your reference.</strong> A 30 m hill with a 15 m tree on top reaches 45 m above a take-off point at the foot of the hill. A 40 m return height would be too low.</li>
+<li><strong>Allow clearance.</strong> Choose a height above every obstacle on the route, with room for uncertainty. Check local height limits and airspace restrictions along the whole route.</li>
+<li><strong>Check the setting in DJI Fly.</strong> Look under Safety, then RTH. If a safe route would exceed the height limit, choose a different flight area or route.</li></ol>
+<p>DJI lists a default return height of 100 m. Check it before each flight. A long climb takes battery power and may expose the drone to stronger winds.</p>'''),
+         ('no-climb', 'Why did the drone stay low?', table(('Possible reason', 'What to check'), why)),
+         ('cancel', 'How to cancel a return', '''
+<p><strong>On the RC-N1,</strong> press the Flight Pause/RTH button once to cancel a normal return. Check the flight status and take control. If you cancel after a low-battery warning, there may be too little charge left to get home.</p>
+<p><strong>In lesson 12,</strong> hold <strong>Return</strong> or <kbd>H</kbd> for one second. Once the drone starts flying back, tap <strong>Cancel</strong> or press <kbd>Space</kbd>. Start the return again and watch it land.</p>
+<p><strong>A critically low battery can force a landing.</strong> You cannot cancel that descent. While there is power, steer towards a clear landing spot and adjust the descent rate as needed.</p>'''),
+         ('misses', 'What can prevent a safe return?', '''
+<ul><li><strong>Wires and branches</strong> can be too thin for the sensors to detect.</li>
+<li><strong>Poor light</strong> can prevent vision-based obstacle avoidance.</li>
+<li><strong>Glass and water</strong> can be hard for the sensors to identify.</li>
+<li><strong>Strong headwinds</strong> can keep the drone from reaching home before the battery runs out.</li></ul>'''),
          ('before', 'Before every flight', '''
-<ul><li>Wait until DJI Fly says the home point is recorded. If you take off before that, home may be somewhere else.</li>
-<li>Set the return height for this place. Yesterday's height was for yesterday's trees.</li>
-<li>If you walk or drift in a boat, update the home point in DJI Fly.</li></ul>'''),
+<ul><li>Check that DJI Fly shows a reliable satellite signal and the correct home point.</li>
+<li>Check the return route, return height and signal loss setting.</li>
+<li>Choose a clear landing area. If you move during the flight, check where the recorded home point is before using RTH.</li></ul>'''),
          ('questions', 'Questions', qa([
-             ('What height should I set for Return to Home?', 'The height of the tallest thing in the area, plus a margin of at least 10 m, and below your legal limit. Measure from the place where you take off.'),
-             ('Will it avoid trees on the way back?', 'Often, in daylight, because its cameras are looking. It can miss thin branches. A return height above the trees is safer than any sensor.'),
-             ('Does it land exactly where it took off?', 'Close to it. The drone compares the ground with pictures from take-off. For that, DJI asks you to climb straight up to at least 7 m before you fly away.'),
-             ('Does it work without GPS?', f'No. It needs satellites to find home. {link("guides/atti-mode/", "Read what to do in ATTI mode", "")}'),
-             ('Is it the same in the simulator?', 'The three distances and the climb are the same. The simulator does not model a lost signal or the Optimal setting.')]))],
+             ('What return height should I set?', 'Allow clearance above the highest terrain and obstacles on the route. Measure from the take-off point and check the height limits for the whole flight.'),
+             ('Will it avoid trees on the way back?', 'Vision sensors can detect some obstacles in suitable conditions, but they can miss branches. Plan a clear route before take-off.'),
+             ('Will it land exactly where it took off?', 'Precision Landing depends on matching ground features. DJI specifies a vertical climb of at least 7 m before horizontal flight, an unchanged home point and suitable ground and lighting. Watch the landing and allow room for error.'),
+             ('Does it work without GPS?', f'A weak or missing satellite signal can prevent a reliable return. {link("guides/atti-mode/", "Learn how to handle drift in ATTI mode", "")}'),
+             ('What does the simulator model?', 'It uses the three distance ranges above and can climb to clear detected obstacles. It also models low battery. It leaves out signal loss and Optimal route planning. Lesson 12 sets the return height to 40 m.')]))],
         button('Practise in lesson 12', app(lesson=12)), 'guide-rth',
-        [MANUAL, SPECS, ('EASA, open category: 120 m height limit', 'https://www.easa.europa.eu/en/domains/drones-air-mobility/operating-drone/open-category-low-risk-civil-drones'), ('49 U.S.C. 44809, recreational flights: 400 feet', 'https://www.law.cornell.edu/uscode/text/49/44809')],
+        [MANUAL, SPECS, ('EASA guidance for the open category', 'https://www.easa.europa.eu/en/domains/drones-air-mobility/operating-drone/open-category-low-risk-civil-drones'), ('US FAA guidance for recreational flyers', 'https://www.faa.gov/uas/recreational_flyers')],
         ['guides/first-drone-flight/', 'guides/atti-mode/', 'guides/mavic-3-flight-modes/']))

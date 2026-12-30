@@ -103,11 +103,11 @@ $$('#todPick button').forEach(b => b.onclick = () => { initAudio(); sfx.beep(740
 /* ---------- preflight view: unfold, rotate by hand or inspect the aircraft one part at a time ---------- */
 const INTRO = { t: 0, gaps: 0, n: 0, angle: .53, sx: 0, sy: 0, part: -1 };
 const PARTS = [
-  ['Main camera', '4/3 sensor with a 24 mm lens', [0, -.022, -.101], .35],
-  ['Obstacle sensors', 'Thin wires can be hard to detect.', [.032, .024, -.091], .66],
-  ['Orange blade tips', 'Allow room for the full rotor disc.', [.225, .018, -.028], .15],
-  ['Folding arms', 'Open the front pair first.', [.10, .008, -.054], 1.14],
-  ['Flight battery', 'Four LEDs show the charge.', [.012, .030, .090], 2.96]
+  ['Main camera', '20 MP · 24 mm equivalent', [0, -.022, -.101], .35],
+  ['Obstacle sensors', 'Sensors can miss thin wires.', [.032, .024, -.091], .66],
+  ['Propellers', 'Keep clear of spinning blades.', [.225, .018, -.028], .15],
+  ['Folding arms', 'Unfold the front arms first.', [.10, .008, -.054], 1.14],
+  ['Flight battery', 'Four lights show the charge level.', [.012, .030, .090], 2.96]
 ];
 const preview = $('#preview');
 function inspectPart(n) {
@@ -179,7 +179,7 @@ function refreshMenu() {
   $('#courseCount').textContent = done ? `${done} of ${LESSONS.length} complete` : `${LESSONS.length} lessons`;
   $('#raceBest').textContent = S.race?.best ? `Best ${S.race.best.toFixed(2)} s` : `${GATES.length} gates`;
   $('#courseSum').innerHTML = `${done} of ${LESSONS.length}<span>lessons</span>${icon('star')}${stars} of ${LESSONS.length * 3}`;
-  $('#trialCard').innerHTML = `${MANEUVERS.race}<div><b>Valley time trial</b><span>${S.race?.best ? `Your best is ${S.race.best.toFixed(2)} s. Race your own ghost.` : `${GATES.length} gates over the clubhouse and the water tower. Gold needs ${MEDALS[0][1]} s.`}</span></div><span class="btn">Race</span>`;
+  $('#trialCard').innerHTML = `${MANEUVERS.race}<div><b>Valley time trial</b><span>${S.race?.best ? `Beat your best time of ${S.race.best.toFixed(2)} s.` : `Fly through ${GATES.length} gates in ${MEDALS[0][1]} seconds or less for gold.`}</span></div><span class="btn">Race</span>`;
   // Seventeen drawings moving at once is noise. Only the next lesson plays, and whichever one is pointed at or focused.
   $$('#training .mv').forEach(m => {
     const b = m.closest('button'), keep = !stillMenu.matches && !!m.closest('.next'); if (!m.pauseAnimations) return;
@@ -191,10 +191,10 @@ function refreshMenu() {
   const learn = !done && !S.coachDone, st = $('#btnStart');
   const flight = COACH.active ? `Guided flight, step ${COACH.step + 1} of 4` : L.cur ? L.cur.title : RACE.active ? 'Time trial' : 'Free flight';
   $('#launchTitle').textContent = resume ? 'Flight paused' : learn ? 'Your first flight' : nx ? 'Keep learning' : 'Course complete';
-  $('#launchText').textContent = resume ? `${flight}. Continue where you left off.`
+  $('#launchText').textContent = resume ? `${flight}. Resume or start a new flight.`
     : learn ? 'Follow four steps to take off, hover, fly through a ring and land.'
-    : nx ? `Up next in lesson ${LESSONS.indexOf(nx) + 1} of ${LESSONS.length} — ${nx.title}.`
-    : `You finished all ${LESSONS.length} lessons. Explore on your own or try the time trial.`;
+    : nx ? `Lesson ${LESSONS.indexOf(nx) + 1} of ${LESSONS.length} · ${nx.title}`
+    : `You’ve completed all ${LESSONS.length} lessons. Explore in free flight or try the time trial.`;
   $('#courseBar').style.width = (done / LESSONS.length * 100) + '%';
   st.hidden = !nx;
   if (nx) st.querySelector('span').textContent = learn ? resume && COACH.active ? 'Restart guided flight' : 'Start guided flight' : `Start lesson ${LESSONS.indexOf(nx) + 1}`;
@@ -213,7 +213,7 @@ addEventListener('storage', e => {
 });
 function inputStatus() {
   const one = (on, name, pic, tip = '') => `<span class="${on ? 'on' : ''}" ${tip && `title="${tip}"`}>${icon(pic)}${name}</span>`;
-  $('#inputStatus').innerHTML = one(!touchSticksOn() || matchMedia('(any-pointer: fine)').matches, 'Keyboard', 'keyboard') + one(GP.connected, GP.connected ? 'Gamepad connected' : 'Gamepad', 'gamepad', GP.connected ? GP.id.replace(/[<>"]/g, '') : 'Press any button on a gamepad to connect it') + (touchSticksOn() ? one(true, 'Touch', 'touch') : '');
+  $('#inputStatus').innerHTML = one(!touchSticksOn() || matchMedia('(any-pointer: fine)').matches, 'Keyboard', 'keyboard') + one(GP.connected, GP.connected ? 'Gamepad connected' : 'Gamepad', 'gamepad', GP.connected ? GP.id.replace(/[<>"]/g, '') : 'Press a button on your gamepad to connect') + (touchSticksOn() ? one(true, 'Touch', 'touch') : '');
 }
 function setStickMode(m) { S.stickMode = m; saveS(); buildRC(); refreshMenu(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
 $('#stickChoice').onchange = e => setStickMode(+e.target.value);
@@ -235,12 +235,12 @@ $('#btnStart').addEventListener('click', () => {
 });
 $('#btnResume').addEventListener('click', () => { initAudio(); closeMenu(); });
 $('#lRestart').addEventListener('click', restartLesson);
-$('#lExit').addEventListener('click', () => { const noGps = !D.gps; exitLesson(); reflectLessonLink(null); toast(noGps ? 'Free flight, GPS is back on' : 'Free flight'); });
+$('#lExit').addEventListener('click', () => { const noGps = !D.gps; exitLesson(); reflectLessonLink(null); toast(noGps ? 'Free flight · GPS restored' : 'Free flight'); });
 addEventListener('resize', () => { hud.t = 0; UI.slide($('#todPick'), b => b.dataset.tod === S.tod); });
 $('#pClose').addEventListener('click', closePanel);
 $('#panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); });
 $$('[data-panel]').forEach(b => b.addEventListener('click', () => openPanel(b.dataset.panel)));
-addEventListener('gamepadconnected', e => { toast(`Gamepad connected: ${e.gamepad.id.slice(0, 40)}`, 'ok'); inputStatus(); });
+addEventListener('gamepadconnected', e => { toast(`Gamepad connected · ${e.gamepad.id.slice(0, 40)}`, 'ok'); inputStatus(); });
 
 // Every long sheet has the same shape: a list of sections on the left, the sections on the right.
 const sections = list => `<div class="set"><nav class="set-nav" aria-label="Sections">${list.map(([name], i) => `<button data-go="sec-${i}" ${i ? '' : 'aria-current="true"'}>${name}</button>`).join('')}</nav><div>${list.map(([name, html], i) => `<section><h3 id="sec-${i}">${name}</h3>${html}</section>`).join('')}</div></div>`;
@@ -258,51 +258,52 @@ const table = (head, rows) => {
 const PANELS = {
   controls() {
     const touch = touchSticksOn(), noGps = L.cur?.gps === false, k = c => `<kbd>${c}</kbd>`;
-    const WORD = { thr: ['Down', 'Up'], yaw: ['Turn left', 'Turn right'], pit: ['Back', 'Forward'], rol: ['Slide left', 'Slide right'] };
+    const WORD = { thr: ['Descend', 'Climb'], yaw: ['Turn left', 'Turn right'], pit: ['Back', 'Forward'], rol: ['Slide left', 'Slide right'] };
     const stick = s => {
       const word = (axis, dir) => { const a = s + axis, fn = Object.keys(MAPS[S.stickMode]).find(f => MAPS[S.stickMode][f] === a); return `<span>${touch ? '' : k(KEYMAP[a][dir > 0 ? 0 : 1])}${WORD[fn][dir > 0 ? 1 : 0]}</span>`; };
       return `<figure><div class="cross">${word('y', 1)}${word('x', -1)}${word('x', 1)}${word('y', -1)}<svg viewBox="0 0 84 84" aria-hidden="true"><circle class="ring" cx="42" cy="42" r="40"/><path class="axis" d="M42 10v64M10 42h64"/><circle class="knob" cx="42" cy="42" r="12"/></svg></div><figcaption>${s === 'l' ? 'Left' : 'Right'} stick</figcaption></figure>`;
     };
     const mainAction = $('#menu').hidden
       ? '<button class="btn primary" id="btnSetup">Resume flight</button>'
-      : `<button class="btn primary" id="btnLaunchCoach" ${$('#btnStart').disabled ? 'disabled' : ''}>Start guided flight</button>`;
-    return `<div class="row-btns control-actions">${mainAction}<button class="btn" id="btnToggleHudPanel">Switch to the ${S.hudMode === 'beginner' ? 'Pro' : 'Beginner'} HUD</button></div>`
+      : `<button class="btn primary" id="btnLaunchCoach" ${$('#btnStart').disabled ? 'disabled' : ''}>${COACH.active ? 'Restart' : 'Start'} guided flight</button>`;
+    return `<div class="row-btns control-actions">${mainAction}<button class="btn" id="btnToggleHudPanel">Switch to ${S.hudMode === 'beginner' ? 'Pro' : 'Beginner'} instruments</button></div>`
     + sections([
-      ['Sticks', `<div class="sticks">${stick('l')}${stick('r')}</div><p>${noGps ? 'Without GPS, the wind carries the drone when you let go. Push gently against the drift to slow down.' : 'Let go and the drone brakes and holds its place.'}${touch ? '' : ` Hold ${k('Shift')} for small, fine movements.`}${S.stickMode === 2 ? '' : ` You are using stick mode ${S.stickMode}.`}</p>`],
+      ['Sticks', `<div class="sticks">${stick('l')}${stick('r')}</div><p>${noGps ? 'Without GPS, the wind carries the drone when you let go. Push gently against the drift to slow down.' : 'With GPS, release the sticks to brake and hover. Leave room to stop.'}${touch ? '' : ` Hold ${k('Shift')} for finer control.`} The diagram shows Mode ${S.stickMode}.</p>`],
       ...(touch ? [['On this screen', table(null, [
-        ['Takeoff, Land', 'Hold for one second'], ...(noGps ? [['No GPS', 'Hover and Return are unavailable. Steer back to the pad by hand.']] :
-          [['Return', 'Hold for one second to fly home and land'], ['Hover', 'Tap to stop at once, or to cancel Return and Land']]),
+        ['Take off / Land', 'Hold for one second to take off or land automatically.'], ...(noGps ? [['No GPS', 'Steer back to the pad yourself. Hover and Return need GPS.']] :
+          [[S.hudMode === 'beginner' ? 'Return' : 'RTH', 'Hold for one second to fly home and land.'], ['Hover', 'Tap to brake and hover.']]),
+        ['Cancel', 'Tap to interrupt automatic take-off, landing or return. A forced landing cannot be cancelled.'],
         ['Flight mode', 'Tap the mode at the top for Cine, Normal or Sport.'],
-        ['Views', 'Choose Drone camera to see through the lens. Camera only hides the controls until you tap the picture.'],
-        ['Camera tilt', 'Swipe up or down on the picture. Tap the angle to choose Down or Level.'],
-        ['Photos and video', 'Choose Drone camera. Tap Photo to switch to Video, then use the shutter.'],
-        ['Compass', 'Tap to open the map. The orange H marks your home pad.'],
-        ['More help', 'Hold a button other than Takeoff, Land or Return to read its tip.']])]] : []),
-      ['Buttons and keys', table(['On the real remote', 'Keyboard', 'Gamepad'], [
-        ['Take off or land by itself', `hold ${k('T')}`, 'hold Start'],
-        ...(noGps ? [['Cancel automatic takeoff or landing', k('Space'), 'B']] :
-          [['Brake and hover, cancel a return', k('Space'), 'B'], ['Return to Home (RTH)', `hold ${k('H')}`, 'hold B']]),
-        ['Flight mode: Cine, Normal, Sport', `${k('1')} ${k('2')} ${k('3')}`, 'D-pad ← ↑ →'],
-        ['Start or stop the motors by hand', `hold ${k('X')}`, 'both sticks down and in'],
+        ['Views', 'Choose Drone camera to see through the lens. Camera only hides the controls. Tap the view to bring them back.'],
+        ['Camera tilt', 'In Drone camera view, swipe up or down to tilt. Tap the angle to choose Down or Level.'],
+        ['Photos and video', 'In Drone camera view, tap the shutter to take a photo. Tap Photo to switch to Video, then tap the shutter to start or stop recording.'],
+        ['Compass', 'Tap to open the map. The orange H marks your home point.'],
+        ['More help', 'Hold a flight button to see its tip. The take-off, landing and return buttons start those actions instead.']])]] : []),
+      ['Buttons and keys', `<p>Gamepad shortcuts use Xbox button names.</p>` + table(['Action', 'Keyboard', 'Gamepad'], [
+        ['Take off or land automatically', `Hold ${k('T')} for 1 s`, 'Hold Start for 1 s'],
+        ...(noGps ? [['Cancel automatic take-off or landing', k('Space'), 'Tap B']] :
+          [['Brake and hover or cancel automatic flight', k('Space'), 'Tap B'], ['Return to Home (RTH)', `Hold ${k('H')} for 1 s`, 'Hold B for 1 s']]),
+        ['Cine / Normal / Sport', `${k('1')} ${k('2')} ${k('3')}`, 'D-pad ← ↑ →'],
+        ['Start or stop motors on the ground', `Hold ${k('X')}`, 'Move both sticks down and in'],
         ['Tilt the camera', `${k('Q')} up, ${k('E')} down`, 'LT up, RT down'],
-        ['Camera level, or straight down', k('F'), 'LB'],
-        ['Zoom 1× to 28×', `${k('Z')} or ${k('F')} with ${k('Q')} ${k('E')}`, 'RB'],
-        ['Take a photo, record video', k('P'), 'A'],
-        ['Switch photo or video', k('V'), 'X']])
+        ['Level the camera or point it straight down', k('F'), 'LB'],
+        ['Zoom from 1× to 28×', `${k('Z')} cycles through levels. Hold ${k('F')} and press ${k('Q')} to zoom in or ${k('E')} to zoom out.`, 'RB'],
+        ['Take a photo or control video recording', k('P'), 'A'],
+        ['Switch between photo and video', k('V'), 'X']])
         + `<h4>Only in the simulator</h4>` + table(null, [
-        ['Cycle Chase, Drone camera, Pilot and Cinema', k('C'), 'Y'],
-        ['Camera only, no instruments', k('B'), ''],
-        ['Show or hide the remote', k('M'), ''],
-        ['Day, golden hour, dusk', k('N'), ''],
-        ['Back to the pad, or restart the lesson', k('R'), ''],
-        ['Menu and pause', k('Esc'), 'Back'],
+        ['Switch between Chase, Drone camera, Pilot and Cinema', k('C'), 'Y'],
+        ['Enter or leave Camera only', k('B'), '—'],
+        ['Show or hide the remote', k('M'), '—'],
+        ['Change the time of day', k('N'), '—'],
+        ['Reset on the pad or restart the current activity', k('R'), '—'],
+        ['Pause or resume flight', k('Esc'), 'Back / View'],
         ['Navigate menus', `${k('Tab')} ${k('Enter')} ${k('Esc')}`, 'D-pad, A, B']])
-        + `<p>With a mouse you can drag the sticks on the 3D remote, press its buttons and roll its dial with the wheel. Choose Drone camera to fly through the lens, or Camera only to hide the controls. Drag the scene to look around in Chase or tilt the drone camera. Double-click or double-tap to reset the view.</p>`],
-      ['Words to know', `<dl class="gloss">${[['Throttle', 'Up and down. Let go to hold the height.'], ['Yaw', 'Turn on the spot, to point the camera somewhere else.'], ['Pitch', 'Fly forward or back.'], ['Roll', 'Slide left or right without turning.'],
-        ['RTH, Return to Home', 'The drone climbs, flies back to the orange H and lands by itself.'], ['ATTI', 'No GPS. The drone keeps level but drifts with the wind.'], ['CSC', 'Both sticks down and in. It starts and stops the motors.'], ['Gimbal', 'The mount that keeps the camera level and tilts it.']]
+        + `<p>On the 3D remote, drag the sticks, press the buttons or scroll over the dial to tilt the camera. Drag the scene to look around in Chase view or tilt the camera in Drone camera view. Double-click or double-tap to reset the view.</p>`],
+      ['Words to know', `<dl class="gloss">${[['Throttle', 'Climb or descend. Centre the stick to hold your height.'], ['Yaw', 'Turn the drone’s nose left or right.'], ['Pitch', 'Fly forwards or backwards relative to the drone’s nose.'], ['Roll', 'Slide left or right without turning.'],
+        ['Return to Home (RTH)', 'With GPS, the drone returns to its home point and lands.'], ['Attitude mode (ATTI)', 'The drone can drift with the wind even when you release the sticks.'], ['Combination Stick Command (CSC)', 'Move both sticks down and in to start or stop the motors on the ground.'], ['Gimbal', 'A mount that steadies the camera and lets you tilt it up or down.']]
         .map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`],
-      ['Gamepad', `<p>Xbox and PlayStation pads work as they are. So does a radio transmitter in USB joystick mode: move each stick and pick the axis that answers. A real RC-N1 does not work as a USB joystick.</p>
-        <details ${GP.connected ? 'open' : ''}><summary>Match the sticks to a gamepad${icon('chevron')}</summary><div><p id="gpName" class="note"></p><div class="axes" id="axesLive"></div>
+      ['Gamepad', `<p>Connect a compatible gamepad or a transmitter in USB joystick mode. If a stick responds incorrectly, move it in one direction and choose the axis whose reading changes. Choose <b>Flip</b> to reverse that direction. The trainer cannot connect directly to a physical RC-N1.</p>
+        <details ${GP.connected ? 'open' : ''}><summary>Set up gamepad sticks${icon('chevron')}</summary><div><p id="gpName" class="note"></p><div class="axes" id="axesLive"></div>
         <div class="map">${[['lx', 'Left stick, sideways'], ['ly', 'Left stick, up and down'], ['rx', 'Right stick, sideways'], ['ry', 'Right stick, up and down']].map(([a, name]) => `<div><span id="gl-${a}">${name}</span><select id="gp-${a}" aria-labelledby="gl-${a}">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<option value="${i}" ${S.gp[a][0] === i ? 'selected' : ''}>Axis ${i}</option>`).join('')}</select><label><input type="checkbox" role="switch" id="gpi-${a}" aria-label="Flip ${name.toLowerCase()}" ${S.gp[a][1] ? 'checked' : ''}>Flip</label></div>`).join('')}</div></div></details>`]
     ]);
   },
@@ -314,58 +315,62 @@ const PANELS = {
     const v = (k, text) => `<span id="v-${k}">${text}</span>`, m = n => `${Math.round(U.d(n))} ${U.ud()}`, wind = S.units === 'ft' ? Math.round(U.s(S.wind)) : S.wind;
     const rows = (...r) => `<div class="rows">${r.join('')}</div>`;
     return sections([
-      ['Display', rows(row('HUD style', pick('hudMode', [['beginner', 'Beginner, plain words'], ['pro', 'Pro, like DJI Fly']]), 'Also available in the flight mode menu.'),
+      ['Display', rows(row('Flight instruments', pick('hudMode', [['beginner', 'Beginner'], ['pro', 'Pro']]), 'Beginner uses plain labels. Pro adds battery voltage and signal indicators.'),
         row('Units', pick('units', [['m', 'Metric (m, m/s)'], ['ft', 'Imperial (ft, mph)']])),
         row('Time of day', pick('tod', [['day', 'Day'], ['golden', 'Golden hour'], ['dusk', 'Dusk']]), touchSticksOn() ? '' : 'Press N to change it while flying.'),
-        row('Show the 3D remote', flip('showRC')), row('Small camera picture', flip('pip'), 'Shown while the 3D remote is hidden.'),
-        row('Moving arrows to the next target', flip('guide')), row('Light trails at speed', flip('trail')))],
-      ['Flight', rows(row('Wind in free flight', bar('wind', 0, 12, 1), `The Mavic 3 is rated for wind up to ${S.units === 'ft' ? Math.round(U.s(12)) + ' mph' : '12 m/s'}.`, v('wind', `${wind} ${U.us()}`)),
-        row('Battery', pick('battery', [['real', 'Realistic, 40 to 46 min'], ['fast', 'Fast, about 7 min'], ['off', 'Unlimited']])),
-        row('Height limit', bar('maxAlt', 30, 500, 10), `${m(120)} is the legal limit in most countries.`, v('maxAlt', m(S.maxAlt))))],
-      ['Safety', rows(row('Obstacle avoidance (APAS 5.0)', pick('avoid', [['bypass', 'Bypass, steer around'], ['brake', 'Brake, stop in front'], ['off', 'Off']]), 'Works in Cine and Normal and on the way home. Always off in Sport.'),
-        row('Return Home height', bar('rthAlt', 20, 120, 5), `Set it above the tallest thing around. The church spire is ${m(CHURCH.h)}, towers reach ${m(96)}.`, v('rthAlt', m(S.rthAlt))),
-        row('Propeller stop in flight', pick('cscStop', [['emergency', 'Emergency only (DJI default)'], ['anytime', 'Anytime']]), 'Emergency only keeps you from stopping the motors by accident.'))],
-      ['Controls', rows(row('Stick mode', pick('stickMode', [['2', 'Mode 2 (DJI default)'], ['1', 'Mode 1'], ['3', 'Mode 3']]), 'Keep Mode 2 unless you already fly another layout.'),
-        row('Sensitivity', bar('sensitivity', 45, 100, 5), 'Lower means finer stick movements and slower keys.', v('sensitivity', S.sensitivity + '%')),
-        row('Stick softness (Expo)', bar('expo', 0, .6, .05), 'Higher is gentler around the centre.', v('expo', S.expo.toFixed(2))),
-        row('Sticks on the screen', pick('touch', [['auto', 'On touch screens'], ['on', 'Always'], ['off', 'Never']])), row('Stick hints', flip('hints'), 'In lessons and on the remote.'))],
-      ['Sound and graphics', rows(row('Volume', bar('volume', 0, 1, .05)), row('Scenery sounds', bar('ambience', 0, 1, .05), 'Wind, birds, water and traffic.'), row('Voice', flip('voice')),
-        row('Graphics', pick('quality', [['auto', 'Auto'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low, faster']])))
-        + '<div id="s-resetRow"><button class="btn" id="s-reset">Reset lesson progress</button></div>']
+        row('Show the 3D remote', flip('showRC'), 'Hidden on small screens when touch sticks are active.'), row('Camera preview', flip('pip'), 'On larger screens, hide the remote in Chase or Cinema view to see the drone camera. The preview is off during guided flight and at Low graphics quality.'),
+        row('Show arrows to the next target', flip('guide')), row('Light trails at speed', flip('trail')))],
+      ['Flight', rows(row('Wind in free flight', bar('wind', 0, 12, 1), 'Set the base wind speed. Gusts can be stronger.', v('wind', `${wind} ${U.us()}`)),
+        row('Battery', pick('battery', [['real', 'Standard (about 40 min hovering)'], ['fast', 'Fast (6× battery drain)'], ['off', 'Unlimited']])),
+        row('Height limit', bar('maxAlt', 30, 500, 10), 'This limits the drone’s height above its home point in the simulator.', v('maxAlt', m(S.maxAlt))))],
+      ['Safety', rows(row('Obstacle avoidance (APAS)', pick('avoid', [['bypass', 'Bypass (steer around or over)'], ['brake', 'Brake (slow down and stop)'], ['off', 'Off']]), 'Available in Cine, Normal and Return to Home. Sport disables avoidance during manual flight. Sensors can miss wires.'),
+        row('Return to Home (RTH) height', bar('rthAlt', 20, 120, 5), 'Choose a height above obstacles on the return route. The simulator caps it at the height limit.', v('rthAlt', m(S.rthAlt))),
+        row('Propeller stop', pick('cscStop', [['emergency', 'Emergency only'], ['anytime', 'Anytime']]), 'With Anytime selected, a two-stick command can cut the motors in flight and cause a crash.'))],
+      ['Controls', rows(row('Stick mode', pick('stickMode', [['2', 'Mode 2 (default)'], ['1', 'Mode 1'], ['3', 'Mode 3']]), 'In Mode 2, use the left stick to climb, descend and turn. The right stick moves the drone forwards, backwards and sideways.'),
+        row('Sensitivity', bar('sensitivity', 45, 100, 5), 'Lower the sensitivity for smaller movements and a gentler response to key presses.', v('sensitivity', S.sensitivity + '%')),
+        row('Stick response (expo)', bar('expo', 0, .6, .05), 'Increase this value for finer control near the centre of each stick.', v('expo', S.expo.toFixed(2))),
+        row('Touch sticks', pick('touch', [['auto', 'Auto (touchscreens)'], ['on', 'Always'], ['off', 'Never']])), row('Stick hints', flip('hints'), 'See which way to move the sticks during lessons.'))],
+      ['Sound and graphics', rows(row('Volume', bar('volume', 0, 1, .05)), row('Ambient sounds', bar('ambience', 0, 1, .05), 'Adjust wind and background sounds separately from motors and alerts.'), row('Voice prompts', flip('voice')),
+        row('Graphics', pick('quality', [['auto', 'Auto'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low (faster)']])))
+        + '<div id="s-resetRow"><button class="btn" id="s-reset">Reset progress and records</button></div>']
     ]);
   },
   guide: () => sections([
-    ['Before every flight', `<ol class="checks"><li><span>Look over the propellers for chips and cracks. Each one must be locked on its own motor: marked propellers on marked motors.</span></li>
-      <li><span>Charge the battery and click it fully in. Take off the gimbal cover. Unfold the front arms first, then the rear arms.</span></li>
-      <li><span>Turn on the remote, then the aircraft. Read any compass, IMU or firmware warning in DJI Fly.</span></li>
-      <li><span>Wait for <b>Ready to Go (GPS)</b> and the message that the home point is recorded. Set the Return Home height above the tallest thing nearby.</span></li>
-      <li><span>Check the wind (under 12 m/s) and the airspace, and keep the drone in sight.</span></li></ol>`],
-    ['Flight modes', table(['Mode', 'Top speed', 'Climb', 'Descent', 'Obstacle sensing'], [['Cine (C)', '5 m/s', '1 m/s', '1 m/s', 'On'], ['Normal (N)', '15 m/s', '6 m/s', '6 m/s', 'On'], ['Sport (S)', '21 m/s (19 m/s on EU C1)', '8 m/s', '6 m/s', 'Off']])
-      + '<p>At sea level with no wind. Sport also needs much more room to stop.</p>'],
-    ['Stick modes', table(['Mode', 'Left stick', 'Right stick'], [['Mode 2, the default', 'Throttle and yaw', 'Pitch and roll'], ['Mode 1', 'Pitch and yaw', 'Throttle and roll'], ['Mode 3', 'Pitch and roll', 'Throttle and yaw']])],
-    ['Motors', `<ul><li><b>Start:</b> pull both sticks to the bottom inner or bottom outer corners until the motors spin, then let go. Push the throttle up gently to take off.</li>
-      <li><b>Stop after landing:</b> hold the throttle down until the motors stop, or do the stick command again.</li>
-      <li>In the air the stick command stops the motors only in an emergency (a collision, a stalled motor, or the drone rolling over), depending on the setting in DJI Fly.</li></ul>`],
-    ['Return to Home', `<ul><li>It starts when you hold the RTH button, when the battery is getting too low to come home (after a 10 second countdown), or when the signal is lost.</li>
-      <li>From more than about 50 m away the drone climbs to the Return Home height, flies back and lands. A short press of the same button cancels it.</li>
-      <li>The home point is set when the drone takes off with a good GPS fix.</li></ul>`],
-    ['Status lights', table(null, [['Slow green blink', 'Normal, holding position by GPS'], ['Slow yellow blink', 'ATTI: no GPS or vision positioning, the drone will drift'], ['Fast red blink', 'Battery critically low'], ['Solid red, front arms', 'They show which way the nose points']])],
-    ['Key numbers', table(null, [['Weight', '895 g'], ['Longest flight', '46 min, about 40 min hovering'], ['Wind limit', '12 m/s'], ['Main camera', '4/3 CMOS, 20 MP, 24 mm equivalent, 84° view'], ['Tele camera', '162 mm equivalent, 7× optical, 28× hybrid zoom'],
-      ['Obstacle sensing', 'Forward 20 m, back 16 m, sides 25 m, up 10 m, down 18 m'], ['Gimbal tilt', '−90° to +35°'], ['Battery', '5000 mAh, 15.4 V, 77 Wh']])],
-    ['Rules of thumb', `<ul><li>Stay below 120 m and keep the drone where you can see it.</li><li>Do not fly over people or crowds, or near airports.</li>
-      <li>Read the rules of your country. Many ask for registration or a short test before you fly a drone this heavy.</li>
-      <li>The sensors do not see thin wires, glass or branches reliably, and they are off in Sport.</li></ul>`]
+    ['Before a real flight', `<p>This trainer simplifies GPS, obstacle sensing and Return to Home. For a real flight, follow the full checklist in the <a href="https://www.dji.com/mavic-3/downloads" target="_blank" rel="noopener" style="color:inherit">DJI Mavic 3 User Manual</a>.</p>
+      <ol class="checks"><li><span>Check the weather, local flight rules and airspace restrictions. Choose a clear, level take-off area away from people.</span></li>
+      <li><span>Charge the aircraft, remote and phone. Remove the storage cover and unfold the front arms before the rear arms.</span></li>
+      <li><span>Check that the battery is secure and the sensors are clean. Inspect the propellers for damage and match marked propellers to marked motors.</span></li>
+      <li><span>Resolve any warnings in DJI Fly. Confirm the home point and choose a return height that clears obstacles and respects local limits.</span></li>
+      <li><span>Keep the drone in sight. Sensors can miss wires, branches and glass.</span></li></ol>`],
+    ['Flight modes', table(['Mode', 'Top speed', 'Climb', 'Descent', 'Obstacle avoidance'], Object.entries(MODES).map(([key, mode]) => [
+      `${mode.name} (${key})`, ...[mode.vmax, mode.vup, mode.vdn].map(n => `${Math.round(U.s(n))} ${U.us()}`), key === 'S' ? 'Off' : 'Available'
+    ])) + '<p>These are the simulator’s speeds in still air. Sport needs extra room to stop. In Cine and Normal, choose Bypass, Brake or Off in Settings.</p>'],
+    ['Stick modes', table(['Mode', 'Left stick', 'Right stick'], [['Mode 2 (default)', 'Throttle ↕ · Yaw ↔', 'Pitch ↕ · Roll ↔'], ['Mode 1', 'Pitch ↕ · Yaw ↔', 'Throttle ↕ · Roll ↔'], ['Mode 3', 'Pitch ↕ · Roll ↔', 'Throttle ↕ · Yaw ↔']])
+      + `<p>You’re using Mode ${S.stickMode}. Open Controls for a diagram of your sticks.</p>`],
+    ['Motors', `<ul><li>Hold <b>Take off</b> for one second to lift off automatically. In flight, the same button becomes <b>Land</b>.</li>
+      <li>To start the motors manually, move both sticks to the lower inner corners or both to the lower outer corners. When the motors start, release both sticks. Then gently push the throttle up.</li>
+      <li>After a manual landing, hold the throttle down until the motors stop.</li>
+      <li>Leave <b>Propeller stop</b> on <b>Emergency only</b> to reduce the risk of stopping the motors in flight.</li></ul>`],
+    ['Return to Home', `<ul><li>The simulator sets the home point at take-off with GPS. Look for the orange H on the map.</li>
+      <li>Hold <b>${S.hudMode === 'beginner' ? 'Return' : 'RTH'}</b> for one second to fly home and land. Select <b>Cancel</b> or press <kbd>Space</kbd> to interrupt the return.</li>
+      <li>More than ${Math.round(U.d(50))} ${U.ud()} from home, the drone climbs to the return height if needed. Closer in, it can return at a lower height. Check the route for obstacles.</li>
+      <li>With GPS, a low battery can start a 10-second countdown to Return to Home (RTH). At 10% battery the simulator starts a forced landing that you cannot cancel.</li></ul>`],
+    ['Status lights', table(['Light on the simulated drone', 'Meaning'], [['Green blink at the rear', 'GPS is active.'], ['Yellow blink at the rear', 'GPS is off. Expect drift.'], ['Alternating yellow and green', 'The drone is returning home.'], ['Red blink at the rear', 'Battery below 25%. The light flashes faster below 15%.'], ['Red lights at the front', 'These mark the nose and dim when you take a photo or record a video.']])],
+    ['Mavic 3 specifications', table(null, [['Take-off weight', '895 g'], ['Maximum flight time', '46 minutes in flight or 40 minutes hovering in DJI’s windless tests. Actual flight time varies.'], ['Rated wind resistance', '12 m/s'], ['Main camera', '20 MP, 4/3 sensor, 24 mm equivalent'], ['Telephoto camera', '12 MP, 162 mm equivalent'],
+      ['Gimbal tilt', '−90° to +35°'], ['Battery', '5,000 mAh, 15.4 V, 77 Wh']])],
+    ['Practice tips', `<ul><li>Start in Normal mode. Try Cine for small movements and smooth camera shots.</li><li>With GPS, release the sticks to brake and hover. In the ATTI lesson, steer gently against the drift.</li>
+      <li>When the drone faces you, its left is your right. Use Drone camera view to see which way the nose points.</li></ul>`]
   ]),
   photos() {
-    const how = touchSticksOn() ? 'While flying, tap <b>Camera</b> on the right, then the round shutter button. The button above it switches between photo and video.' : 'While flying, press <kbd>P</kbd> to take a photo. <kbd>V</kbd> switches to video, then <kbd>P</kbd> starts and stops the recording.';
-    const save = m => `<a class="btn icon" href="${m.url}" download="${m.name}" aria-label="Download ${m.name}" title="Download">${icon('download')}</a>`;
-    if (!clips.length && !APP.photos.length) return `<div class="empty">${icon('camera')}<b>Nothing here yet</b><p>${how}</p></div>`;
-    return `<div class="gallery">${clips.map(c => `<figure class="clip"><video controls playsinline preload="metadata" src="${c.url}"></video>${save(c)}</figure>`).join('')}
-      ${APP.photos.map(p => `<figure><button class="open" aria-label="Enlarge ${p.name}"><img src="${p.url}" alt=""></button>${save(p)}</figure>`).join('')}</div><div class="big" id="bigPhoto"></div>
-      <p class="note">Kept only while this tab is open: the last 5 clips and 30 photos. Download the ones you want. ${how}</p>`;
+    const how = touchSticksOn() ? 'Choose <b>Drone camera</b> and tap the shutter to take a photo. Tap <b>Photo</b> to switch to video, then tap the shutter to start or stop recording.' : 'Press <kbd>P</kbd> in flight to take a photo. Press <kbd>V</kbd> to switch to video, then <kbd>P</kbd> to start or stop recording.';
+    const save = (m, label) => `<a class="btn icon" href="${m.url}" download="${m.name}" aria-label="Download ${label}" title="Download ${label}">${icon('download')}</a>`;
+    if (!clips.length && !APP.photos.length) return `<div class="empty">${icon('camera')}<b>No photos or videos yet</b><p>${how}</p></div>`;
+    return `<div class="gallery">${clips.map((c, i) => `<figure class="clip"><video aria-label="Flight video ${i + 1}" controls playsinline preload="metadata" src="${c.url}"></video>${save(c, `video ${i + 1}`)}</figure>`).join('')}
+      ${APP.photos.map((p, i) => `<figure><button class="open" aria-label="Enlarge photo ${i + 1}"><img src="${p.url}" alt=""></button>${save(p, `photo ${i + 1}`)}</figure>`).join('')}</div><div class="big" id="bigPhoto"></div>
+      <p class="note">This tab holds the latest 30 photos and 5 videos. <b>Download anything you want to keep before reloading or closing the page.</b></p><p class="note">${how} Videos are silent. Pausing the flight stops recording.</p>`;
   },
-  about: () => `<h3>Why I built it</h3><p>I wanted to learn how to fly a drone, so I built this simulator to practise. It lets me try a move, see what the drone does and start over as often as I like.</p>
-    <h3>Not made by DJI</h3><p>This is an unofficial training tool. It is not affiliated with or endorsed by DJI. For real flights, follow the official manual and the aviation rules where you live.</p>`
+  about: () => `<h3>Why I built it</h3><p>I wanted to learn how to fly a drone, so I built this simulator to practise. Here you can try a manoeuvre, see how the drone responds and repeat it at your own pace.</p>
+    <h3>Before you fly outdoors</h3><p>This is an independent trainer. DJI has no affiliation with the project and does not endorse it. For real flights, follow the aircraft manual and local aviation rules.</p>`
 };
 const PANELS_BIND = {
   settings() {
@@ -381,7 +386,7 @@ const PANELS_BIND = {
         const v = k === 'stickMode' ? +e.value : e.value;
         if (k === 'hudMode') setHudMode(v);
         else if (k === 'stickMode') setStickMode(v); else set(k, v);
-        if (k === 'units') refreshSliders();
+        if (k === 'units') { refreshSliders(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
         if (k === 'quality') applyQuality();
         if (k === 'touch') { applyLayout(); inputStatus(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
       };
@@ -407,8 +412,8 @@ const PANELS_BIND = {
     const row = $('#s-resetRow'), first = $('#s-reset');
     first.disabled = !S.coachDone && !Object.keys(S.done).length && !S.race.best;
     first.onclick = () => {
-      row.innerHTML = '<p>Clear your guided flight, lessons, stars and best times? This cannot be undone.</p><button class="btn" id="s-keep">Keep my progress</button><button class="btn danger" id="s-clear">Clear everything</button>';
-      $('#s-clear').onclick = () => { S.coachDone = false; S.done = {}; S.best = {}; S.stars = {}; S.race = {}; saveS(); refreshMenu(); row.innerHTML = '<p role="status">Lesson progress cleared.</p>'; };
+      row.innerHTML = '<p>Clear guided flight and lesson progress, stars, best times and your time trial replay? You can’t undo this.</p><button class="btn" id="s-keep">Keep my progress</button><button class="btn danger" id="s-clear">Clear progress</button>';
+      $('#s-clear').onclick = () => { S.coachDone = false; S.done = {}; S.best = {}; S.stars = {}; S.race = {}; saveS(); refreshMenu(); row.innerHTML = '<p role="status">Progress and time trial records cleared.</p>'; };
       $('#s-keep').onclick = () => { row.replaceChildren(first); first.focus(); };
       $('#s-keep').focus(); row.scrollIntoView({ block: 'nearest' });
     };
@@ -472,7 +477,7 @@ function closePanel() {
 }
 function updateAxesLive() {
   const box = $('#axesLive'); if (!box) return;
-  $('#gpName').textContent = GP.connected ? `Connected: ${GP.id}` : 'No gamepad detected yet. Press a button on it.';
+  $('#gpName').textContent = GP.connected ? `Connected to ${GP.id}` : 'No gamepad detected. Connect one and press a button.';
   const ax = GP.axes || []; if (box.children.length !== ax.length) box.innerHTML = ax.map((_, i) => `<div>Axis ${i} <span>0.00</span><i></i></div>`).join('');
   ax.forEach((v, i) => { const d = box.children[i]; d.querySelector('span').textContent = v.toFixed(2); const bar = d.querySelector('i'); bar.style.setProperty('--v', v.toFixed(3)); bar.classList.toggle('neg', v < 0); });
 }

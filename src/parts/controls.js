@@ -253,7 +253,7 @@ addEventListener('keydown', e => {
     if (L.cur) { L.retry = true; restartLesson(); }
     else if (RACE.active) startRace();
     else if (COACH.active) startCoach();
-    else { resetDrone(); APP.paused = false; toast('Reset on the home pad', 'ok'); }
+    else { resetDrone(); APP.paused = false; toast('Back on the home pad', 'ok'); }
     return;
   }
   if (e.repeat || APP.paused || APP.panel) return;
@@ -276,7 +276,7 @@ addEventListener('keydown', e => {
     case 'KeyH': holdStart('rth', 'keyboard'); break;
     case 'KeyT': holdStart('to', 'keyboard'); break;
     case 'KeyN': cycleTod(); break;
-    case 'KeyR': if (L.cur) restartLesson(); else if (RACE.active) startRace(); else if (COACH.active) startCoach(); else { resetDrone(); toast('Reset on the home pad'); } break;
+    case 'KeyR': if (L.cur) restartLesson(); else if (RACE.active) startRace(); else if (COACH.active) startCoach(); else { resetDrone(); toast('Back on the home pad'); } break;
   }
 });
 addEventListener('keyup', e => {

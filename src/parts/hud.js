@@ -7,8 +7,9 @@ const FORCED = 'Forced landing, low battery';
 // What the phone on the remote shows, in the words of the real app.
 function statusOf(bar) {
   if (D.crashed) return ['Aircraft crashed', 'crit'];
+  if (D.locked) return ['Motors locked', ''];
   const fix = D.gps ? 'GPS' : 'ATTI', w = D.gps ? '' : 'warn';
-  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: 'Returning to Home', force: FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : 'warn'];
+  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: D.auto.phase === 'land' ? 'Landing at home' : 'Returning home', force: FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : 'warn'];
   if (D.lowBatT > 0 && !bar) return [`Low battery, RTH in ${Math.ceil(D.lowBatT)} s`, 'crit']; // the top bar leaves this to the red message below it
   if (!D.airborne) return [D.motors ? `Motors on (${fix})` : `Ready to Go (${fix})`, w];
   return [`In Flight (${fix})`, w];
@@ -18,7 +19,7 @@ function beginnerStatusOf() {
   if (D.crashed) return ['Crashed', 'crit'];
   if (D.locked) return [short ? 'Locked' : 'Motors locked', ''];
   const w = D.gps ? '' : 'warn';
-  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: innerWidth <= 1100 || short ? 'Returning' : 'Returning home', force: innerWidth <= 1100 || short ? 'Low battery · landing' : FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : ''];
+  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: D.auto.phase === 'land' ? 'Landing' : innerWidth <= 1100 || short ? 'Returning' : 'Returning home', force: innerWidth <= 1100 || short ? 'Low battery · landing' : FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : ''];
   if (D.gps && D.airborne && Math.hypot(D.vel.x,D.vel.y,D.vel.z) < .27) return ['Hovering', ''];
   if (short && !w) return [D.airborne ? 'Flying' : D.motors ? 'Motors on' : 'Ready', ''];
   if (!D.airborne) return [D.gps ? (D.motors ? 'Motors running' : 'Ready to fly') : short ? 'No GPS' : D.motors ? 'Motors running, no GPS' : 'No GPS, will drift', w];
@@ -44,7 +45,7 @@ function applyHudMode() {
   $('#lblH').textContent = beg ? 'Height' : 'H';
   $('#lblD').textContent = beg ? 'Distance' : 'D';
   $('#lblHS').textContent = beg ? 'Speed' : 'H.S';
-  $('#lblVS').textContent = beg ? 'Climb' : 'V.S';
+  $('#lblVS').textContent = beg ? 'Vertical' : 'V.S';
   $('#hudChoice').value = S.hudMode;
   updateCamRail();
   hud.t = 0;
@@ -52,24 +53,26 @@ function applyHudMode() {
 function setHudMode(mode, quiet) {
   S.hudMode = mode === 'pro' ? 'pro' : 'beginner';
   saveS(); applyHudMode();
+  if (L.cur) renderLesson();
+  if (COACH.active) renderCoach();
   if (!quiet) toast(S.hudMode === 'beginner' ? 'Beginner instruments' : 'Pro instruments', 'ok', 1300);
 }
 // Text, level, and the short form a phone has room for.
 function warningOf() {
   if (D.crashed || D.auto?.type === 'force') return ['', ''];
   if (D.battery < 10 && !(D.lowBatT > 0)) return ['Battery critically low', 'crit', 'Battery low'];
-  if (D.braking && D.airborne) return ['Obstacle ahead, braking', 'crit', 'Obstacle'];
+  if (D.braking && D.airborne) return ['Braking for an obstacle', 'crit', 'Obstacle'];
   if (D.apasBypass && D.airborne) return ['', ''];
-  if (WORLD.city && D.airborne && CITY.over > .35) return ['People below: move to clear air', 'warn', 'People below'];
-  if (!WORLD.city && D.airborne && D.pos.x > PL_X - 14 && D.pos.x < PL_X + 14 && D.pos.y < 18) return ['Power lines near: the sensors cannot see wires', 'warn', 'Power lines'];
+  if (WORLD.city && D.airborne && CITY.over > .35) return ['People below · Steer clear', 'warn', 'People below'];
+  if (!WORLD.city && D.airborne && D.pos.x > PL_X - 14 && D.pos.x < PL_X + 14 && D.pos.y < 18) return ['Power lines nearby · Sensors miss wires', 'warn', 'Power lines'];
   if (D.altLimit) return [`Height limit reached (${Math.round(U.d(S.maxAlt))} ${U.ud()})`, 'warn', 'Height limit'];
-  if (D.windSat) return ['Strong wind: fly with caution', 'warn', 'Strong wind'];
+  if (D.windSat) return ['Strong wind · Watch for drift', 'warn', 'Strong wind'];
   // Said once: by the red message while it counts down, by the status while the drone flies home, here otherwise.
   if (D.battery < 25 && !D.auto && !(D.lowBatT > 0 || D.rthPrompt)) return ['Low battery', 'warn', 'Low battery'];
-  if (!D.gps) return ['Steer against the wind', 'warn', 'Drifting'];
+  if (!D.gps) return [D.airborne ? 'Steer against the wind' : 'No position hold', 'warn', D.airborne ? 'Drifting' : 'No GPS'];
   if (D.mode === 'S' && D.airborne && D.auto?.type !== 'rth') return ['Sport · Sensors off', 'warn', 'Sensors off'];
-  if (D.airborne && D.overWater) return ['Over water: the downward sensors are unreliable', 'warn', 'Over water'];
-  if (D.airborne && Math.hypot(D.pos.x - PILOT.x, D.pos.z - PILOT.z) > 450) return ['Far away: keep the drone in sight', 'warn', 'Far away'];
+  if (D.airborne && D.overWater) return ['Over water · Watch your height', 'warn', 'Over water'];
+  if (D.airborne && Math.hypot(D.pos.x - PILOT.x, D.pos.z - PILOT.z) > 450) return ['Far from pilot · Keep the drone in sight', 'warn', 'Far away'];
   return ['', ''];
 }
 // One line for screen readers, only when the words change. At most every two seconds, unless it cannot wait.
@@ -117,7 +120,7 @@ function updateHUD(dt) {
   const apas = avoidOn();
   const apasEl = $('#indApas');
   apasEl.className = 'ind pro-only' + (!apas ? ' off' : D.apasBypass ? ' bypass' : '');
-  put($('#apasLbl'), !apas ? 'Off' : S.avoid === 'bypass' ? 'APAS' : 'Brake');
+  put($('#apasLbl'), !apas ? 'Off' : S.avoid === 'bypass' && D.auto?.type !== 'rth' ? 'Bypass' : 'Brake');
   $('#apasIconPath').setAttribute('d', apas ? 'M9 12l2 2 4-4' : 'M9 9l6 6M15 9l-6 6');
   $('#apasChip').hidden = !(D.apasBypass && D.airborne && !D.crashed);
   D.sats = D.gps ? clamp(D.sats + (rnd() < 0.05 ? (rnd() < .5 ? -1 : 1) : 0), WORLD.city ? 10 + Math.round(clamp(D.agl / 8, 0, 8)) : 17, WORLD.city ? 13 + Math.round(clamp(D.agl / 7, 0, 9)) : 23) : 0; // towers hide part of the sky
@@ -144,17 +147,24 @@ function updateHUD(dt) {
   put($('#pauseLbl'), D.auto ? 'Cancel' : 'Hover');
   $('#btnPause').setAttribute('aria-label', D.auto ? 'Cancel automatic flight' : 'Stop and hover');
   if ((!D.gps && !D.auto) || (D.auto?.type === 'takeoff' && !D.airborne)) $('#btnPause').hidden = true;
-  $('#btnPause').title = D.auto ? 'Cancel automatic flight (Space)' : 'Brake at once and hover (Space)';
-  $('#btnTakeoff').setAttribute('aria-label', D.airborne ? 'Hold 1 second to land' : 'Hold 1 second to take off');
+  $('#btnPause').title = D.auto ? 'Cancel automatic flight (Space)' : 'Brake and hover (Space)';
+  $('#btnTakeoff').setAttribute('aria-label', D.airborne ? 'Hold for 1 second to land' : 'Hold for 1 second to take off');
   $('#app').classList.toggle('on-pad', !active);
   $('#app').classList.toggle('automatic', !!D.auto);
   $$('.ud').forEach(e => put(e, U.ud())); $$('.us').forEach(e => put(e, U.us()));
-  put($('#toLbl'), D.airborne ? 'Land' : 'Takeoff');
+  put($('#toLbl'), D.airborne ? 'Land' : 'Take off');
   $('#toArrow').setAttribute('d', D.airborne ? 'M12 4v11M7 10l5 5 5-5' : 'M12 16V5M7 10l5-5 5 5');
   $('#btnTakeoff').classList.toggle('ready-go', !D.airborne && !D.crashed);
   $('#btnRth').classList.toggle('on', D.auto?.type === 'rth');
   put($('#pvLbl'), D.video ? 'Video' : 'Photo'); $('#pvIcon use').setAttribute('href', D.video ? '#i-video' : '#i-camera');
   const sh = $('#btnShutter'); sh.classList.toggle('video', D.video); sh.classList.toggle('recording', !!D.rec);
+  const action = D.rec ? 'Stop recording' : D.video ? 'Start recording' : 'Take a photo';
+  if (hud.shutter !== action) {
+    hud.shutter = action;
+    sh.setAttribute('aria-label', action); sh.title = `${action} (P)`;
+    const pv = $('#btnPV'), change = D.video ? 'Switch to photo mode' : 'Switch to video mode';
+    pv.setAttribute('aria-label', `${D.video ? 'Video' : 'Photo'} mode. ${change}`); pv.title = `${change} (V)`;
+  }
   $('#rec').hidden = !D.rec; if (D.rec) put($('#rec span'), fmtT(D.recT));
   const pc = $('#photoCount'); pc.hidden = !APP.photos.length; put(pc, `${APP.photos.length} photo${APP.photos.length === 1 ? '' : 's'}`);
   $('#gimbalScale').style.opacity = gimbalShown > 0 && $('#touchTilt').hidden ? 1 : 0;

@@ -47,7 +47,7 @@ function readSettings(j) {
 let S = readSettings(null);
 try { S = readSettings(JSON.parse(localStorage.getItem(SKEY) || 'null')); } catch (e) { }
 function saveS() { try { localStorage.setItem(SKEY, JSON.stringify(S)); saveS.failed = false; } catch (e) { saveS.failed = true; } }
-const notKept = () => saveS.failed ? '<p class="note">This browser is not letting the trainer save, so this result will be gone when you close the page.</p>' : '';
+const notKept = () => saveS.failed ? '<p class="note">The trainer couldn’t save your progress. You’ll lose this result when you reload or close the tab.</p>' : '';
 const U = {
   d: m => S.units === 'ft' ? m * 3.28084 : m, ud: () => S.units === 'ft' ? 'ft' : 'm',
   s: v => S.units === 'ft' ? v * 2.23694 : v, us: () => S.units === 'ft' ? 'mph' : 'm/s'

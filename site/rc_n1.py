@@ -8,7 +8,11 @@ from guide_kit import chain, stacked, steps, live, gate_pair, MANUAL, TODAY
 RCNX = 'https://github.com/pverhaert/DJI_RCNx_for_drone_simulators'
 PYTHON = 'https://github.com/IvanYaky/DJI_RC-N1_SIMULATOR_FLY_DCL'
 ASSISTANT = 'https://www.dji.com/global/downloads/softwares/dji-assistant-2-consumer-drones-series'
+VGAMEPAD = 'https://github.com/yannbouteiller/vgamepad'
 VIGEM = 'https://github.com/nefarius/ViGEmBus'
+RETIREMENT = 'https://docs.nefarius.at/projects/ViGEm/End-of-Life/'
+DJI_APP = 'https://www.dji.com/uk/mini-5-pro/downloads?set_region=GB&site=brandsite'
+DJI_REMOTE = 'https://support.dji.com/help/content?customId=01700012002&spaceId=17'
 LUMIPAD = 'https://www.lumipaddrones.com/simulator/'
 H1 = 'Using your own RC-N1'
 out = lambda url, text: f'<a href="{url}" rel="noopener">{text}</a>'
@@ -30,59 +34,62 @@ def flip(path):
 
 def port():
     slot = lambda s: f'<rect class="dark" x="{20.6 if s > 0 else -49.1}" y="7.8" width="28.5" height="12.4" rx="2"/>'
-    return f'''<figure class="port"><svg viewBox="-92 -12 184 88" role="img" aria-label="The bottom edge of the remote: a storage slot for a stick on the left and on the right, and the USB-C port in the middle. The cable goes into the port in the middle.">
+    return f'''<figure class="port"><svg viewBox="-92 -12 184 88" role="img" aria-label="The USB-C port is on the bottom of the remote, between the two stick storage slots.">
 <path class="shell" d="{flip(EDGE)}"/><path class="seam" d="M-75 12.8-49.1 12.1M-20.6 12H20.6M49.1 12.1 75 12.8"/>{slot(-1)}{slot(1)}
 <rect class="recess" x="-7.45" y="7.6" width="14.9" height="9" rx="2.5"/><rect class="dark" x="-4.6" y="10.4" width="9.2" height="3.4" rx="1.7"/>
 <path class="aim" d="M0 34V20.5M-4 25 0 20 4 25"/><path class="cable" d="M0 76V58"/><path class="plug" d="M-4.2 39.5H4.2V44.5H6.4V58H-6.4V44.5H-4.2Z"/>
-</svg><figcaption>The bottom edge, with the face of the remote up. Use the port between the two stick slots, not the phone cable at the top.</figcaption></figure>'''
+</svg><figcaption>With the remote face up, plug the data cable into the centre port on the bottom edge. The cable at the top connects to your phone.</figcaption></figure>'''
 
 
-@page('rc-n1-simulator/', 'DJI RC-N1 Simulator: Use Your Remote on a PC',
-      'The DJI RC-N1 does not show up as a gamepad on its own. How to connect it to a PC simulator by USB, what to install, and how to practise without it.',
-      crumb='RC-N1 on a computer', parents=[('guides/', 'Guides')], group='guides', order=130, updated=TODAY, image='share-rc-n1',
-      teaser='Why a computer does not see your remote, what it takes to connect it, and a live check of what your browser sees.',
+@page('rc-n1-simulator/', 'Using a DJI RC-N1 with a Drone Simulator on a PC',
+      'Check whether your browser recognises a controller, learn how Windows software can connect a DJI RC-N1 and find options that need no extra software.',
+      crumb='RC-N1 on a computer', parents=[('guides/', 'Guides')], group='guides', order=130, updated='2026-12-30', image='share-rc-n1',
+      teaser='Check your controller in the browser and see what you need to use a real RC-N1 with the trainer.',
       schema=lambda p: [article_ld(p, H1, TODAY)])
 def rc_n1(p):
-    why = ('<p>When you plug an RC-N1 into a computer it shows up as a serial device, the kind that service software talks to, and not as a joystick. Windows, browsers and most games never notice the sticks. A small helper program can read them and pretend to be an Xbox 360 gamepad, which most simulators understand.</p>'
-           + chain([('Your RC-N1', 'Sends the stick positions'), ('USB-C data cable', 'Bottom port of the remote'), ('Helper program', 'Reads them on Windows'), ('Virtual Xbox 360 pad', 'What Windows now sees'), ('This simulator', 'Flies with it like any gamepad')]))
-    cable = (port() + '<ul><li>Use the USB-C port on the <strong>bottom</strong>. The manual gives it two jobs: charging, and connecting the remote to a computer.</li><li>Use a cable that carries data. Many charging cables do not.</li><li>Switch the remote on: press the power button, then press it again and hold.</li><li>Leave the drone switched off. You will be moving the sticks a lot.</li></ul>')
-    bridge = ('<p>Both programs below are free and come from volunteers. <strong>We did not write them and have not tested them with a real remote</strong>, so read the project page before you run anything. They need Windows.</p>'
-              + stacked(('Project', 'Reads', 'Needs', 'State'), [
-                  (out(RCNX, 'DJI_RCNx_for_<wbr>drone_simulators'), 'RC-N1, RC-N2, RC-N3', 'Windows 10 or 11, Node.js, the ViGEmBus driver, DJI Assistant 2', 'Last change in June 2026. No licence stated'),
-                  (out(PYTHON, '<span class="nb">DJI_RC-N1_</span><wbr>SIMULATOR_<wbr>FLY_DCL'), "The Mavic 3's RC-N1 (model RC231)", 'Python 3.9 or later with vgamepad and pyserial, DJI Assistant 2', 'Version 3.0.0 from September 2023. Apache 2.0 licence')])
-              + '<p>These are the steps for the first one, shortened from its own instructions.</p>'
+    why = ('<p>The RC-N1 sends its stick positions over a USB serial connection. This trainer reads gamepad input through your browser. A Windows helper program can translate the remote’s signals into the movements of a virtual Xbox 360 controller.</p>'
+           + chain([('RC-N1', 'Sends stick positions'), ('USB-C cable', 'Carries the data'), ('Windows helper', 'Translates the signals'), ('Virtual gamepad', 'Appears in the browser'), ('Flight trainer', 'Moves the drone')]))
+    cable = (port() + '<ul><li>Use a USB-C cable that carries data. A charging-only cable will power the remote but cannot send stick movements.</li><li>To switch on the remote, press the power button once, then press again and hold.</li><li>Leave the aircraft switched off throughout setup and practice.</li></ul>')
+    bridge = ('<p>These two independent projects describe how to use a DJI remote as a gamepad on Windows. <strong>Neither setup has been tested with a physical RC-N1 in this trainer.</strong> Review the project instructions and dependencies before installing anything.</p>'
+              + stacked(('Project', 'Supported remotes', 'Requirements'), [
+                  (out(RCNX, 'DJI RCNx for drone simulators'), 'RC-N1, RC-N2 and RC-N3', '64-bit Windows 10 or 11, Node.js LTS, ViGEmBus and DJI Assistant 2'),
+                  (out(PYTHON, 'DJI RC-N1 Simulator for DCL'), 'Mavic 3 RC-N1 (RC231)', 'Windows, Python 3, vgamepad, pyserial and DJI Assistant 2')])
+              + f'<p>Both projects use {out(VIGEM, "ViGEmBus")}, a virtual gamepad driver retired in 2023. On Windows, the Python package {out(VGAMEPAD, "vgamepad")} starts the driver installer automatically. Read the developer’s {out(RETIREMENT, "advisory about older installations")} before installing either helper.</p>'
+              + '<p>If you choose the first project, follow its Windows setup instructions in this order.</p>'
               + steps([
-                  ('Get the USB driver', f'Install {out(ASSISTANT, "DJI Assistant 2 (Consumer Drones Series)")} from DJI. It brings the driver for the remote. Then close it completely, because it blocks the port while it runs.'),
-                  ('Add the gamepad driver', f'Install Node.js and {out(VIGEM, "ViGEmBus")}, the driver that creates the virtual gamepad. Its author retired it in 2023. It can still be downloaded but gets no more updates.'),
-                  ('Get the program', 'Download the project from GitHub, open a terminal in its folder and run <code>npm install</code> once.'),
-                  ('Plug in and start', 'Switch the remote on, plug the cable into the bottom port, and run <code>npm start</code>. Leave that window open while you fly.'),
-                  ('Look before you fly', 'Move both sticks and watch them in the check below. Then open the simulator in the same browser.')]))
-    check = f'''<p>This part of the page is live. Plug in a gamepad, a transmitter, or an RC-N1 with a helper program running, and press a button on it. An RC-N1 without a helper will not appear.</p>
-<div class="pads"><p class="found" role="status">Nothing seen yet. Browsers show a controller only after you press a button on it.</p><div class="pair">{gate_pair()}</div><ul class="bars" aria-hidden="true"></ul></div>
-<p>If the knobs above move the wrong way, open Controls in the simulator's menu and pick the axes there. You can also turn an axis round.</p>'''
-    direct = f"<p>Chrome and Edge on a computer can let a web page talk to a serial device after you allow it. Some browser simulators use this to read the remote with no helper program. {out(LUMIPAD, 'Lumipad')}, a free one, says it reads the RC-N1 and the RC-N3 that way.</p><p>This trainer does not do it yet. If you want your own remote in your hands today and do not want to install anything, try theirs. Come back here for the Mavic 3 lessons.</p>"
-    others = stacked(('Remote or controller', 'Works here?', 'What to do'), [
-        ('Xbox or PlayStation gamepad', 'Yes, at once', 'Plug it in or pair it, and press a button'),
-        ('RC transmitter with a USB joystick mode', 'Yes', "Turn that mode on, then pick the axes under Controls in the simulator's menu"),
-        ('DJI RC-N2, RC-N3', 'Not by themselves', "Use DJI's own DJI Simulator app on a phone, or the first helper program above"),
-        ('DJI RC 2, RC Pro 2', 'No', 'DroneXL reports that DJI Fly on these remotes has a simulator built in'),
-        ('Keyboard, mouse, touch screen', 'Yes', f'Left stick on {key("W", "A", "S", "D")}, right stick on the arrow keys')])
-    without = (f'<p>The first lesson puts a 3D RC-N1 on the screen, with the same sticks, C, N and S switch, Pause button, Fn button and camera wheel in the same places. You press and drag every part while the propellers are locked. It is not the same as holding one, but you will know where everything is.</p>{figure("remote")}'
-               f'<p class="practise"><a class="more" href="{app(lesson=1)}">Meet the remote in lesson 1</a><a class="more" href="{href("controls/")}">What each control does</a></p>')
-    trouble = '''<ul><li><strong>The cable is in the wrong place.</strong> The cable at the top is for the phone. The port at the bottom is for the computer.</li><li><strong>The cable only charges.</strong> Try another one, and a short one.</li><li><strong>DJI Assistant 2 is still open.</strong> Look in the tray next to the clock and close it there too.</li><li><strong>The driver is missing.</strong> Open Device Manager and look under Ports (COM &amp; LPT). It should list "DJI USB VCOM For Protocol". If not, install DJI Assistant 2 again.</li><li><strong>The sticks move the wrong thing.</strong> Pick the axes under Controls in the simulator's menu.</li></ul>'''
+                  ('Install the USB driver', f'Install {out(ASSISTANT, "DJI Assistant 2 (Consumer Drones Series)")} from DJI. Close it completely afterwards so the helper can use the serial port.'),
+                  ('Check the requirements', 'The helper needs the long-term support (LTS) version of Node.js and the ViGEmBus driver.'),
+                  ('Install the helper', f'Download {out(RCNX, "the Node.js project")} from GitHub. In a terminal, open the project folder and run <code>npm install</code>.'),
+                  ('Connect the remote', 'Switch on the RC-N1, connect it to the PC and run <code>npm start</code> in the same folder. Leave the helper running while you practise.'),
+                  ('Test both sticks', 'Use the controller check below. Confirm that each stick moves the expected indicator before starting a lesson.')]))
+    check = f'''<p>Connect a gamepad or a transmitter in USB joystick mode. For an RC-N1, start the Windows helper first. Keep this tab active and press a button or move a stick. If several controllers are connected, the check shows the first one the browser reports.</p>
+<div class="pads"><p class="found" role="status">Nothing seen yet. Connect a controller and press a button or move a stick.</p><div class="pair">{gate_pair()}</div><ul class="bars" aria-hidden="true"></ul></div>
+<noscript><p>Enable JavaScript to use the controller check.</p></noscript>
+<p>Move one stick at a time. If the wrong indicator moves, note which axis responds. Open <strong>Controls</strong> in the simulator and choose the matching axis under <strong>Gamepad</strong>. Invert an axis if it moves in the opposite direction.</p>'''
+    direct = f'<p>This trainer cannot read a USB serial connection directly. {out(LUMIPAD, "Lumipad")} lists direct USB-C support for the RC-N1 and RC-N3 in desktop Chrome and Edge. If you prefer to skip the Windows helper, check its connection instructions.</p>'
+    others = stacked(('Controller', 'How to use it'), [
+        ('Xbox or PlayStation gamepad', 'Connect it by cable or Bluetooth, then press a button. Use the check above to confirm browser support.'),
+        ('RC transmitter with USB joystick mode', 'Enable joystick mode. Set the stick axes in the trainer’s Controls menu.'),
+        ('DJI RC-N2 or RC-N3', 'The Node.js helper lists both models. DJI also lists both for its own mobile simulator.'),
+        ('DJI RC Pro 2 or RC 2', 'This trainer has no direct connection for either remote. DJI documents a built-in simulator for the RC Pro 2.'),
+        ('Keyboard, mouse or touchscreen', f'Use {key("W", "A", "S", "D")} for the left stick and the arrow keys for the right. You can also drag the on-screen sticks.')])
+    without = (f'<p>Lesson 1 keeps the motors locked while you try the sticks, the flight mode switch, the camera tilt controls and the brake. On a larger screen you can explore the 3D RC-N1 with a mouse. On a phone, use the touch controls.</p>{figure("remote")}'
+               f'<p class="practise"><a class="more" href="{app(lesson=1)}">Try the controls in lesson 1</a><a class="more" href="{href("controls/")}">Find each button on the RC-N1</a></p>')
+    trouble = '''<ul><li><strong>The remote charges but does not connect.</strong> Check the bottom port and try another USB data cable.</li><li><strong>The helper cannot open the port.</strong> Close DJI Assistant 2, including any copy running in the Windows system tray.</li><li><strong>Windows cannot find the remote.</strong> In Device Manager, look under Ports (COM &amp; LPT) for “DJI USB VCOM For Protocol”. If it’s missing, check the cable and USB driver.</li><li><strong>The browser shows another controller.</strong> Disconnect other gamepads and try the check again.</li><li><strong>The sticks control the wrong movements.</strong> Check the axis assignments under Controls and the stick mode under Settings.</li></ul>'''
     questions = qa([
-        ('Does the RC-N1 work as a PC joystick?', 'Not on its own. It has no joystick mode, so it needs a helper program or a simulator that reads the serial port.'),
-        ('Does this work on a Mac?', 'The two helper programs are written for Windows. On a Mac, a simulator that reads the remote in Chrome or Edge is the simpler way. Safari cannot do it.'),
-        ('Can I use an RC-N1 with Liftoff or another FPV simulator?', "The first project says its virtual gamepad works with commercial simulators and names Liftoff as an example. Its own list of tested programs is Zephyr, DJI's simulator and DroneSimPro. Spring-centred sticks suit a camera drone better than acro flying."),
-        ('Which drones use the RC-N1?', 'The Mavic 3 manual names the Mini 2, Mavic Air 2, Air 2S and Mavic 3.'),
-        ('Will this change anything on my remote?', 'We cannot promise that it will not, because we have not tried it. The code of the Python project asks the remote to report its sticks in a simulator mode and then only reads. It does not write firmware. If you are unsure, use the simulator with a gamepad.'),
+        ('Can I plug an RC-N1 straight into this trainer?', 'A USB cable alone won’t work. The trainer needs a gamepad signal. A Windows helper can provide one.'),
+        ('Can I practise on a Mac?', 'Yes. Use the trainer with a keyboard, mouse or compatible gamepad. Both RC-N1 helpers described here are for Windows.'),
+        ('Can I use an RC-N1 with an FPV simulator?', 'Some simulators can use the same virtual Xbox controller. Check the simulator’s controller support and calibration instructions. The RC-N1 has spring-centred sticks, so the throttle can feel different from an FPV radio.'),
+        ('Which drones use the RC-N1?', 'Examples include the DJI Mini 2, Mavic Air 2, Air 2S and Mavic 3.'),
+        ('Does the helper change my remote?', 'These are third-party tools. Their behaviour has not been verified here. If you prefer to leave your RC-N1 disconnected, use the on-screen remote or a gamepad.'),
     ])
-    return article(p, H1, 'A PC won’t see the DJI RC-N1 as a gamepad over USB. Check your controller below, then follow the Windows setup or practise with a keyboard instead.', [
-        ('why', 'Why the computer does not see it', why), ('port', 'The right port and the right cable', cable), ('helper', 'Connect it on Windows with a helper program', bridge),
-        ('check', 'Check what your browser sees', check), ('direct', 'Simulators that read it without a helper', direct), ('others', 'Other remotes', others),
-        ('without', 'No remote with you?', without), ('trouble', 'If it does not connect', trouble), ('questions', 'Questions', questions)],
-        button('Check my controller', '#check') + button('Use a keyboard', app(lesson=1), 'more'), 'rc-n1',
-        [('DJI_RCNx_for_drone_simulators, project page', RCNX), ('DJI_RC-N1_SIMULATOR_FLY_DCL, project page', PYTHON), ('DJI Assistant 2 (Consumer Drones Series)', ASSISTANT), ('ViGEmBus, retired in 2023', VIGEM),
-         ('Mavic 3 user manual v2.3, pages 11, 12, 57 and 81', MANUAL), ('DJI Simulator and the remotes it supports', 'https://www.dji.com/global/downloads/djiapp/dji-simulator'), ('DroneXL on the simulator in the RC 2', 'https://dronexl.co/2026/05/04/dji-drone-simulator/'), ('Lumipad simulator', LUMIPAD),
-         ('Web Serial in browsers', 'https://caniuse.com/web-serial')],
+    return article(p, H1, 'This trainer needs extra software to use a real RC-N1 on Windows. Check what your browser detects or start lesson 1 with a keyboard and mouse.', [
+        ('why', 'How the connection works', why), ('port', 'Which USB port to use', cable), ('helper', 'Windows setup', bridge),
+        ('check', 'Check your controller', check), ('direct', 'Direct USB alternatives', direct), ('others', 'Other controllers', others),
+        ('without', 'Practise without a remote', without), ('trouble', 'Connection problems', trouble), ('questions', 'Questions', questions)],
+        button('Check my controller', '#check') + button('Try lesson 1', app(lesson=1), 'more'), 'rc-n1',
+        [('DJI RCNx for drone simulators on GitHub', RCNX), ('DJI RC-N1 Simulator for DCL on GitHub', PYTHON), ('DJI Assistant 2 (Consumer Drones Series)', ASSISTANT),
+         ('vgamepad installation notes for Windows', VGAMEPAD), ('ViGEmBus project archive', VIGEM), ('ViGEmBus end-of-life notice and updater advisory', RETIREMENT),
+         ('DJI Mavic 3 User Manual v2.3, pages 11, 12, 57 and 81 (PDF)', MANUAL), ('DJI Mini 5 Pro downloads, DJI Simulator section', DJI_APP),
+         ('DJI’s Mavic 4 Pro guide, section 2.8 on the RC Pro 2 simulator', DJI_REMOTE), ('Lumipad controller support', LUMIPAD)],
         ('controls/', 'guides/mode-1-vs-mode-2/', 'dji-flight-simulator-alternative/', 'lessons/')) + live()

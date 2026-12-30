@@ -13,103 +13,102 @@ FIGURES = [  # figure, published, measured
     ('Top speed in Sport', '21 m/s, or 19 m/s in the EU', '21.0 m/s'),
     ('Top speed in Normal', '15 m/s', '15.0 m/s'),
     ('Top speed in Cine', '5 m/s', '5.0 m/s'),
-    ('Climbing in Cine, Normal, Sport', '1, 6 and 8 m/s', '1.0, 6.0 and 8.0 m/s'),
-    ('Descending in Cine, Normal, Sport', '1, 6 and 6 m/s', '1.0, 6.0 and 6.1 m/s'),
-    ('Furthest lean in Cine, Normal, Sport', '25°, 30° and 35°', '25°, 30° and 35°'),
-    ('Stopping from full speed in Sport', 'Allow at least 30 m', '28 m'),
-    ('Hovering on one battery', '40 minutes', '40 minutes'),
-    ('Strongest wind it holds against', '12 m/s', 'Strays 0.6 m at most in five minutes'),
+    ('Climb speed in Cine, Normal and Sport', '1, 6 and 8 m/s', '1.0, 6.0 and 8.0 m/s'),
+    ('Descent speed in Cine, Normal and Sport', '1, 6 and 6 m/s', '1.0, 6.0 and 6.1 m/s'),
+    ('Maximum tilt in Cine, Normal and Sport', '25°, 30° and 35°', '25°, 30° and 35°'),
+    ('Stopping distance at full speed in Sport', 'Allow at least 30 m', '28 m'),
+    ('Maximum hover time', '40 minutes', 'About 40 minutes, estimated from battery use'),
+    ('Wind resistance', 'Up to 12 m/s', 'At 12 m/s, drift stayed within 0.6 m over five minutes'),
 ]
 STOPS = {'c': (3.1, '3 m'), 'n': (17, '17 m'), 's': (28.1, '28 m')}
 DRIFT = {'gps': .1, 'none': 11.1, 'least': 6.1, 'most': 17}   # metres after 10 seconds, hands off, in a 7 m/s wind, 24 tries each: the middle one, and the range without GPS
 
 GAPS = [
-    ('Before the first flight', 'You link the remote, activate the drone online and update its firmware.', 'It is ready to fly.'),
-    ('Where you may fly', 'DJI Fly knows restricted zones, and your country has rules.', 'No zones and no rules. You have to know them yourself.'),
-    ('Weak GPS', 'In good light the cameras underneath can still hold the drone in place. ATTI mode comes when they cannot either.', 'Without GPS it drifts at once.'),
-    ('Return to Home', 'In good light it can plan its own path around obstacles.', 'It climbs, turns, flies straight back and climbs over what is in the way.'),
-    ('Losing the signal', 'After about six seconds it comes home by itself, unless you chose something else in DJI Fly.', 'The connection never drops.'),
-    ('Automatic flight', 'FocusTrack, MasterShots, QuickShots, Hyperlapse and cruise control.', 'None of them. You fly every move by hand.'),
-    ('Thin branches', 'The sensors may miss them.', 'Trees are solid, and the sensors see them.'),
-    ('Weather', 'Rain, fog, cold, and wind that swirls around buildings.', 'A steady wind with gusts, weaker near the ground.'),
-    ('A crash', 'A repair, or worse.', 'Press R.'),
+    ('First flight', 'Activate the aircraft, check the firmware and make sure the remote is linked.', 'You can start a lesson straight away.'),
+    ('Airspace', 'Check local rules and airspace restrictions before you fly.', 'The practice areas have no airspace restrictions.'),
+    ('Weak GPS', 'Downward vision can help hold position if the light and surface are suitable.', 'In the ATTI lesson, the drone drifts with the wind.'),
+    ('Return to Home', 'Advanced RTH can plan a route around obstacles in suitable conditions.', 'The drone heads straight home and may climb to clear obstacles it detects.'),
+    ('Loss of signal', 'The response depends on your DJI Fly settings and the available positioning data.', 'The simulated radio link stays connected.'),
+    ('Automated camera moves', 'Features include FocusTrack, QuickShots and MasterShots.', 'You steer and frame the shot yourself.'),
+    ('Thin branches', 'Obstacle sensors can miss individual branches.', 'Sensors detect the shape of a tree as a whole.'),
+    ('Weather', 'Rain, fog, cold and local wind patterns can affect a flight.', 'Wind varies with height and gusts. There is no rain, fog or temperature model.'),
+    ('Crashes', 'A crash can cause injury or damage.', 'Press R to try again.'),
 ]
 VIEWS = [
     ('view-chase', 'Chase', 'Follow the drone from behind. Start here to see how each stick changes the way it moves.'),
     ('view-fpv', 'Drone camera', 'See through the lens. The horizon stays level as the drone leans. Drag up or down to tilt the camera.'),
     ('view-pilot', 'Pilot', 'Watch from the launch pad. Try turning the drone towards you and notice what happens when you steer left.'),
-    ('view-cine', 'Cinema', 'Watch the flight from a moving camera that follows the path of the drone.'),
+    ('view-cine', 'Cinema', 'Watch the drone from a series of moving camera angles.'),
 ]
 
 
 @page('features/', 'How Realistic Is This Mavic 3 Simulator?',
-      'What the free Mavic 3 simulator models: speed, tilt, braking, wind, obstacle sensing, Return to Home and battery. And what it does not.',
-      crumb='Features', group='learn', nav='Features', order=30, updated='2026-12-26', teaser='What the simulator models, measured against the manual, and what it leaves out.', image='og-features')
+      'Compare speed, braking and battery life with DJI’s Mavic 3 specifications. See how the trainer handles wind, obstacles and Return to Home.',
+      crumb='Features', group='learn', nav='Features', order=30, updated='2026-12-30', teaser='Compare speed, braking and drift in the simulator with the real Mavic 3.', image='og-features')
 def features(p):
-    plan = sensing({'ahead': '20 m ahead', 'behind': '16 m behind', 'side': '25 m', 'title': 'The drone from above, drawn to scale. Its sensors measure 20 m ahead, 25 m to each side and 16 m behind. An orange line ahead of it shows how far it needs to stop.'}, STOPS)
+    plan = sensing({'ahead': '20 m ahead', 'behind': '16 m behind', 'side': '25 m', 'title': 'Sensor range from above is up to 20 m ahead, 25 m to either side and 16 m behind. The line shows the stopping distance for the selected mode.'}, STOPS)
     pick = ''.join(f'<label><input type="radio" name="mode" value="{v}"{" checked" if v == "n" else ""}>{n}</label>' for v, n in (('c', 'Cine'), ('n', 'Normal'), ('s', 'Sport')))
     views = ''.join(f'<figure>{picture(k, "(min-width: 1500px) 668px, (min-width: 701px) 45vw, 92vw")}<figcaption><b>{n}</b>{t}</figcaption></figure>' for k, n, t in VIEWS)
     ruler = lambda metres, says, span='': f'<div class="ruler" style="--go:{metres / 18 * 100:.1f}%{span}" role="img" aria-label="{says}">{"<s></s>" if span else ""}<i></i>{picture("drone-top", "56px", alt="")}</div>'
     span = f';--from:{DRIFT["least"] / 18 * 100:.1f}%;--to:{(18 - DRIFT["most"]) / 18 * 100:.1f}%'
     return (intro('Inside the simulator',
                   'See how the Mavic 3 responds to wind, braking and obstacles. Compare the flight model with the real aircraft, then explore the camera views.',
-                  button('Start flying', app()) + button('Simulator limits', '#not-modelled', 'more'), 'airframe-detail')
-            + flight_bar(p, [('figures', 'Figures'), ('sensing', 'Sensing'), ('wind', 'Wind'), ('views', 'Views'), ('by-itself', 'Automatic'), ('not-modelled', 'Limits')], name='Features')
+                  button('Start guided flight', app(fly='coach')) + button('Simulator limits', '#not-modelled', 'more'), 'airframe-detail')
+            + flight_bar(p, [('figures', 'Figures'), ('sensing', 'Sensing'), ('wind', 'Wind'), ('views', 'Views'), ('by-itself', 'Flight tools'), ('not-modelled', 'Limits')], name='Features')
             + f'''
 <section class="band" aria-labelledby="figures"><div class="wrap">
 <h2 id="figures">Flight performance</h2>
-<p>We flew the simulator's own flight code in every mode, in still air at 90 m, and wrote down what it did. The wind row was flown in a 12 m/s wind.</p>
-{table(('Figure', 'DJI publishes', 'The simulator does'), FIGURES, f'Measured {day(MEASURED)}. The published figures are for sea level without wind.', label='Published and measured figures', stack=True)}
+<p>These tests compare the simulator with DJI’s published figures. Speed and braking tests used still air with obstacle avoidance off. The wind test used Normal mode with GPS.</p>
+{table(('Test', 'DJI specification', 'Simulator result'), FIGURES, f'Tested on {day(MEASURED)}. The hover estimate uses one minute of battery drain in still air. Low-battery warnings and landing can shorten a flight.', label='Published and measured figures', stack=True)}
 {link('guides/mavic-3-flight-modes/', 'What Cine, Normal and Sport change')}
 </div></section>
 <section class="band dark" aria-labelledby="sensing"><div class="wrap split sense">
 <div><h2 id="sensing">Sensors and braking</h2>
-<p>The shaded area shows sensor range. The orange line shows how far the trainer travels after you release the stick at full speed.</p>
+<p>Choose a mode to see how far the drone travelled after the pilot released the stick at full speed. The shaded area shows sensor range. The orange line shows stopping distance.</p>
 <fieldset class="pick"><legend class="sr">Flight mode</legend>{pick}</fieldset>
-<p class="mode-say c"><b>Cine, 5 m/s.</b> It stops in about 3 m. The sensors are on, on every side.</p>
-<p class="mode-say n"><b>Normal, 15 m/s.</b> It stops in about 17 m. The sensors are on, and 17 m is just inside the 20 m they measure ahead.</p>
-<p class="mode-say s"><b>Sport, 21 m/s.</b> It stops in about 28 m, and the obstacle sensors are off. DJI asks you to allow at least 30 m. Nothing but your eyes stops it from hitting a wall.</p>
-<p>In Cine and Normal you choose what happens at an obstacle: fly around it, stop in front of it, or carry on.</p></div>
+<p class="mode-say c"><b>Cine, 5 m/s.</b> The drone stopped in about 3 m, the shortest distance of the three modes.</p>
+<p class="mode-say n"><b>Normal, 15 m/s.</b> The drone took about 17 m to stop. That leaves little room within the 20 m forward sensor range.</p>
+<p class="mode-say s"><b>Sport, 21 m/s.</b> The simulated drone took about 28 m to stop. Obstacle avoidance is off. DJI advises allowing at least 30 m in still air.</p>
+<p>In Cine and Normal, choose <strong>Brake</strong> to slow down before a detected obstacle, <strong>Bypass</strong> to try to steer around it or <strong>Off</strong> to disable avoidance.</p></div>
 {plan}
 </div></section>
 <section class="wide-shot" aria-labelledby="misses">{picture('hanging-cable')}
 <div class="wrap band"><div class="split top"><h2 id="misses">What the sensors miss</h2>
-<div><p>DJI warns that the sensors can miss thin things such as power lines and branches, and may not work properly near water. The simulator copies that with cables and with the lake.</p>
-<p>Strings of lights hang over the avenue downtown, and the drone will fly into them without slowing down. Over the lake a message tells you not to trust the sensors below.</p>
-{button('Fly under the cable in lesson 14', app(lesson=14), 'more')}</div></div></div></section>
+<div><p>DJI warns that vision sensors can miss wires and thin branches. They can also struggle over water.</p>
+<p>In the simulator, the sensors miss the cables above the street. Fly low over the lake and a warning explains why you should watch your height.</p>
+{button('Practise spotting cables in lesson 14', app(lesson=14), 'more')}</div></div></div></section>
 <section class="band" aria-labelledby="wind"><div class="wrap">
-<h2 id="wind">Ten seconds with your hands off</h2>
-<p>The same drone in the same wind of 7 m/s. With GPS it leans into the wind and stays. Without GPS it keeps its height, but nothing holds it in place. DJI calls that ATTI mode.</p>
-<ul class="drift"><li><div><b>With GPS</b>About 10 cm</div>{ruler(DRIFT['gps'], 'It moved a tenth of a metre')}</li><li><div><b>Without GPS</b>About 11 m, and up to 17 m in gusts</div>{ruler(DRIFT['none'], 'It moved about 11 metres, between 6 and 17 depending on the gusts', span)}</li></ul>
-<p class="small">One mark is one metre. The pale band is the range over 24 tries. Measured in the simulator, {day(MEASURED)}.</p>
-{button('Hold it by hand in lesson 11', app(lesson=11), 'more')} {link('guides/atti-mode/', 'ATTI mode explained')}
+<h2 id="wind">How far does the drone drift in ten seconds?</h2>
+<p>With the wind set to 7 m/s, the simulated drone leant into the wind to hold position with GPS. In attitude (ATTI) mode, it held its height but drifted sideways.</p>
+<ul class="drift"><li><div><b>With GPS</b>About 10 cm</div>{ruler(DRIFT['gps'], 'The drone moved about 10 centimetres')}</li><li><div><b>Without GPS</b>About 11 m, reaching 17 m in gusts</div>{ruler(DRIFT['none'], 'The drone drifted about 11 metres, with a range of 6 to 17 metres', span)}</li></ul>
+<p class="small">Each mark represents one metre. The pale band shows the range across 24 tests without GPS on {day(MEASURED)}.</p>
+{button('Counter the drift in lesson 11', app(lesson=11), 'more')} {link('guides/atti-mode/', 'ATTI mode explained')}
 </div></section>
 <section class="band" aria-labelledby="views"><div class="wrap">
 <h2 id="views">One flight, four views</h2>
 <p>Choose a view at the top of the flight screen or tap <strong>Views</strong> on your phone. Press <kbd>C</kbd> to cycle through all four.</p>
 <div class="shots">{views}</div>
-<p>For just the live picture, choose <strong>Camera only</strong> in the view menu or press <kbd>B</kbd>. The sticks still work in the lower corners. Tap the picture or press <kbd>B</kbd> again to bring the controls back.</p>
+<p>Choose <strong>Camera only</strong> in the view menu or press <kbd>B</kbd> to hide the controls. On a touchscreen you can still steer from the lower corners. Tap the picture or press <kbd>B</kbd> again to bring the controls back.</p>
 </div></section>
 <section class="band" aria-labelledby="displays"><div class="wrap">
-<h2 id="displays">Plain words first, short labels later</h2>
-<div class="shots"><figure>{picture('display-beginner', "(min-width: 1500px) 668px, (min-width: 701px) 45vw, 92vw")}<figcaption><b>Beginner display</b>Height, distance and speed, written out.</figcaption></figure>
-<figure>{picture('display-pro', "(min-width: 1500px) 668px, (min-width: 701px) 45vw, 92vw")}<figcaption><b>Pro display</b>Laid out like DJI Fly: H, D, H.S and V.S, battery voltage, satellites and the distance to obstacles.</figcaption></figure></div>
+<h2 id="displays">Beginner and Pro displays</h2>
+<div class="shots"><figure>{picture('display-beginner', "(min-width: 1500px) 668px, (min-width: 701px) 45vw, 92vw")}<figcaption><b>Beginner display</b>Read your height above the home point, distance from home and speed at a glance.</figcaption></figure>
+<figure>{picture('display-pro', "(min-width: 1500px) 668px, (min-width: 701px) 45vw, 92vw")}<figcaption><b>Pro display</b>H and D show height and distance. H.S and V.S show horizontal and vertical speed. You can also check battery voltage and satellite count.</figcaption></figure></div>
 </div></section>
 <section class="band" aria-labelledby="by-itself"><div class="wrap">
-<h2 id="by-itself">What it does by itself</h2>
+<h2 id="by-itself">Flight tools and practice options</h2>
 <div class="pairs">
-<div><h3>Take-off</h3><p>Hold one button. It starts the motors, climbs to 1.2 m and waits.</p></div>
-<div><h3>Return to Home</h3><p>Closer than 5 m it lands where it is. From 5 to 50 m it flies back at the height it has. From further away it first climbs to the height you set.</p>{link('guides/return-to-home/', 'Which height to set')}</div>
-<div><h3>Low battery</h3><p>When the charge only just covers the way back, it offers to come home and gives you ten seconds to say no. At 10 percent it lands, and you can still steer.</p></div>
-<div><h3>Battery</h3><p>Good for up to 46 minutes at a steady 9 m/s. To practise the warnings, let it run six times faster, or switch the limit off.</p></div>
-<div><h3>Camera</h3><p>The gimbal stays level while the drone leans, and tilts from 35° up to straight down. The zoom goes from 1x to 28x, and photos and videos can be saved.</p></div>
-<div><h3>Time trial</h3><p>Fifteen gates across the airfield. Your best flight comes back as a ghost to race against.</p></div>
+<div><h3>Automatic take-off and landing</h3><p>Hold <strong>Take off</strong> for one second. With GPS the drone climbs to about 1.2 m and hovers. Hold <strong>Land</strong> to descend and stop the motors after touchdown.</p></div>
+<div><h3>Return to Home</h3><p>With GPS, hold <strong>Return</strong> or <strong>RTH</strong> for one second. Less than 5 m from home, the drone starts to descend. From 5 to 50 m it returns at its current height or climbs to at least 2 m above home. Further away, it climbs if below the preset return height, subject to the altitude limit. Select <strong>Cancel</strong> to take over.</p>{link('guides/return-to-home/', 'Choose a return height')}</div>
+<div><h3>Low battery</h3><p>With GPS, a low-battery warning gives you ten seconds to cancel the automatic return. At 10% charge a forced landing begins. You can still steer, but you cannot cancel the landing.</p></div>
+<div><h3>Battery settings</h3><p>Speed, climbing and wind affect battery use. Choose <strong>Fast</strong> to drain the battery six times faster and practise low-battery returns. Choose <strong>Unlimited</strong> to keep flying.</p></div>
+<div><h3>Camera</h3><p>The gimbal keeps the horizon level as the drone leans. Tilt from 35° above the horizon to straight down and zoom from 1× to 28×. Download photos and clips from the Gallery before closing the tab.</p></div>
+<div><h3>Time trial</h3><p>Fly through 15 gates across the airfield. On your next run, race against a replay of your fastest flight.</p></div>
 </div></div></section>
 <section class="band dark" aria-labelledby="not-modelled"><div class="wrap">
-<h2 id="not-modelled">What it leaves out</h2>
-<p>A simulator that hides its gaps teaches bad habits. These are ours.</p>
+<h2 id="not-modelled">Where the simulator differs from a real flight</h2>
 <div class="stacked" style="--a:'Real drone: ';--b:'Simulator: '">{table(('What', 'The real Mavic 3', 'The simulator'), GAPS, label='Differences between the real drone and the simulator')}</div>
-<p>Use it to train your hands and your sense of direction. Then read the manual and your local rules, and start small outdoors. {link('guides/first-drone-flight/', 'Plan your first real flight')}</p>
+<p>Use the simulator to practise the controls and learn how the drone moves. Before flying outdoors, read the aircraft manual and check local flight rules. {link('guides/first-drone-flight/', 'Plan your first real flight')}</p>
 </div></section>
-''' + sources(p, [manual('14, 16 to 22, 24 to 35, 65, 74 and 77'), ("DJI's download page for the Mavic 3", MANUAL_PAGE)], ('lessons/', 'controls/', 'guides/mavic-3-flight-modes/', 'faq/', 'about/'))
+''' + sources(p, [manual('14, 16 to 22, 24 to 35, 65, 74 and 77'), ("DJI's Mavic 3 specifications and test conditions", 'https://www.dji.com/mavic-3/specs'), ("DJI's download page for the Mavic 3", MANUAL_PAGE)], ('lessons/', 'controls/', 'guides/mavic-3-flight-modes/', 'faq/', 'about/'))
             + f'<script src="{script("pages.js")}" defer></script>')
