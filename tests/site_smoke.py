@@ -163,7 +163,7 @@ def home_works(browser, address, errors):
     page.keyboard.up("ArrowRight")
     assert demo.locator(".stick.active").count() == 0
     demo.get_by_role("button", name="Reset").click()
-    page.get_by_role("group", name="Show a place").get_by_role("button", name="Downtown").click()
+    page.get_by_role("group", name="Choose a location for free flight").get_by_role("button", name="Downtown").click()
     page.wait_for_function("document.querySelector('.place.active').id === 'city'")
     assert page.locator(".picks [aria-pressed=true]").inner_text() == "Downtown"
     assert page.locator(".place[inert]").count() == 2
