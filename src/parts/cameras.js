@@ -23,7 +23,7 @@ function setCleanView(on) {
     VIEW.previousRemote = VIEW.cameraRemote;
     setView('fpv', true);
     VIEW.cameraRemote = false;
-    hint.textContent = touchSticksOn() ? 'Tap to return. The sticks still work in the lower corners.' : 'Press B or click to bring the controls back.';
+    hint.textContent = touchSticksOn() ? 'Drag in the bottom corners to fly. Tap the centre to show controls.' : 'Press B or click the view to show controls.';
     hint.hidden = false;
     cleanTimer = setTimeout(() => hint.hidden = true, 2400);
   }

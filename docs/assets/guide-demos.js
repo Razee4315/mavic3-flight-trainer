@@ -21,7 +21,7 @@ const demos = {
     const traces = JSON.parse(box.dataset.traces), lanes = $$('.g-lane', box), button = $('.g-btn', box); let halt;
     const place = (lane, x) => { $('picture', lane).style.left = `${(8 + x) / 42 * 100}%`; $('i', lane).style.width = `${Math.max(0, x) / 42 * 100}%`; };
     button.onclick = () => {
-      halt?.(); let t = -8 / traces.C[0]; box.classList.add('g-go'); button.textContent = 'Fly in again';
+      halt?.(); let t = -8 / traces.C[0]; box.classList.add('g-go'); button.textContent = 'Replay braking';
       halt = loop(dt => {
         t += dt; let moving = false;
         for (const lane of lanes) {
@@ -67,10 +67,10 @@ const demos = {
         if (track.length > 120) track.shift();
         trail.setAttribute('points',track.join(' '));
       }
-      if (off > 11) return end(`<b>Blown away after ${d.t.toFixed(0)} seconds.</b> Push up and to the left, against the wind, before it gathers speed.`), false;
-      if (sats.checked) tell(d.t < 60 ? '<b>Satellites on.</b> The drone leans into the wind and holds its place without you. Now untick the box.' : '<b>Still there.</b> Untick the box to feel the difference.');
-      else if (d.in >= 10) return end('<b>Ten seconds, by hand.</b> That is the skill. Lesson 11 asks for fifteen, in three dimensions.'), false;
-      else tell(ok ? '<b>Hold it.</b> Small pushes up and to the left. Let go a little before it stops.' : '<b>Outside the ring.</b> Lean against the drift, then ease off early.');
+      if (off > 11) return end(`<b>You drifted off course after ${d.t.toFixed(0)} s.</b> Try a small correction before the drone picks up speed.`), false;
+      if (sats.checked) tell(d.t < 60 ? '<b>Satellites on.</b> Release the stick to hold position. Untick the box to try without GPS.' : '<b>GPS is active.</b> Untick the box to try holding position by hand.');
+      else if (d.in >= 10) return end('<b>You held position for ten seconds without GPS.</b> In lesson 11, aim for 15 seconds while controlling height too.'), false;
+      else tell(ok ? '<b>Inside the ring.</b> Counter the wind with small movements up and left. Ease off as you slow down.' : '<b>Outside the ring.</b> Steer back towards the centre and ease off as you approach it.');
     };
     start.onclick = () => { halt?.(); track.length=0; trail.setAttribute('points','0,0'); Object.assign(d, { next: 0, x: 0, y: 0, vx: 0, vy: 0, lx: 0, ly: 0, t: 0, in: 0, hold: null }); stick = [0, 0]; box.classList.add('g-go'); start.textContent = 'Start again'; pad.focus({ preventScroll: true }); halt = loop(step); };
     const move = e => { const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 46, y = (e.clientY - r.top - r.height / 2) / 46; const m = Math.max(1, Math.hypot(x, y)); stick = [x / m, y / m]; show(); };
@@ -92,12 +92,12 @@ const demos = {
         if (halt) keys.add(e.code);
       }
     }; pad.onkeyup = e => keys.delete(e.code); pad.onblur = () => keys.clear();
-    Object.assign(d, { x: 0, y: 0 }); document.addEventListener('visibilitychange', () => { if (document.hidden && halt) end('Paused. Press the button to start again.'); });
-    new IntersectionObserver(l => { if (!l.at(-1).isIntersecting && halt) end('Press the button to start again.'); }).observe(box); // A six-metre ring sets the drawing scale. Rotate only the image, never the flight axes.
+    Object.assign(d, { x: 0, y: 0 }); document.addEventListener('visibilitychange', () => { if (document.hidden && halt) end('The demo stopped. Select Try again to restart.'); });
+    new IntersectionObserver(l => { if (!l.at(-1).isIntersecting && halt) end('Select Try again to restart.'); }).observe(box); // A six-metre ring sets the drawing scale. Rotate only the image, never the flight axes.
     new ResizeObserver(() => { pixelsPerMetre = ring.getBoundingClientRect().width / 6; show(); }).observe(sky);
   },
 
-  /* Return to Home from the side. The route follows the rules in DJI's manual for the Preset setting. */
+  /* Return to Home from the side. The route illustrates Straight Line RTH in the Mavic 3 manual. */
   home(box) {
     const svg = $('svg', box), [away, high, safe] = $$('input', box), outs = $$('output', box), say = $('.g-say', box), button = $('.g-btn', box), craft = $('image', svg)?.getAttribute('href');
     const THINGS = [{ x: 30, w: 12, h: 17, name: 'the trees' }, { x: 76, w: 9, h: 41, name: 'the church spire' }]; let halt, at = null;
@@ -105,8 +105,8 @@ const demos = {
       const d = +away.value, h = +high.value, set = +safe.value, up = d > 50 ? Math.max(h, set) : Math.max(h, 2);
       const route = d < 5 ? [[d, h], [d, 0]] : [[d, h], ...(up > h ? [[d, up]] : []), [0, up], [0, 0]];
       const hit = d < 5 ? null : THINGS.filter(t => t.x <= d && t.h > up - 1).sort((a, b) => b.x - a.x)[0], tall = Math.max(0, ...THINGS.filter(t => t.x <= d).map(t => t.h));
-      const words = d < 5 ? `<b>${d} m away: it lands right there.</b> Closer than 5 m it does not fly home first, so check what is underneath.`
-        : `<b>${d} m away: ${up > h ? `it climbs to ${up} m, then flies home.` : `it flies home at ${up} m, with no climb.`}</b> ` + (hit ? `That meets ${hit.name}, ${hit.h} m tall. ${d > 50 ? 'Set a greater height.' : 'Within 50 m the set height is ignored, so climb by hand first.'}` : tall ? `It clears the tallest thing on the way by ${Math.round(up - tall)} m.` : 'Nothing is in the way.');
+      const words = d < 5 ? `<b>At ${d} m from home, the drone lands immediately.</b> Check the ground below it.`
+        : `<b>From ${d} m away, the drone ${up > h ? `climbs to ${up} m and heads home.` : `heads home at ${up} m without climbing.`}</b> ` + (hit ? `The drone hits ${hit.name} (${hit.h} m high). ${d > 50 ? 'Try a higher return height in the demo.' : 'The return height does not apply this close to home. Check the route and clearance.'}` : tall ? `It clears the highest obstacle by ${Math.round(up - tall)} m.` : 'The diagram shows a clear route.');
       return { d, h, set, up, route, hit, words: words.replace(/(\d) m\b/g, '$1\u00a0m') };
     };
     // A resize or a changed slider redraws the profile. Playback only moves the aircraft.
@@ -220,7 +220,7 @@ for (const box of $$('[data-demo]')) demos[box.dataset.demo]?.(box);
 /* Drawings that move by themselves can all be stopped with one button, and stand still for people who asked for less motion. */
 {
   const art = $$('svg').filter(s => s.querySelector('animate,animateMotion,animateTransform') && !s.closest('.g-move')), lamps = $('.g-lamps'), hosts = $$('.g-allpause'); let still = calm.matches;
-  const set = on => { still = on; for (const s of art) on ? s.pauseAnimations() : s.unpauseAnimations(); lamps?.classList.toggle('g-still', on); for (const h of hosts) h.firstChild.textContent = `${on ? 'Play' : 'Pause'} the ${h.dataset.what || 'drawings'}`; };
+  const set = on => { still = on; for (const s of art) on ? s.pauseAnimations() : s.unpauseAnimations(); lamps?.classList.toggle('g-still', on); for (const h of hosts) h.firstChild.textContent = `${on ? 'Play' : 'Pause'} ${h.dataset.what === 'lamps' ? 'light patterns' : 'diagrams'}`; };
   for (const h of hosts) h.append(el('button', { type: 'button', className: 'more', onclick: () => set(!still) })); if (art.length || lamps) set(still);
 }
 
@@ -241,7 +241,7 @@ for (const box of $$('[data-demo]')) demos[box.dataset.demo]?.(box);
     map.pauseAnimations(); map.setCurrentTime(+m.dataset.still);
     const label = () => {
       word.textContent = wanted ? 'Pause' : 'Play';
-      button.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the clip: ${name}`);
+      button.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} ${name} clip`);
       line.setAttribute('d',wanted ? ICON.pause : ICON.play);
     };
     const clock = t => {

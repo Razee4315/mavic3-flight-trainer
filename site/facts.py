@@ -1,29 +1,28 @@
-# Things more than one page says. Lesson names here must match the simulator (src/parts/lessons.js).
-# In an answer, {base} is the site's address and {size} the size of the offline file.
-LESSONS = [  # group, minutes, lessons: (long title, what it teaches), (short title, one line) for the home page
+# Shared lesson titles and locations. Keep the long titles in sync with src/parts/lessons.js.
+LESSONS = [  # group, minutes, lessons: (long title, description, short title, one-line summary)
     ('Basics', 10, [
-        ('Meet your RC-N1 remote', 'Try both sticks, the mode switch, camera tilt and the brake with the propellers locked.', 'Meet the remote', 'Practise with the propellers locked'),
-        ('First takeoff and steady hover', 'Start the motors, lift off, let GPS hold a steady hover and touch down gently.', 'First takeoff', 'Up, hold still, and down again'),
-        ('Climb and turn in place', 'Climb smoothly to 10 m, turn a full circle each way on the spot, and land on the home pad.', 'Climb and turn', 'Up to 10 m, one full turn each way'),
-        ('Fly forward, back and sideways', 'Climb to 4 m and pass five gates without turning the nose.', 'Move in every direction', 'Five gates, forward, back and sideways'),
+        ('Meet the RC-N1 remote', 'Try both sticks, change flight modes, tilt the camera and test the brake with the motors locked.', 'Meet the remote', 'Try the controls with the motors locked'),
+        ('Take off and hover', 'Start the motors, climb into the blue zone, hover for five seconds, then land and stop the motors.', 'Take off and hover', 'Hold your position for five seconds'),
+        ('Climb and turn in place', 'Climb to 10 m, turn a full circle each way and land on the home pad.', 'Climb and turn', 'Turn both ways at 10 m'),
+        ('Fly forward, backward, and sideways', 'Fly through five rings at 4 m without turning the drone.', 'Fly in four directions', 'Pass through five rings without turning'),
     ]),
     ('Orientation', 12, [
-        ('Square with the tail toward you', 'Fly to all four corners of a 25 m square with the tail towards you, so left stays left and right stays right.', 'Square, facing away', 'A 25 m square with the tail towards you'),
-        ('Nose-forward circuit', 'Fly the 25 m square again, turning at each corner so the camera always faces the way you travel.', 'Square, nose first', 'The same square, turning at every corner'),
-        ('Flying toward yourself', 'Watch from the ground and practise moving left and right while the drone faces you.', 'Facing you', 'Steer from the ground with the nose facing you'),
-        ('Orbit the water tower', 'Climb to 18 m, then slide and turn together to keep the tower in the middle of the picture.', 'Circle the water tower', 'Slide and turn together'),
+        ('Fly a square without turning', 'Keep the drone facing away from you as you fly the four sides of a 25 m square.', 'Fly a square', 'Keep the nose pointing away from you'),
+        ('Fly a square nose first', 'Fly the same square again. At each corner, turn the drone to face the next marker.', 'Square, nose first', 'Turn at each corner'),
+        ('Fly with the nose toward you', 'Practise steering from the ground when the drone’s left is your right.', 'Fly facing the pilot', 'Steer with the drone facing you'),
+        ('Orbit the water tower', 'Climb to 18 m, then move sideways and turn to keep the tower in view for a full circle.', 'Orbit the water tower', 'Keep the tower in view as you circle it'),
     ]),
     ('Advanced', 15, [
-        ('Figure-eight course', 'Fly seven gates along a figure eight with smooth, continuous turns.', 'Figure eight', 'Seven gates in one smooth line'),
-        ('Rooftop precision landing', 'Climb above the clubhouse roof, line up with the downward camera, land on the rooftop pad and fly back home.', 'Land on a roof', 'Line up with the downward camera'),
-        ('Wind without GPS (ATTI mode)', 'Steer against the wind to hold your position, then land on the pad without GPS braking.', 'No GPS, side wind', 'Hold your spot by hand in a 7 m/s wind'),
-        ('Return to Home', 'Fly across the field, start the automatic Return to Home, practise cancelling it, then let the drone land itself.', 'Return to Home', 'Start it, cancel it, then let it land'),
-        ('Cinematic gimbal and zoom shot', 'Switch to Cine, find the church through the drone camera and centre it before taking a photo.', 'A film shot', 'Slow mode, gimbal and zoom'),
+        ('Fly a figure eight', 'Link two loops through seven rings at a height of 5 m.', 'Figure eight', 'Link two loops through seven rings'),
+        ('Land on a rooftop', 'Line up with the pad on the clubhouse roof, land, then take off and fly home.', 'Land on a rooftop', 'Touch down on the clubhouse roof'),
+        ('Fly without GPS in ATTI mode', 'Counter a 7 m/s crosswind to stay in the first zone, then fly upwind to the second.', 'Fly without GPS', 'Hold position in a crosswind'),
+        ('Return to Home (RTH)', 'Start an automatic return, cancel it in flight, then restart it and watch the drone land.', 'Return to Home', 'Cancel and restart an automatic return'),
+        ('Photograph the village church', 'Switch to Cine mode, tilt the camera to frame the church and take a photo.', 'Aerial photography', 'Frame the village church in Cine mode'),
     ]),
     ('City', 10, [
-        ('Fly a street between towers', 'Follow the middle of a busy avenue, duck under a cable your sensors cannot see, and keep clear of people.', 'Down a city street', 'Under a cable the sensors cannot see'),
-        ('Follow a moving car', 'Track a car along the avenue at a steady distance, stopping when it stops at the lights.', 'Follow a car', 'Stop when it stops'),
-        ('Inspect a building', 'Cross above the lamps, then photograph the same wall from three heights.', 'Inspect a building', 'Three photos at three heights'),
+        ('Fly along a city street', 'Follow four rings along the avenue while avoiding overhead cables and pedestrians.', 'Fly along a street', 'Watch for cables and pedestrians'),
+        ('Follow a moving car', 'Follow the marked car for 20 seconds, matching its pace as it stops and starts.', 'Follow a moving car', 'Match its speed through the lights'),
+        ('Inspect a building', 'Face a brick wall and photograph it from three heights while keeping your distance.', 'Inspect a building', 'Photograph a wall from three heights'),
     ]),
 ]
 COUNT = sum(len(l) for _, _, l in LESSONS)
@@ -34,21 +33,6 @@ assert COUNT == len(DRAWN)
 
 PLACES = [
     ('valley', 'Alpine airfield', 'Practise hovering over the grass, then circle the water tower.'),
-    ('lake', 'Lakeside', 'Follow the shoreline and keep the water’s edge in frame.'),
-    ('city', 'Downtown', 'Track a moving car through the streets or land on a rooftop.'),
-]
-
-FAQ = [
-    ("I've never flown a drone before. Where do I start?",
-     'Press Start flying. The simulator opens with plain labels (height, distance, speed) and a coach that shows which key or stick to move. Hold T, or hold the Takeoff button on screen, to lift off. If you let go of everything, the drone brakes and hovers where it is.'),
-    ('Is the Mavic 3 Flight Trainer free?', 'Yes. It runs in your browser with no account and nothing to install, and the source is on GitHub.'),
-    ('Can I download it and fly offline?', 'Yes. The download is one HTML file of about {size} that holds the whole simulator. Open it in Chrome, Edge, Firefox or Safari and it works without an internet connection. <a href="{base}download/">The download page</a> has the steps.'),
-    ('Do I need a physical controller?', 'No. The keyboard and mouse work right away, and phones and tablets show two sticks on the screen. Xbox and PlayStation gamepads work at once. RC transmitters with a USB joystick mode work after you pick the axes under Controls in the menu. A DJI RC-N1 does not act as a USB joystick on its own: <a href="{base}rc-n1-simulator/">here is how to connect one</a>.'),
-    ('Which stick mode should I use?', 'Keep Mode 2, which is already selected. It is the DJI default: the left stick climbs and turns, the right stick flies forward, back and sideways. Pick Mode 1 or Mode 3 only if you already fly a remote set up that way.'),
-    ('How realistic is the flight behaviour?', "It is based on DJI's published Mavic 3 specifications: the Cine, Normal and Sport speeds (5, 15 and 21 m/s) and tilt limits (25°, 30° and 35°), braking to a hover, drift without GPS, obstacle sensing that misses thin wires and water, Return to Home, battery use and the 1x to 28x zoom. It is a training aid, not an aerodynamic study."),
-    ('Can it replace real flight practice?', 'No. Use it to build stick confidence, nose-in orientation and emergency habits. Then practise with the real aircraft in a wide open place, with the DJI manual read and your local rules followed.'),
-    ('Does it work on a phone or tablet?', 'Yes, in modern mobile browsers including Chrome and Safari, with two touch sticks on the screen.'),
-    ('Is it an FPV simulator?', 'No. It behaves like a GPS camera drone: let go of the sticks and it stops and hovers.'),
-    ('Does DJI have a simulator of its own?', 'Yes, a phone app called DJI Simulator. It needs an RC-N2 or RC-N3 remote and does not list the Mavic 3. DJI ended its older Windows simulator in June 2024. <a href="{base}dji-flight-simulator-alternative/">Compare what is left</a>.'),
-    ('Is this an official DJI product?', 'No. I built it to learn how to fly a drone. DJI has no affiliation with this simulator.'),
+    ('lake', 'Lakeside', 'Follow the shoreline past the pier and watch for the power line.'),
+    ('city', 'Downtown', 'Fly between towers and watch for traffic, pedestrians and cables.'),
 ]

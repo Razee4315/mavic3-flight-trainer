@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fly the Mavic 3 Simulator Online | Mavic 3 Flight Trainer</title>
+<title>Mavic 3 Flight Trainer | Free 3D Drone Simulator</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://razee4315.github.io/mavic3-flight-trainer/app/">
-<meta name="description" content="Fly a DJI Mavic 3 in a free 3D simulator. Guided lessons, a busy city, a lake and an alpine airfield, with keyboard, gamepad or touch sticks.">
-<meta property="og:title" content="Fly the Mavic 3 Simulator Online">
-<meta property="og:description" content="Free 3D drone simulator with 16 lessons and three places to explore.">
+<meta name="description" content="Practise flying a simulated DJI Mavic 3 with a keyboard, gamepad or touch controls. Try 16 lessons, explore three locations or race through 15 gates.">
+<meta property="og:title" content="Mavic 3 Flight Trainer | Free 3D Drone Simulator">
+<meta property="og:description" content="Learn to take off, hover and land in your browser. Try 16 lessons, free flight or a 15-gate time trial.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://razee4315.github.io/mavic3-flight-trainer/app/">
 <meta property="og:image" content="https://razee4315.github.io/mavic3-flight-trainer/assets/img/og.jpg">
+<meta property="og:image:alt" content="A Mavic 3 hovers above the simulated airfield with chalets and mountains in the background.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
 <style>
@@ -1489,7 +1490,7 @@ details>div{padding-bottom:18px}
   <header id="topbar">
     <button id="btnMenu" class="top-pill" aria-label="Open menu" title="Pause and open the flight menu (Esc)"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><span>Menu</span></button>
     <div id="modeWrap">
-      <button id="modeBadge" aria-expanded="false" aria-controls="modeMenu" title="Flight mode: Cine, Normal or Sport (1 / 2 / 3)">Normal</button>
+      <button id="modeBadge" aria-expanded="false" aria-controls="modeMenu" title="Choose Cine, Normal or Sport (1, 2 or 3)">Normal</button>
       <div id="modeMenu" class="flight-pop" role="group" aria-label="Flight mode" hidden>
         <button data-mode="C"><b>Cine</b><small>Slow, precise moves</small><span>5 m/s</span></button>
         <button data-mode="N"><b>Normal</b><small>Everyday flying</small><span>15 m/s</span></button>
@@ -1497,40 +1498,40 @@ details>div{padding-bottom:18px}
         <button id="btnHudMode"><span id="hudModeLbl">Show pro instruments</span></button>
       </div>
     </div>
-    <div id="status" title="Flight status. Green means GPS is holding the position."><i></i><span id="statusText">Ready to fly</span></div>
-    <div id="apasChip" hidden title="Obstacle avoidance is steering around something"><i></i><span>Steering around an obstacle</span></div>
+    <div id="status" title="Flight status and GPS availability"><i></i><span id="statusText">Ready to fly</span></div>
+    <div id="apasChip" hidden title="Obstacle avoidance is steering the drone around an obstacle"><i></i><span>Steering around an obstacle</span></div>
     <div id="warnText"></div>
     <div class="spacer"></div>
-    <div class="ind" id="indBat" title="Aircraft battery and the flight time left"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect id="batFill" x="4.5" y="9.5" width="12" height="5" rx="1" fill="currentColor" stroke="none"/></svg><b id="batPct">100%</b><small class="pro-only" id="batV">17.6V</small><span class="beg-only" id="flyTimeBeg">40 min</span></div>
-    <div class="ind pro-only" id="indTime" title="Flight time left"><b id="flyTime">40:00</b></div>
-    <div class="ind pro-only" id="indRc" title="Remote signal"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="9" rx="3"/><circle cx="8.5" cy="13.5" r="1.6"/><circle cx="15.5" cy="13.5" r="1.6"/><path d="M12 9V4"/></svg><span class="bars" id="rcBars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
-    <div class="ind pro-only" id="indApas" title="Obstacle avoidance (APAS 5.0)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path id="apasIconPath" d="M9 12l2 2 4-4"/></svg><small id="apasLbl">APAS</small></div>
-    <div class="ind pro-only" id="indGps" title="GPS satellites in use"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l7-7 3 3-7 7zM13 13l4 4M9 15l-3 3M15 9l3-3M17 17a3 3 0 0 0 3-3"/></svg><b id="satN">20</b><span class="bars" id="gpsBars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+    <div class="ind" id="indBat" title="Battery level and estimated flight time remaining"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect id="batFill" x="4.5" y="9.5" width="12" height="5" rx="1" fill="currentColor" stroke="none"/></svg><b id="batPct">100%</b><small class="pro-only" id="batV">17.6 V</small><span class="beg-only" id="flyTimeBeg">40 min</span></div>
+    <div class="ind pro-only" id="indTime" title="Estimated flight time remaining"><b id="flyTime">40:00</b></div>
+    <div class="ind pro-only" id="indRc" title="Remote signal strength"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="9" rx="3"/><circle cx="8.5" cy="13.5" r="1.6"/><circle cx="15.5" cy="13.5" r="1.6"/><path d="M12 9V4"/></svg><span class="bars" id="rcBars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+    <div class="ind pro-only" id="indApas" title="Obstacle avoidance status (APAS)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path id="apasIconPath" d="M9 12l2 2 4-4"/></svg><small id="apasLbl">Bypass</small></div>
+    <div class="ind pro-only" id="indGps" title="GPS satellite count and signal strength"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l7-7 3 3-7 7zM13 13l4 4M9 15l-3 3M15 9l3-3M17 17a3 3 0 0 0 3-3"/></svg><b id="satN">20</b><span class="bars" id="gpsBars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
     <button id="btnHelp" class="top-pill" aria-label="Controls and help" title="Controls, shortcuts and field guide"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Controls</span></button>
   </header>
 
 
   <nav id="viewSwitch" aria-label="Camera views">
     <div class="quick-views"><button data-view="chase"><svg class="i " aria-hidden="true"><use href="#i-chase"/></svg><span>Chase</span></button><button data-view="fpv"><svg class="i " aria-hidden="true"><use href="#i-onboard"/></svg><span>Drone camera</span></button></div>
-    <button id="btnView" aria-expanded="false" aria-controls="viewMenu" aria-label="Choose camera view" title="Choose a view (C to cycle)">
+    <button id="btnView" aria-expanded="false" aria-controls="viewMenu" aria-label="Choose camera view" title="Choose a camera view (C to cycle)">
       <svg class="i viewIcon" aria-hidden="true"><use href="#i-chase"/></svg><span id="viewLbl">Chase</span><span class="viewWord">Views</span><svg class="i arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
     </button>
     <div id="viewMenu" class="flight-pop" role="group" aria-label="Choose a view" hidden>
       <button data-view="chase"><svg class="i " aria-hidden="true"><use href="#i-chase"/></svg><b>Chase</b><small>Follow behind the drone</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
       <button data-view="fpv"><svg class="i " aria-hidden="true"><use href="#i-onboard"/></svg><b>Drone camera</b><small>See through the lens</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
       <button data-view="pilot"><svg class="i " aria-hidden="true"><use href="#i-pilot"/></svg><b>Pilot</b><small>Watch from the ground</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
-      <button data-view="cine"><svg class="i " aria-hidden="true"><use href="#i-film"/></svg><b>Cinema</b><small>Moving shots from outside</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
-      <button id="btnClean" title="Camera only (B). Tap the picture or press B to come back."><svg class="i " aria-hidden="true"><use href="#i-clean"/></svg><b>Camera only</b><small>Hide all flight controls</small><kbd class="key-tip">B</kbd></button>
+      <button data-view="cine"><svg class="i " aria-hidden="true"><use href="#i-film"/></svg><b>Cinema</b><small>Watch from changing angles</small><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg></button>
+      <button id="btnClean" title="Hide the controls. Tap the view or press B to show them again."><svg class="i " aria-hidden="true"><use href="#i-clean"/></svg><b>Camera only</b><small>Hide the controls</small><kbd class="key-tip">B</kbd></button>
     </div>
   </nav>
 
   <div id="deck">
     <div id="left">
-      <section id="coach" class="fcard" aria-label="First flight coach" hidden>
+      <section id="coach" class="fcard" aria-label="Guided first flight" hidden>
         <div class="fc-top"><span class="fc-no" id="coachStepLbl">First flight · 1 of 4</span>
           <div class="dots" id="coachDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <button id="coachRestart" class="mini" aria-label="Restart guided flight" title="Restart guided flight (R)"><svg class="i " aria-hidden="true"><use href="#i-restart"/></svg></button>
-          <button id="coachExit" class="mini" aria-label="Leave the coach and fly freely" title="Leave the coach and fly freely"><svg class="i " aria-hidden="true"><use href="#i-close"/></svg></button>
+          <button id="coachExit" class="mini" aria-label="Switch to free flight" title="End guidance and keep flying"><svg class="i " aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
         <div class="ch-body">
           <div class="ch-copy" aria-live="polite" aria-atomic="true">
@@ -1564,12 +1565,12 @@ details>div{padding-bottom:18px}
         </div>
       </section>
 
-      <section id="raceHud" class="fcard" hidden aria-label="Time trial"><div class="clock" id="raceClock">0.00</div><div class="cell"><small>Gate</small><b id="raceGate">1 / 12</b></div><div class="cell" id="raceGap"><small>Best</small><b>None</b></div><span class="grow"></span><button id="raceRestart" class="mini" aria-label="Restart time trial" title="Restart (R)"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg></button><button id="raceExit" class="mini" aria-label="Leave time trial" title="Leave time trial"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button><i id="raceBar"></i></section>
+      <section id="raceHud" class="fcard" hidden aria-label="Time trial"><div class="clock" id="raceClock">0.00</div><div class="cell"><small>Gate</small><b id="raceGate">1 / 15</b></div><div class="cell" id="raceGap"><small>Best</small><b>None</b></div><span class="grow"></span><button id="raceRestart" class="mini" aria-label="Restart time trial" title="Restart (R)"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg></button><button id="raceExit" class="mini" aria-label="Leave time trial" title="Leave time trial"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button><i id="raceBar"></i></section>
 
       <aside id="leftrail" class="rail" aria-label="Flight buttons">
-        <button id="btnTakeoff" class="rb ready-go" aria-label="Take off or land" title="Hold for 1 s to take off or land (T)"><span class="prog"></span><svg class="i" viewBox="0 0 24 24"><path id="toArrow" d="M12 16V5M7 10l5-5 5 5"/><path d="M5 20h14"/></svg><small id="toLbl">Takeoff</small><em>Hold 1s</em><kbd>T</kbd></button>
-        <button id="btnRth" class="rb" aria-label="Return home" title="Hold for 1 s to fly back and land (H)"><span class="prog"></span><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><small id="rthLbl">Return</small><em>Hold 1s</em><kbd>H</kbd></button>
-        <button id="btnPause" class="rb" aria-label="Stop and hover" title="Brake at once and hover (Space)"><svg class="i" aria-hidden="true"><use href="#i-brake"/></svg><small id="pauseLbl">Hover</small><kbd>Space</kbd></button>
+        <button id="btnTakeoff" class="rb ready-go" aria-label="Hold for one second to take off or land" title="Hold for one second to take off or land (T)"><span class="prog"></span><svg class="i" viewBox="0 0 24 24"><path id="toArrow" d="M12 16V5M7 10l5-5 5 5"/><path d="M5 20h14"/></svg><small id="toLbl">Take off</small><em>Hold 1 s</em><kbd>T</kbd></button>
+        <button id="btnRth" class="rb" aria-label="Return to Home (RTH). Hold for one second." title="Hold for one second to fly home and land (H)"><span class="prog"></span><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><small id="rthLbl">Return</small><em>Hold 1 s</em><kbd>H</kbd></button>
+        <button id="btnPause" class="rb" aria-label="Brake and hover" title="Brake and hover (Space)"><svg class="i" aria-hidden="true"><use href="#i-brake"/></svg><small id="pauseLbl">Hover</small><kbd>Space</kbd></button>
       </aside>
 
       <section id="nav" aria-label="Instruments">
@@ -1581,14 +1582,14 @@ details>div{padding-bottom:18px}
         </button>
         <div id="mapPanel" class="flight-pop" hidden>
           <div class="map-head"><b>Flight map</b><button class="mini" id="mapClose" aria-label="Close map"><svg class="i " aria-hidden="true"><use href="#i-close"/></svg></button></div>
-          <canvas id="navmap" width="280" height="280" title="Map, north up. H is the home pad, the blue dot is you."></canvas>
+          <canvas id="navmap" width="280" height="280" aria-label="Flight map with north at the top" title="H marks home. The blue dot marks the pilot. The arrow shows the drone’s heading."></canvas>
           <div class="map-key"><span>Home</span><span>Pilot</span><span>Target</span></div>
         </div>
         <div id="tele">
-          <div title="Height above the take-off point"><small id="lblH">Height</small><b id="tH">0.0</b><u class="ud">m</u></div>
-          <div title="Distance from the take-off point"><small id="lblD">Distance</small><b id="tD">0.0</b><u class="ud">m</u></div>
+          <div title="Height relative to the home point"><small id="lblH">Height</small><b id="tH">0.0</b><u class="ud">m</u></div>
+          <div title="Horizontal distance from the home point"><small id="lblD">Distance</small><b id="tD">0.0</b><u class="ud">m</u></div>
           <div title="Speed over the ground"><small id="lblHS">Speed</small><b id="tHS">0.0</b><u class="us">m/s</u></div>
-          <div id="teleVS" title="Climb or descent speed"><small id="lblVS">Climb</small><b id="tVS">0.0</b><u class="us">m/s</u></div>
+          <div id="teleVS" title="Climb or descent speed"><small id="lblVS">Vertical</small><b id="tVS">0.0</b><u class="us">m/s</u></div>
         </div>
       </section>
     </div>
@@ -1617,8 +1618,8 @@ details>div{padding-bottom:18px}
     <div id="camTools">
       <button id="zoomCycle" title="Choose zoom (Z)" aria-label="Choose zoom" aria-expanded="false" aria-controls="zoom">1×</button>
       <div id="zoom" hidden class="flight-pop" role="group" aria-label="Zoom"><button data-z="1">1×</button><button data-z="2">2×</button><button data-z="4">4×</button><button data-z="7">7×</button><button data-z="14">14×</button><button data-z="28">28×</button></div>
-      <button id="btnPV" class="rb" aria-label="Switch between photo and video" title="Photo or video (V)"><svg id="pvIcon" class="i" aria-hidden="true"><use href="#i-camera"/></svg><small id="pvLbl">Photo</small></button>
-      <button id="btnShutter" aria-label="Take a photo or record" title="Take a photo or record (P)"><i></i></button>
+      <button id="btnPV" class="rb" aria-label="Switch between photo and video" title="Switch between photo and video (V)"><svg id="pvIcon" class="i" aria-hidden="true"><use href="#i-camera"/></svg><small id="pvLbl">Photo</small></button>
+      <button id="btnShutter" aria-label="Take a photo or control video recording" title="Take a photo or control video recording (P)"><i></i></button>
     </div>
     <button id="btnCamToggle" class="rb" aria-label="Adjust camera tilt" aria-controls="touchTilt" aria-expanded="false" title="Adjust the camera angle"><svg class="i " aria-hidden="true"><use href="#i-tilt"/></svg><small id="tiltReadout">0°</small></button>
   </aside>
@@ -1638,7 +1639,7 @@ details>div{padding-bottom:18px}
     <div id="rcLabels"></div>
     <div id="rcDock">
       <button id="rcSize" title="Change remote size" aria-label="Remote size, Auto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span>Auto</span></button>
-      <button id="rcLabBtn" title="Labels on the remote">All labels</button><button id="rcToggle" title="Hide the remote (M)">Hide<kbd class="key-tip">M</kbd></button>
+      <button id="rcLabBtn" title="Cycle through essential labels, all labels and no labels">All labels</button><button id="rcToggle" title="Hide the remote (M)">Hide<kbd class="key-tip">M</kbd></button>
     </div>
   </div>
   <div id="keybar" hidden>
@@ -1684,7 +1685,7 @@ details>div{padding-bottom:18px}
           <button id="btnResume" class="fly-button primary" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Resume flight</button>
           <button id="btnStart" class="fly-button primary" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Start guided flight</span></button>
           <button id="btnFree" class="flight-option" disabled aria-haspopup="dialog">
-            <svg class="i" aria-hidden="true"><use href="#i-free"/></svg><span><b>Free flight</b><small>Choose a place to fly solo.</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>
+            <svg class="i" aria-hidden="true"><use href="#i-free"/></svg><span><b>Free flight</b><small>Choose a location and set the wind.</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>
           </button>
           <div class="more-flights">
             <button id="btnShowLessons" disabled aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span>Flight school</span><small id="courseCount"></small><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -1693,14 +1694,14 @@ details>div{padding-bottom:18px}
         </div>
       </section>
       <div class="flight-base">
-        <p id="inputStatus"></p>
+        <p id="inputStatus" role="status"></p>
         <div class="preferences"><label>Display<select id="hudChoice" disabled><option value="beginner">Beginner</option><option value="pro">Pro</option></select></label>
           <label class="stk">Sticks<select id="stickChoice" disabled><option value="1">Mode 1</option><option value="2" selected>Mode 2</option><option value="3">Mode 3</option></select></label></div>
       </div>
       <section id="preview" aria-label="Aircraft preview">
         <div class="boot-cover">
           <img src="files/place-valley.5df11d5549.webp" alt="" width="720" height="450">
-          <p id="bootStatus" role="status">Loading the simulator…</p>
+          <p id="bootStatus" role="status"><noscript>Enable JavaScript and reload this page to start the simulator.</noscript></p>
         </div>
         <span id="previewLocation"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Alpine airfield</span></span>
         <button id="tour" disabled aria-label="Aircraft tour" aria-pressed="false" aria-controls="partGuide"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Aircraft tour</span></button>
@@ -1726,9 +1727,9 @@ details>div{padding-bottom:18px}
             <button data-tod="dusk"><svg class="i" aria-hidden="true"><use href="#i-dusk"/></svg><span>Dusk</span></button></div>
           <label for="airWind">Wind<input type="range" id="airWind" min="0" max="12" step="1"><output id="airWindV"></output></label></div>
         <div id="placeList">
-          <button data-place="valley"><img src="files/place-valley.5df11d5549.webp" alt="" width="720" height="450"><b>Alpine airfield</b><span>Wide open grass and a mountain village. Good for beginners.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
-          <button data-place="lake"><img src="files/place-lake.1879efcf85.webp" alt="" width="720" height="450"><b>Lakeside</b><span>Skim the water and follow the shore. Watch for the power line.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
-          <button data-place="city"><img src="files/place-city.d838207118.webp" alt="" width="720" height="450"><b>Downtown</b><span>Navigate narrow streets, moving traffic and tall towers.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button data-place="valley"><img src="files/place-valley.5df11d5549.webp" alt="" width="720" height="450"><b>Alpine airfield</b><span>Practise hovering over the grass, then circle the water tower.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button data-place="lake"><img src="files/place-lake.1879efcf85.webp" alt="" width="720" height="450"><b>Lakeside</b><span>Follow the shoreline past the pier and watch for the power line.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button data-place="city"><img src="files/place-city.d838207118.webp" alt="" width="720" height="450"><b>Downtown</b><span>Fly between towers and watch for traffic, pedestrians and cables.</span><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
         </div>
       </dialog>
       <dialog id="training" class="dlg" aria-labelledby="courseHeading">
@@ -1763,9 +1764,10 @@ if (location.protocol.startsWith('http') && !homeLink.querySelector('img').getAt
 // A link from the lesson guide launches straight into the chosen exercise.
 // Show that exercise while the scripts and aircraft are on their way.
 const bootStatus = document.getElementById('bootStatus');
+bootStatus.textContent = 'Loading the simulator…';
 const bootMenu = document.getElementById('menu');
 {
-  const lessons = [["Meet your RC-N1 remote", "Try both sticks, the mode switch, camera tilt and the brake with the propellers locked."], ["First takeoff and steady hover", "Start the motors, lift off, let GPS hold a steady hover and touch down gently."], ["Climb and turn in place", "Climb smoothly to 10 m, turn a full circle each way on the spot, and land on the home pad."], ["Fly forward, back and sideways", "Climb to 4 m and pass five gates without turning the nose."], ["Square with the tail toward you", "Fly to all four corners of a 25 m square with the tail towards you, so left stays left and right stays right."], ["Nose-forward circuit", "Fly the 25 m square again, turning at each corner so the camera always faces the way you travel."], ["Flying toward yourself", "Watch from the ground and practise moving left and right while the drone faces you."], ["Orbit the water tower", "Climb to 18 m, then slide and turn together to keep the tower in the middle of the picture."], ["Figure-eight course", "Fly seven gates along a figure eight with smooth, continuous turns."], ["Rooftop precision landing", "Climb above the clubhouse roof, line up with the downward camera, land on the rooftop pad and fly back home."], ["Wind without GPS (ATTI mode)", "Steer against the wind to hold your position, then land on the pad without GPS braking."], ["Return to Home", "Fly across the field, start the automatic Return to Home, practise cancelling it, then let the drone land itself."], ["Cinematic gimbal and zoom shot", "Switch to Cine, find the church through the drone camera and centre it before taking a photo."], ["Fly a street between towers", "Follow the middle of a busy avenue, duck under a cable your sensors cannot see, and keep clear of people."], ["Follow a moving car", "Track a car along the avenue at a steady distance, stopping when it stops at the lights."], ["Inspect a building", "Cross above the lamps, then photograph the same wall from three heights."]];
+  const lessons = [["Meet the RC-N1 remote", "Try both sticks, change flight modes, tilt the camera and test the brake with the motors locked."], ["Take off and hover", "Start the motors, climb into the blue zone, hover for five seconds, then land and stop the motors."], ["Climb and turn in place", "Climb to 10 m, turn a full circle each way and land on the home pad."], ["Fly forward, backward, and sideways", "Fly through five rings at 4 m without turning the drone."], ["Fly a square without turning", "Keep the drone facing away from you as you fly the four sides of a 25 m square."], ["Fly a square nose first", "Fly the same square again. At each corner, turn the drone to face the next marker."], ["Fly with the nose toward you", "Practise steering from the ground when the drone\u2019s left is your right."], ["Orbit the water tower", "Climb to 18 m, then move sideways and turn to keep the tower in view for a full circle."], ["Fly a figure eight", "Link two loops through seven rings at a height of 5 m."], ["Land on a rooftop", "Line up with the pad on the clubhouse roof, land, then take off and fly home."], ["Fly without GPS in ATTI mode", "Counter a 7 m/s crosswind to stay in the first zone, then fly upwind to the second."], ["Return to Home (RTH)", "Start an automatic return, cancel it in flight, then restart it and watch the drone land."], ["Photograph the village church", "Switch to Cine mode, tilt the camera to frame the church and take a photo."], ["Fly along a city street", "Follow four rings along the avenue while avoiding overhead cables and pedestrians."], ["Follow a moving car", "Follow the marked car for 20 seconds, matching its pace as it stops and starts."], ["Inspect a building", "Face a brick wall and photograph it from three heights while keeping your distance."]];
   const number = Number(new URLSearchParams(location.hash.slice(1)).get('lesson') ?? new URLSearchParams(location.search).get('lesson'));
   const lesson = lessons[number - 1];
   if (lesson) {
@@ -1811,20 +1813,20 @@ function showBootError() {
   if (bootStatus.hidden) return;
   let graphics = false;
   try { graphics = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { }
-  bootFailed(graphics ? 'The simulator could not start. Check your connection.'
-    : 'Enable hardware acceleration and WebGL in your browser to start the simulator.');
+  bootFailed(graphics ? 'The simulator couldn’t start. Reload the page to try again.'
+    : 'The simulator needs WebGL 2. Enable hardware acceleration or try another browser.');
 }
 window.addEventListener('error', showBootError);
 window.addEventListener('unhandledrejection', showBootError);
 // A slow connection and an interrupted download need different advice.
-const slowLoad = setTimeout(() => { document.getElementById('bootStatus').textContent = 'Loading the flight simulator…'; }, 6000);
+const slowLoad = setTimeout(() => { bootStatus.textContent = 'Still loading the simulator…'; }, 6000);
 document.addEventListener('DOMContentLoaded', () => {
   clearTimeout(slowLoad);
-  if (!window.trainerLoaded) bootFailed('The download stopped before the end. Check your connection.');
+  if (!window.trainerLoaded) bootFailed('The download stopped. Check your connection and try again.');
 });
 </script>
 <link rel="modulepreload" href="files/three.3e690ac7d1.js">
-<script type="module" src="files/trainer.c16dab82db.js"></script>
+<script type="module" src="files/trainer.e5cba6641d.js"></script>
 
 </body>
 </html>

@@ -475,7 +475,7 @@ const PL_X = 104;
     const x = PL_X + Math.sin(z * 0.01) * 3, b = terrainH(x, z);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 13, 8), wood); pole.position.set(x, b + 6.5, z); pole.castShadow = true; scene.add(pole);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 0.18), wood); arm.position.set(x, b + 12.4, z); arm.castShadow = true; scene.add(arm);
-    addCyl(x, z, 0.3, b - 1, b + 13, 'a power-line pole');
+    addCyl(x, z, 0.3, b - 1, b + 13, 'an electricity pole');
     tops.push({ x, z, y: b + 12.65 });
   }
   const geos = [];

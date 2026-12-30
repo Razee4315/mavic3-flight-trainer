@@ -2,7 +2,7 @@
 from layout import script, rows, table, when, esc
 import pages
 
-TODAY = '2026-12-26'   # the day the facts on these pages were last checked
+TODAY = '2026-12-30'   # the day the facts on these pages were last checked
 TODAY_TEXT = when(TODAY)
 MANUAL = 'https://dl.djicdn.com/downloads/DJI_Mavic_3/20240723/DJI_Mavic_3_User_Manual_v2.3_EN.pdf'   # DJI's own copy
 
@@ -53,8 +53,11 @@ def layout_drawing(mode):
         neg, pos = WORDS[across]; hi, lo = WORDS[up]; far = 57
         return (f'<circle class="rim" cx="{cx}" cy="96" r="44"/><path class="cross" d="M{cx - 36} 96h72M{cx} 60v72"/><circle class="knob" cx="{cx}" cy="96" r="10"/>'
                 + lines(cx, 40, hi, 'middle') + lines(cx, 164, lo, 'middle') + lines(cx - far, 101, neg, 'end') + lines(cx + far, 101, pos, 'start'))
-    says = f'Left stick: up and down to {LONG[ly].lower()}, left and right to {LONG[lx].lower()}. Right stick: up and down to {LONG[ry].lower()}, left and right to {LONG[rx].lower()}.'
-    says = says.replace('to forward', 'to fly forward')
+    def describe(side, across, up):
+        vertical = 'climb or descend' if up == 'thr' else 'fly forwards or backwards'
+        horizontal = 'turn' if across == 'yaw' else 'slide sideways'
+        return f'Move the {side} stick up or down to {vertical}, and left or right to {horizontal}.'
+    says = f'{describe("left", lx, ly)} {describe("right", rx, ry)}'
     return f'<svg class="hands-map" viewBox="0 0 420 180" role="img" aria-label="{esc(says)}">{one(108, lx, ly)}{one(312, rx, ry)}</svg>'
 
 

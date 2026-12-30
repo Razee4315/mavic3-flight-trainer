@@ -9,7 +9,8 @@ from pages import page, BASE, DOCS, HERE, NAME, REPO
 from layout import app, article_ld, button, esc, flight_bar, intro, practise, rows, squeeze, table
 import media, pages
 
-UPDATED = '2026-12-26'
+PUBLISHED = '2026-12-26'
+UPDATED = '2026-12-30'
 DJI_SPECS = 'https://www.dji.com/support/product/mavic-3'   # opened on 26 Dec 2026: "Unfolded (without propellers) 347.5×283×107.7 mm", "Diagonal Length 380.1 mm"
 
 # Name, published size, our model, both in millimetres.
@@ -123,8 +124,8 @@ def body(p):
     top = compare('made-drone-wire', 'made-drone-finished', 'Wireframe', 'Finished',
                   'Share of the aircraft shown as a wireframe, in percent',
                   'One model, before and after applying materials.', True, '(min-width: 1500px) 760px, (min-width: 1000px) 51vw, 92vw')
-    words = intro('Building the Mavic 3',
-                 'Drag the divider to see the mesh under the surface. Here’s how we shaped the aircraft, built a working remote and made both run in a browser.',
+    words = intro('Building a 3D Mavic 3',
+                 'Drag the divider to see the wireframe beneath the surface. Follow the aircraft and RC-N1 remote from the first measurements to the models you fly in the browser.',
                  button('Explore the build', '#wrong') + button('Start flying', app(), 'more'))
     out = [f'<div class="wrap opening">{words}<div>{top}</div></div>',
            flight_bar(p, [('wrong', 'Why'), ('measure', 'Measuring'), ('shape', 'Shaping'), ('wire', 'Wireframe'), ('apart', 'Parts'), ('smaller', 'Making it light'), ('speed', 'Speed')], 'How it was made')]
@@ -135,14 +136,14 @@ def body(p):
         drawings() + (compare('made-drone-old', 'made-drone-finished', 'Old', 'New', 'Share of the picture that shows the old drone, in percent', 'The old and new models from a similar angle under studio light.') if ready('made-drone-finished') and both else '')))
 
     out.append(part('measure', 'Measuring',
-        f"""<p>DJI publishes four overall sizes for the unfolded Mavic 3. They became our frame, and the finished parts had to match it.</p>
+        f"""<p>We used four dimensions from DJI’s specifications to check the proportions of the unfolded model.</p>
 <p>We found no published number for the width of a seam or the curve of the nose. We estimated those details from drawings and photographs.</p>
-{table(('Size', 'Published', 'Our model'), [(a, f'{b:.1f} mm', f'{c:.1f} mm') for a, b, c in SIZES], f'Without propellers. Published: <a href="{DJI_SPECS}" rel="noopener">DJI, Mavic 3 specifications</a>, last checked <time datetime="{UPDATED}">26 December 2026</time>. Ours: read off straight-on renders of the finished parts. DJI calls 347.5 mm the length, but it is the distance across the front motors.', label='Published sizes and our model').replace('<div class="table"', '<div class="table" style="margin-top:28px"', 1)}"""))
+{table(('Size', 'Published', 'Our model'), [(a, f'{b:.1f} mm', f'{c:.1f} mm') for a, b, c in SIZES], f'Measurements exclude the propellers. See <a href="{DJI_SPECS}" rel="noopener">DJI, Mavic 3 specifications</a>, last checked <time datetime="{UPDATED}">26 December 2026</time>. Ours: read off straight-on renders of the finished parts. DJI calls 347.5 mm the length, but it is the distance across the front motors.', label='Published sizes and our model').replace('<div class="table"', '<div class="table" style="margin-top:28px"', 1)}"""))
 
     steps = [('made-step-1', 'The first test. One block under studio light, to find the right greys.'),
-             ('made-step-2', 'The body shells. The round holes are waiting for sensors, the slot on top for the air intake.'),
+             ('made-step-2', 'The round openings in the shell hold the sensors. The slot on top is the air intake.'),
              ('made-step-3', f'The shell at the eleventh pass, built from {BODY_PARTS} parts including vents and glass.'),
-             ('made-step-4', 'A status light: small lamps behind a smoked window.'),
+             ('made-step-4', 'Small lamps behind a tinted cover form the status light.'),
              ('made-step-5', 'A corner of the camera. The seam is a real gap between two shells, and the plastic has a grain.')]
     out.append(part('shape', 'Shaping the shell',
         f"""<p>We wrote Python scripts that build each part in Blender. The large shells start as a rule that says how far any point in space is from the surface. The computer then wraps a mesh around that rule.</p>
@@ -167,18 +168,18 @@ def body(p):
 
     marks = ''.join(f'<span style="left:{x * 100:.1f}%;top:{y * 100:.1f}%" aria-hidden="true">{i}</span>' for i, (_, (x, y), _) in enumerate(PARTS, 1))
     out.append(part('apart', 'Inside the remote',
-        '<p>Every control of the real remote is a separate piece here, so it can move in the simulator too. The coach in lesson 1 points at each one, and you try it.</p>' + practise((1, 'Try every control in lesson 1')),
+        '<p>The sticks, buttons, switch and dial are separate parts, so they can move independently. In lesson 1 you can try the sticks, change flight modes, tilt the camera and test the brake.</p>' + practise((1, 'Try the remote in lesson 1')),
         f'<div class="apart"><figure>{media.picture("made-remote-apart", "(min-width: 1500px) 770px, (min-width: 821px) 53vw, 92vw")}{marks}</figure><ol>' + ''.join(f'<li><strong>{a}.</strong> {t}</li>' for a, _, t in PARTS) + '</ol></div>'
         + (f'<figure>{media.picture("made-drone-apart", sizes)}<figcaption>The drone with its arms, rotors, camera and gimbal separated.</figcaption></figure>' if ready('made-drone-apart') else '')))
 
     out.append(part('smaller', 'From 2.28 million triangles to 58,888',
-        f"""<p>The detailed remote is far too heavy to send to a browser. So we built a light copy and let Blender write the colour, the shine and the soft shadows of the detailed one into four pictures, which are wrapped around the light one.</p>
-<p>Blender's GLB export of the light remote is {mb(REMOTE_BYTES['blender'])}. Our own format stores only the differences from one point to the next and brings it down to {mb(REMOTE_BYTES['packed'])}. The four pictures add {mb(REMOTE_BYTES['pictures'])}.{f" The detailed drone has {DRONE[0]/1e6:.1f} million triangles. The export uses {n(DRONE[1])} across both levels of detail and reuses the arms and rotors." if DRONE else f" The detailed drone is heavier still. Its body, arms and camera add up to {DRONE_DETAILED / 1e6:.1f} million triangles."}</p>""",
-        f'<div class="versus">{areas(*REMOTE)}<div>{table(("Part of the remote", "Detailed", "In the game"), [("Front shell", *map(n, FACE)), ("Back shell and clamp", *map(n, BACK)), ("Two sticks", *map(n, STICKS)), ("Everything else", *map(n, REMOTE_REST))], label="Triangles in each part of the remote")}</div></div>'
-        + compare('made-detail-high', 'made-detail-low', 'Detailed', 'In the game', 'Share of the picture that shows the detailed remote, in percent', 'Two renders in Blender: the detailed remote on the left, the light one on the right. The small lights show the difference: they are no longer quite round.')))
+        f"""<p>To help the remote load faster, we built a simpler model. Blender transferred the colour, reflections and shadows from the detailed model to four textures that wrap around the simpler one.</p>
+<p>Blender’s GLB export of the simpler remote is {mb(REMOTE_BYTES['blender'])}. Our own format stores only the differences from one point to the next and brings it down to {mb(REMOTE_BYTES['packed'])}. The four textures add {mb(REMOTE_BYTES['pictures'])}.{f" The detailed drone has {DRONE[0]/1e6:.1f} million triangles. The export uses {n(DRONE[1])} across both levels of detail and reuses the arms and rotors." if DRONE else f" The detailed drone is heavier still. Its body, arms and camera add up to {DRONE_DETAILED / 1e6:.1f} million triangles."}</p>""",
+        f'<div class="versus">{areas(*REMOTE)}<div>{table(("Part of the remote", "Detailed", "In the simulator"), [("Front shell", *map(n, FACE)), ("Back shell and clamp", *map(n, BACK)), ("Two sticks", *map(n, STICKS)), ("Everything else", *map(n, REMOTE_REST))], label="Triangles in each part of the remote")}</div></div>'
+        + compare('made-detail-high', 'made-detail-low', 'Detailed', 'In the simulator', 'Share of the picture that shows the detailed remote, in percent', 'Compare the detailed model on the left with the browser model on the right. Look closely at the small lights to see where the simpler model has fewer curves.')))
 
     most = max(v for _, v, _ in FRAME)
-    bars = ('<table class="bars"><thead><tr><th scope="col">Drawing one picture</th><th scope="col"><span class="sr">Share</span></th><th scope="col">Time</th></tr></thead><tbody>'
+    bars = ('<table class="bars"><thead><tr><th scope="col">Drawing one frame</th><th scope="col"><span class="sr">Share</span></th><th scope="col">Time</th></tr></thead><tbody>'
             + ''.join(f'<tr><th scope="row">{a}</th><td><i aria-hidden="true">{f"<u style={chr(34)}width:{(v - w) / most * 100:.1f}%{chr(34)}></u><u style={chr(34)}width:{w / most * 100:.1f}%{chr(34)}></u>" if w else f"<u style={chr(34)}width:{v / most * 100:.1f}%{chr(34)}></u>"}</i></td><td class="num">{v} ms</td></tr>' for a, v, w in FRAME) + '</tbody></table>')
     head, lines = ('Quality', 'Old simulator', 'New renderer, test build'), SPEED
     if SPEED_FINAL: head, lines = (*head, 'Finished'), [(*r, SPEED_FINAL[r[0]]) for r in SPEED]
@@ -188,10 +189,10 @@ def body(p):
             compare('made-before-front', 'made-after-front', 'First build', 'Current model',
                     'Share of the picture showing the first build, in percent', 'Both versions use the same camera and location.')))
     out.append(part('speed', 'Testing on a laptop',
-        """<p>We test on a laptop with Intel HD Graphics 630, the graphics part built into its processor. A smooth 60 pictures a second leaves 16.7 milliseconds for each one. The old simulator needed about 30.</p>
-<p>The surprise was the phone on the remote. Copying its small screen to the graphics chip took 4.9 ms, more than drawing the whole remote. One setting, changed in one line, gave that time back.</p>""",
+        """<p>We tested on a laptop with integrated Intel HD Graphics 630. To display 60 frames per second, the browser has about 16.7 milliseconds to draw each frame. The old simulator needed about 30 ms.</p>
+<p>Copying the phone display to the graphics chip took 4.9 ms per frame, almost two thirds of the time spent drawing the remote. Changing one setting eliminated that cost.</p>""",
         f'<div class="pair"><div>{bars}<p class="aside">The old simulator at High quality over the airfield. The dark end of the second bar is the phone screen being copied.</p></div>'
-        f'<div>{table(head, lines, "Pictures per second over the airfield in a 1440 by 900 window, measured on 26 December 2026 before the new models went in. The laptop was warm and busy, and runs differ by about 20 percent, so read the direction and not the last digit.", label="Pictures per second")}</div></div>'))
+        f'<div>{table(head, lines, "Frames per second over the airfield at 1440 × 900 on 26 December 2026, before the new models were added. Results varied by about 20% between runs.", label="Frames per second")}</div></div>'))
 
     if ready('made-final'): out.append(f'<section class="chapter dark"><div class="wrap"><figure style="margin:0">{media.picture("made-final", sizes)}<figcaption>The finished drone and remote.</figcaption></figure></div></section>')
 
@@ -202,9 +203,9 @@ def body(p):
            ('An image generator', 'we used ChatGPT to make the mountain backdrop on the home page and the source images for the mountain and grass textures in the simulator.'),   # site/photography.md
            ('Manrope', 'the typeface. SIL Open Font License.')] + ([AI_LINE] if AI_CREDIT else [])                                        # docs/assets/fonts/manrope.LICENSE
     out.append(part('tools', 'Tools and credits',
-        f"""<p>{NAME} is an independent simulator. It is not made, sponsored or approved by DJI. We left the maker's logos off both models on purpose.</p>
-<p>The code, the scenery and the models the simulator loads are on <a href="{REPO}" rel="noopener">GitHub</a>. If you spot something that is wrong on the drone or the remote, tell us there.</p>""",
-        '<ul class="kit" style="margin-top:40px">' + ''.join(f'<li><strong>{a}:</strong> {t}</li>' for a, t in kit) + '</ul>'))
+        f"""<p>{NAME} is an independent project. DJI does not sponsor or endorse it. We left the manufacturer’s logos off both models.</p>
+<p>You can view the source code, scenery and models on <a href="{REPO}" rel="noopener">GitHub</a>. If you spot a problem with the aircraft or the remote, open an issue there.</p>""",
+        '<ul class="kit" style="margin-top:40px">' + ''.join(f'<li><strong>{a}</strong> {t}</li>' for a, t in kit) + '</ul>'))
     near = [pages.PAGES[s] for s in ('controls/', 'features/', 'lessons/') if s in pages.PAGES]
     out.append(f'<section class="wrap after" aria-labelledby="next"><h2 id="next">Now fly it</h2>{rows([(q.slug, esc(q.crumb or q.title), esc(q.teaser)) for q in near])}</section>{SLIDE}')
     return '\n'.join(out)
@@ -218,5 +219,5 @@ TITLE = 'How We Built a 3D Mavic 3 for a Browser Simulator'
       crumb='How it was made', group='project', order=55, updated=UPDATED, image='made-share', theme='made',
       teaser='How the 3D drone and remote were measured, modelled and made light enough for a browser.',
       head=lambda p: f'<style>{squeeze((HERE / "styles/made.css").read_text(encoding="utf-8"))}</style>\n',
-      schema=lambda p: [article_ld(p, 'How we built our 3D Mavic 3 and its remote', UPDATED)])
+      schema=lambda p: [article_ld(p, 'How we built our 3D Mavic 3 and its remote', PUBLISHED)])
 def how_it_was_made(p): return body(p)

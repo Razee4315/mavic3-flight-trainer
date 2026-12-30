@@ -10,19 +10,19 @@ from inner import sources, manual, MANUAL_PAGE
 
 # side, control in the picture, height of its label (0 to 1), name, what it does
 FRONT = [
-    ('l', 'phone', .25, 'Your phone', 'It is the screen. The RC-N1 has none of its own.'),
-    ('l', 'fn', .46, 'Fn button', 'You choose its job in the DJI Fly app.'),
+    ('l', 'phone', .25, 'Your phone', 'Shows the camera view in DJI Fly.'),
+    ('l', 'fn', .46, 'Fn button', 'Set its function in DJI Fly.'),
     ('l', 'stickL', .61, 'Left stick', 'Climb, descend and turn.'),
-    ('l', 'rth', .78, 'Pause and Return to Home', 'Press to stop in the air. Hold to come home.'),
-    ('r', 'toggle', .40, 'Photo/Video', 'Changes what the shutter button does.'),
-    ('r', 'stickR', .53, 'Right stick', 'Forward, back and sideways.'),
-    ('r', 'power', .66, 'Power', 'Press for the charge. Press, then hold, to switch on.'),
-    ('r', 'mode', .80, 'Cine, Normal, Sport', 'Slow, normal and fast.'),
-    ('r', 'leds', .92, 'Battery lights', 'The charge of the remote, not of the drone.'),
+    ('l', 'rth', .78, 'Pause and Return to Home', 'Press to brake. Hold to return home.'),
+    ('r', 'toggle', .40, 'Photo/video', 'Switch between photos and video.'),
+    ('r', 'stickR', .53, 'Right stick', 'Fly forwards, backwards or sideways.'),
+    ('r', 'power', .66, 'Power', 'Press once to check the charge.'),
+    ('r', 'mode', .80, 'Flight mode', 'Choose Cine, Normal or Sport.'),
+    ('r', 'leds', .92, 'Battery lights', 'Show the remote’s charge.'),
 ]
 EDGE = [
-    ('l', 'shutter', .52, 'Shutter and record', 'Under your right index finger. Takes a photo, or starts and stops a video.'),
-    ('r', 'dial', .52, 'Gimbal wheel', 'Under your left index finger. Tilts the camera up and down.'),
+    ('l', 'shutter', .52, 'Shutter and record', 'Use your right index finger to take a photo or start and stop recording.'),
+    ('r', 'dial', .52, 'Gimbal dial', 'Use your left index finger to tilt the camera up or down.'),
 ]
 
 
@@ -41,19 +41,19 @@ def parts(name, labels, share, cls='', sizes='(min-width: 1500px) 760px, (min-wi
             f'<svg class="lines" viewBox="0 0 {W} {h:.0f}" aria-hidden="true">{lines}</svg><ol>{items}</ol></div>')
 
 
-SAY = {'thr': ['Throttle down: it descends.', 'Throttle up: it climbs.'], 'yaw': ['Yaw left: it turns on the spot.', 'Yaw right: it turns on the spot.'],
-       'pit': ['Pitch back: it backs away.', 'Pitch forward: it flies where the nose points.'], 'rol': ['Roll left: it slides sideways.', 'Roll right: it slides sideways.'],
-       'facing': {'rol': ['Its left is your right, because it is facing you.', 'Its right is your left, because it is facing you.'], 'pit': ['It backs away from you.', 'Forward now means towards you.']},
-       'hover': 'Hands off: it holds its place.', 'brake': 'You let go, so it brakes by itself.', 'height': 'Height', 'unit': 'm', 'touch': 'Push a stick and see what the drone does.', 'turn': ['Turn it to face you', 'Turn it away from you']}
-WORDS = {'you': 'You stand here', 'left': 'Left stick', 'right': 'Right stick', 'keysL': 'Left stick: up and down climbs and descends, sideways turns. Use the W, A, S and D keys.',
-         'keysR': 'Right stick: forward, back and sideways. Use the arrow keys.', 'start': 'Drag a stick, or select one and use the keys.',
+SAY = {'thr': ['Throttle down to descend.', 'Throttle up to climb.'], 'yaw': ['Yaw left to turn the nose left.', 'Yaw right to turn the nose right.'],
+       'pit': ['Pitch back to reverse.', 'Pitch forward to fly where the nose points.'], 'rol': ['Roll left to slide left.', 'Roll right to slide right.'],
+       'facing': {'rol': ['The drone faces you, so its left is your right.', 'The drone faces you, so its right is your left.'], 'pit': ['Reversing takes the drone away from you.', 'Flying forwards brings the drone towards you.']},
+       'hover': 'The drone is hovering.', 'brake': 'The drone is slowing to a hover.', 'height': 'Height', 'unit': 'm', 'touch': 'Drag a stick to move the drone.', 'turn': ['Turn it to face you', 'Turn it away from you']}
+WORDS = {'you': 'You are here', 'left': 'Left stick', 'right': 'Right stick', 'keysL': 'Left stick. Use W to climb, S to descend, A to turn left and D to turn right.',
+         'keysR': 'Right stick. Use the up and down arrows to fly forwards and backwards, and the left and right arrows to slide sideways.', 'start': 'Drag a stick or select one and use the keys shown.',
          'thr': ('Throttle', 'Climb and descend'), 'yaw': ('Yaw', 'Turn on the spot'), 'pit': ('Pitch', 'Forward and back'), 'rol': ('Roll', 'Slide sideways')}
 
 
-def demo(words=WORDS, say=SAY):
+def demo(words=WORDS, say=SAY, *, lang='en'):
     """Fly a drone over the training field with two sticks. docs/assets/fly.js moves it."""
     pad = lambda s, name, what: f'<div class="stick" data-pad="{s}" data-label="{what}"><i></i><span>{name}</span></div>'
-    li = lambda m, *k: f'<li data-m="{m}">{words[m][0]}<span>{words[m][1]}</span><div>{key(*k)}</div></li>'
+    li = lambda m, *k: f'<li data-m="{m}">{words[m][0]}<span>{words[m][1]}</span><div>{key(*k, lang=lang)}</div></li>'
     craft = picture('drone-top', '116px', alt='')
     return (f'<div class="fly" data-say="{esc(json.dumps(say, ensure_ascii=False))}"><div class="field"><div class="ground">{picture("map-field", "(min-width: 701px) 94vw, 184vw", alt="")}</div>'
             f'<div class="shade" aria-hidden="true">{craft}</div><div class="craft" aria-hidden="true">{craft}</div><span class="you">{words["you"]}</span></div>'
@@ -63,84 +63,86 @@ def demo(words=WORDS, say=SAY):
 
 
 BUTTONS = [
-    ('Left stick', 'Up and down: climb and descend. Sideways: turn on the spot.', key('W', 'S') + ' ' + key('A', 'D')),
-    ('Right stick', 'Up and down: fly forward and back. Sideways: slide left and right.', key('up', 'down') + ' ' + key('left', 'right')),
-    ('Cine, Normal, Sport switch', 'Top speed 5, 15 or 21 m/s. In Sport the obstacle sensors are off.', key('1', '2', '3')),
-    ('Pause and Return to Home', 'Press once: brake and hover. It also stops a Return to Home or an automatic landing. Hold until it beeps: the drone flies home and lands.', key('Space') + ' and hold ' + key('H')),
-    ('Fn button', 'As delivered, one press switches the light under the drone, and two presses level the camera or point it down. Hold it and roll the wheel to zoom in Explore mode.', key('F') + ' levels the camera or points it down with one press'),
-    ('Photo/Video button', 'Switches between photo and video.', key('V')),
-    ('Shutter and record button', 'Takes a photo, or starts and stops a video.', key('P')),
-    ('Gimbal wheel', 'Tilts the camera.', key('Q', 'E')),
-    ('Power button', 'Press once to see the charge. Press again and hold to switch the remote on or off.', 'Works on the 3D remote'),
-    ('Phone holder and cable', 'Your phone runs DJI Fly and shows the picture. The end of the cable with the phone symbol goes into the phone.', 'The phone in the 3D remote shows the live picture'),
-    ('USB-C port on the lower edge', 'Charges the remote and connects it to a computer.', 'Not used'),
+    ('Left stick', 'Move up or down to climb or descend. Move left or right to turn.', key('W', 'S') + ' for height, ' + key('A', 'D') + ' to turn'),
+    ('Right stick', 'Move up or down to fly forwards or backwards. Move left or right to slide sideways.', key('up', 'down') + ' for forward and back, ' + key('left', 'right') + ' to slide'),
+    ('Flight mode switch', 'Select Cine, Normal or Sport. Sport disables obstacle avoidance.', key('1', '2', '3') + ' for Cine, Normal and Sport'),
+    ('Pause and Return to Home', 'Press to brake and hover when positioning is available. Hold to start Return to Home (RTH). Press again to cancel the return.', 'Press ' + key('Space') + ' to brake or cancel. Hold ' + key('H') + ' to return.'),
+    ('Fn button', 'By default, press once for the light underneath the drone. Press twice to level the camera or point it down. You can change these actions in DJI Fly.', 'Tap ' + key('F') + ' once to level the camera or point it straight down.'),
+    ('Photo/video button', 'Switch between photo and video mode.', key('V')),
+    ('Shutter and record button', 'Take a photo or start and stop recording.', key('P')),
+    ('Gimbal dial', 'Tilt the camera. In Explore mode, hold Fn and turn the dial to zoom.', key('Q') + ' tilts up, ' + key('E') + ' tilts down. Hold ' + key('F') + ' with either key to zoom.'),
+    ('Power button', 'Press once to check the charge. To switch the remote on or off, press once, then press again and hold.', 'Try the same sequence on the 3D remote. Flight controls stay active.'),
+    ('Phone holder and cable', 'Connect your phone to see the camera view in DJI Fly. Plug the end marked with the phone symbol into your phone.', 'The phone on the 3D remote shows the simulated camera view.'),
+    ('USB-C port on the bottom', 'Charge the remote or connect it to a computer.', 'The simulator cannot read an RC-N1 directly over USB.'),
 ]
 KEYS = [
     ('Left stick', key('W', 'A', 'S', 'D'), 'Left stick'),
     ('Right stick', key('up', 'left', 'down', 'right') + ' or ' + key('I', 'J', 'K', 'L'), 'Right stick'),
-    ('Take off or land by itself', 'Hold ' + key('T'), 'Hold Start'),
-    ('Start or stop the motors by hand', 'Hold ' + key('X') + ', or ' + key('S', 'D') + ' with ' + key('down', 'left'), 'Both sticks down and in'),
-    ('Pause: stop and hover', key('Space'), 'Tap B'), ('Return to Home', 'Hold ' + key('H'), 'Hold B'),
-    ('Cine, Normal, Sport', key('1', '2', '3'), 'D-pad left, up, right'), ('Tilt the camera up, down', key('Q', 'E'), 'LT and RT'),
-    ('Camera level or straight down', 'Tap ' + key('F'), 'LB'), ('Zoom, 1x to 28x', key('Z') + ', or hold ' + key('F') + ' with ' + key('Q', 'E'), 'RB'),
-    ('Photo, or start and stop a video', key('P'), 'A'), ('Switch between photo and video', key('V'), 'X'),
-    ('Next view', key('C'), 'Y'), ('Camera only', key('B'), 'None'), ('Time of day', key('N'), 'None'), ('Show or hide the 3D remote', key('M'), 'None'),
-    ('Gentle input, about a third', 'Hold ' + key('Shift'), 'Push the stick less'), ('Start over', key('R'), 'None'), ('Menu', key('Esc'), 'Back or Select'),
-    ('In menus: move, press, go back', key('Tab', 'Enter', 'Esc'), 'D-pad, A, B'),
+    ('Take off or land automatically', 'Hold ' + key('T') + ' for 1 second', 'Hold Start for 1 second'),
+    ('Start or stop the motors on the ground', 'Hold ' + key('X') + ' or press ' + key('S', 'D') + ' and ' + key('down', 'left') + ' together', 'Both sticks down and in'),
+    ('Hover with GPS or cancel automatic flight', key('Space'), 'Tap B'), ('Return to Home with GPS', 'Hold ' + key('H') + ' for 1 second', 'Hold B for 1 second'),
+    ('Cine, Normal or Sport', key('1', '2', '3'), 'D-pad left, up or right'), ('Tilt the camera up or down', key('Q', 'E'), 'LT or RT'),
+    ('Level the camera or point it straight down', 'Tap ' + key('F'), 'LB'), ('Zoom from 1× to 28×', key('Z') + ' cycles through the levels. Hold ' + key('F') + ' and press ' + key('Q') + ' to zoom in or ' + key('E') + ' to zoom out.', 'RB cycles through the levels'),
+    ('Take a photo or start and stop recording', key('P'), 'A'), ('Switch between photo and video', key('V'), 'X'),
+    ('Next view', key('C'), 'Y'), ('Toggle Camera only', key('B'), '—'), ('Change the time of day', key('N'), '—'), ('Show or hide the 3D remote', key('M'), '—'),
+    ('Make smaller movements', 'Hold ' + key('Shift') + ' for 35% stick travel', 'Move the stick a little'), ('Restart the activity or reset free flight', key('R'), '—'), ('Pause and open the menu', key('Esc'), 'Back or View'),
+    ('Move through menus, select or go back', key('Tab', 'Enter', 'Esc'), 'D-pad, A or B'),
 ]
 MODES = [('Mode 2, the default', 'Climb and descend, turn', 'Forward and back, slide'), ('Mode 1', 'Forward and back, turn', 'Climb and descend, slide'), ('Mode 3', 'Forward and back, slide', 'Climb and descend, turn')]
 
 
-@page('controls/', 'DJI RC-N1 Controls: Every Stick, Button and Switch',
-      'A plain guide to the DJI RC-N1 remote: both sticks, the C/N/S switch, Pause and Return to Home, Fn, the gimbal dial and the shutter. With a live demo.',
-      crumb='Controls', group='learn', nav='Controls', order=20, updated='2026-12-26', teaser='The RC-N1 remote with every control named, and a drone to try the sticks on.', image='og-controls')
+@page('controls/', 'DJI RC-N1 Controls and Mavic 3 Simulator Shortcuts',
+      'Try both sticks on a virtual drone, identify the buttons on the DJI RC-N1 and find keyboard and gamepad shortcuts for the Mavic 3 simulator.',
+      crumb='Controls', group='learn', nav='Controls', order=20, updated='2026-12-30', teaser='Try the sticks, identify the buttons and find the keyboard and gamepad shortcuts.', image='og-controls')
 def controls(p):
     guide = 'guides/mode-1-vs-mode-2/'
     return (intro('RC-N1 controls',
-                  'Use the left stick to climb and turn. Use the right stick to fly forward, back or sideways. Try both here, or open the simulator for a guided tour.',
+                  'In Mode 2, the default layout, the left stick controls height and turning. Use the right stick to fly forwards, backwards or sideways.',
                   button('Try the sticks', '#sticks') + button('Keyboard shortcuts', '#keyboard', 'more'), 'rc-n1')
             + flight_bar(p, [('sticks', 'Sticks'), ('buttons', 'Buttons'), ('motors', 'Motors'), ('keyboard', 'Keyboard'), ('stick-modes', 'Stick modes')], name='Controls')
             + f'''
 <section class="band" aria-labelledby="sticks"><div class="wrap">
 <h2 id="sticks">How the sticks work</h2>
-<p class="big-p">Move either stick to see throttle, yaw, pitch and roll in action. Release it to hover.</p>
+<p class="big-p">Move each stick to see what throttle, yaw, pitch and roll do. Release both sticks to slow to a hover.</p>
 {demo()}
-<p>Select “Turn it to face you” and move sideways. Notice how left and right switch places. {button('Practise it in lesson 7', app(lesson=7), 'more')}</p>
+<p>Select “Turn it to face you”, then push the right stick to the right. The drone moves to your left because it is facing you. {button('Practise in lesson 7', app(lesson=7), 'more')}</p>
 </div></section>
 <section class="band" aria-labelledby="buttons"><div class="wrap">
 <h2 id="buttons">What every button does</h2>
-<p>Match each control on the RC-N1 to its keyboard shortcut. {button('Practise in lesson 1', app(lesson=1), 'more')}</p>
+<p>Find each control on the remote, then check its simulator shortcut in the table. {button('Explore the remote in lesson 1', app(lesson=1), 'more')}</p>
 {parts("remote-front", FRONT, .559)}
-<p class="small">The simulator also supports a mouse, touch controls and a gamepad.</p>
+<p class="small">The stick directions shown here use Mode 2.</p>
 <div class="stacked" style="--b:'In the simulator: '">{table(('Control', 'On the real RC-N1', 'In the simulator'), BUTTONS, label='The controls of the RC-N1')}</div>
 </div></section>
 <section class="band flush" aria-labelledby="edge"><div class="wrap">
-<h2 id="edge">Two controls you cannot see while flying</h2>
-<p>They sit on the far edge, behind the phone. Here the phone is out of its holder and you are looking from its side, so left and right are swapped.</p>
+<h2 id="edge">The gimbal dial and shutter button</h2>
+<p>These controls sit behind the phone holder. This view shows the remote from the far side, so the shutter button appears on the left.</p>
 {parts('remote-edge', EDGE, .74, 'edge', '(min-width: 1500px) 1010px, (min-width: 1240px) 70vw, (min-width: 600px) 560px, 92vw')}
 </div></section>
 <section class="band dark" aria-labelledby="motors"><div class="wrap split">
 <div><h2 id="motors">Starting and stopping the motors</h2>
-<p>Pull both sticks into their lower inner corners, or both into the outer ones, and let go as soon as the propellers turn. Then push the left stick up, gently, to lift off.</p>
-<p>After landing, hold the left stick down. The motors stop after about a second.</p>
-<p>In the air the same corner command is for emergencies only. It stops the motors, and the drone falls.</p>
-<p>You can also skip it: hold the take-off button in DJI Fly, or {key('T')} in the simulator. The drone climbs to 1.2 m and waits there.</p>
+<p>For an automatic take-off in the simulator, hold <strong>Take off</strong> or {key('T')} for one second. With GPS, the drone settles into a hover about 1.2 m above the ground.</p>
+<p>To start the motors manually, pull both sticks down and inwards as shown, or down and outwards. DJI calls this the Combination Stick Command (CSC). Once the motors start, let both sticks return to the centre. In Mode 2, gently push the left stick up to lift off.</p>
+<p>After a manual landing, hold the throttle down until the motors stop. This takes about 1.5 seconds in the simulator.</p>
+<p>Only practise the motor command on the ground. Stopping the motors in flight will cause a crash.</p>
 {button('Start the motors in lesson 2', app(lesson=2), 'more')}</div>
-{start_motors('Left stick: down and in', 'Right stick: down and in', 'Both sticks pulled down and inward: the left stick down and right, the right stick down and left')}
+{start_motors('Left stick down and in', 'Right stick down and in', 'Pull both sticks towards the lower inside corners. Move the left stick down and right, and the right stick down and left.')}
 </div></section>
 <section class="band" aria-labelledby="keyboard"><div class="wrap">
 <h2 id="keyboard">Keyboard and gamepad</h2>
-<p>Start with the keyboard or the two sticks on your phone. To use a mouse, hold the on-screen keys or press {key('M')} to bring up the 3D remote and drag its sticks. To connect an Xbox or PlayStation gamepad, press a button on it.</p>
+<p>Use the keys below or drag the two sticks on a touchscreen. With a mouse, hold the on-screen keys or press {key('M')} to show the 3D remote and drag its sticks.</p>
+<p>Connect a gamepad and press a button so the browser can detect it. The table uses Xbox button names. If a stick moves the wrong way, check its settings under <strong>Controls</strong> in the simulator.</p>
+<p>In manual flight with GPS, use <strong>Hover</strong> to brake. Allow room to stop. In ATTI mode the drone drifts and Hover is unavailable. Hold <strong>Return</strong> (or <strong>RTH</strong> on the Pro display) to fly home with GPS. During the return, select <strong>Cancel</strong> to take control again. You cannot cancel a forced landing at critical battery level.</p>
 {table(('Action', 'Keyboard', 'Gamepad'), KEYS, label='Keys and gamepad buttons in the simulator')}
 </div></section>
 <section class="band" aria-labelledby="stick-modes"><div class="wrap">
 <h2 id="stick-modes">Stick modes 1, 2 and 3</h2>
-<p>A stick mode decides which hand does what. The RC-N1 arrives in Mode 2, and everything on this page is Mode 2. Keep it unless your instructor or club flies another. On the real remote you change it in the DJI Fly app: open the settings, then Control, then the remote controller settings.</p>
-{link(guide, 'Mode 1 or Mode 2, with a live demo') if exists(guide) else table(('Stick mode', 'Left stick', 'Right stick'), MODES, label='What each stick does in the three modes')}
+<p>Stick mode determines which hand controls each movement. The simulator and RC-N1 both default to Mode 2. If you already use another layout, choose it under <strong>Stick mode</strong> in the simulator settings.</p>
+{link(guide, 'Compare the three stick modes') if exists(guide) else table(('Stick mode', 'Left stick', 'Right stick'), MODES, label='What each stick does in the three modes')}
 </div></section>
 <section class="band" aria-labelledby="own"><div class="wrap">
 <h2 id="own">Using your own RC-N1</h2>
-<p>A computer does not see the RC-N1 as a gamepad when you plug it in, so it cannot steer the simulator on its own. The buttons and sticks sit in the same places on the 3D remote, so your thumbs learn the right positions anyway.</p>
+<p>The RC-N1 sends its stick positions over a serial connection. This trainer expects a gamepad, so using your own RC-N1 requires extra software on a Windows PC.</p>
 {link('rc-n1-simulator/', 'How to connect an RC-N1 to a computer')}
 </div></section>
 ''' + sources(p, [manual('8, 11, 12, 57 to 60, 65, 74 and 75'), ("DJI's download page for the Mavic 3", MANUAL_PAGE)], ('lessons/', 'rc-n1-simulator/', 'guides/mode-1-vs-mode-2/', 'features/', 'faq/')))

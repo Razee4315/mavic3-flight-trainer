@@ -180,10 +180,10 @@ function checkCSC(dt) {
         const tiltDeg = Math.atan(Math.hypot(D.tilt.x, D.tilt.y) / G) / DEG;
         if (S.cscStop === 'anytime' || tiltDeg > 60) {
           D.cscCut = true; D.motors = false; D.auto = null;
-          toast('Motors stopped in the air (CSC)', 'crit');
+          toast('Stick command stopped the motors in flight', 'crit');
         } else {
           sfx.beep(520);
-          toast('Blocked: the motors stop in the air only in an emergency', 'warn');
+          toast('Motor stop blocked · Emergency only', 'warn');
         }
       }
     }
@@ -315,9 +315,9 @@ function startAuto(type) {
     if (!D.airborne) { toast('Already on the ground'); return; }
     D.lowBatT = -1; D.rthPrompt = null;
     D.auto = { type, t: 0, phase: 'init' };
-    say('Returning to home');
+    say('Returning home');
   }
-  else if (type === 'force') { D.lowBatT = -1; D.rthPrompt = null; D.auto = { type, t: 0 }; say('Battery critically low. Landing'); toast('Battery empty: landing now', 'crit'); }
+  else if (type === 'force') { D.lowBatT = -1; D.rthPrompt = null; D.auto = { type, t: 0 }; say('Battery critically low. Landing now.'); toast('Battery critically low · Landing now', 'crit'); }
 }
 function endAuto(msg) { if (!D.auto) return; const t = D.auto.type; D.auto = null; D.hold = null; D.altHold = null; if (msg) toast(msg); if (L.cur) L.st.autoEnded = t; }
 function autoUpdate(h, inp) {
@@ -404,7 +404,7 @@ function stepFlight(h) {
     D.rpm = lerp(D.rpm, 0.22 * D.spool, 1 - Math.exp(-h * 4)); D.mot.fill(D.rpm); D.tiltV.set(0, 0); D.vCmd = 0; D.acc.set(0, 0, 0); D.liftLag = 1; D.wash = 0;
     if (!A && inp.thr > 0.22 && D.needCenter && D.centerToastT <= 0) {
       D.centerToastT = 2.8;
-      toast('Let go of the sticks first, then push up to climb', 'warn');
+      toast('Release both sticks, then raise the throttle', 'warn');
     }
     const go = A ? (A.type === 'takeoff' && A.t > 1.2) : (inp.thr > 0.22 && !D.needCenter && D.spool > 0.6);
     if (go) {
@@ -530,7 +530,7 @@ function stepFlight(h) {
   // collisions
   const d = sdfNear(D.pos.x, D.pos.y, D.pos.z);
   if (d < 0.17) { const sp = D.vel.length(); crash(`Hit ${sdfHit.name} at ${U.s(sp).toFixed(1)} ${U.us()}`); return; }
-  if (D.pos.y < 16 && wireDist(D.pos) < 0.2) { crash(`Hit a ${WORLD.city ? 'hanging cable' : 'power line'} — thin wires are invisible to the obstacle sensors`); return; }
+  if (D.pos.y < 16 && wireDist(D.pos) < 0.2) { crash(`Hit a ${WORLD.city ? 'hanging cable' : 'power line'}`); return; }
   if (inLake(D.pos.x, D.pos.z) && D.pos.y - CONTACT < LAKE.level + 0.02) { crash('Ditched in the lake'); return; }
   const g2 = groundAt(D.pos.x, D.pos.z);
   if (D.pos.y - CONTACT <= g2) {
@@ -594,7 +594,7 @@ function updateBattery(dt) {
   else if (D.gps && D.battery <= need && D.lowBatPrompt === 0 && D.battery > 10 && (!D.auto || D.auto.type !== 'rth')) {
     D.lowBatPrompt = 1; D.lowBatT = 10;
     D.rthPrompt = { t: 10, max: 10, reason: 'Low battery' };
-    say('Low battery. Returning home'); // the banner shows the countdown and the choices
+    say('Low battery. Returning home in ten seconds.'); // the banner shows the countdown and the choices
   }
   if (D.battery <= 0 && D.airborne) { D.motors = false; }
 }

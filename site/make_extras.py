@@ -44,9 +44,9 @@ footer{display:flex;justify-content:space-between;gap:10mm;padding-top:2.4mm;bor
 def sheet(browser):
     cells = ''.join(f'<li><h2><i>{n}</i>{d.name}<span><u></u><u></u><u></u></span></h2><div class="row">{plan(n, 23, live=False)}<div>{gate("L", d.hands)}{gate("R", d.hands)}</div></div><p class="size">{d.size}</p><p class="test">{d.test}</p></li>' for n, d in enumerate(DRILLS, 1))
     page = browser.new_page()
-    page.set_content(html('Drone maneuvers cheat sheet: 12 drills in order', SHEET, f'''<header><div><h1>{drills.H1}</h1><p>Sticks in Mode 2, left above right. Tick a box for each clean run. Three in a row, then the next drill.</p></div>
-<div class="who"><b>{pages.NAME}</b>Fly every drill free in your browser:<br><a href="{pages.SITE}guides/drone-maneuvers/" style="text-decoration:none">{ADDRESS}</a></div></header><ol>{cells}</ol>
-<footer><span>Outside: open field, light wind, nobody underneath, drone in sight. Follow the rules of your country. Fly drill 12 in the simulator only.</span><span>Unofficial. Not made or endorsed by DJI.</span></footer>'''))
+    page.set_content(html('12 drone manoeuvres | Practice sheet', SHEET, f'''<header><div><h1>{drills.H1}</h1><p>Mode 2 sticks, left above right. Tick a box after each clean run. Aim for three in a row before moving on.</p></div>
+<div class="who"><b>{pages.NAME}</b>Practise for free in your browser.<br><a href="{pages.SITE}guides/drone-maneuvers/" style="text-decoration:none">{ADDRESS}</a></div></header><ol>{cells}</ol>
+<footer><span>Keep the drone in sight, away from people and obstacles. Check local rules. Practise drill 12 only in the simulator.</span><span>Independent guide. No DJI endorsement.</span></footer>'''))
     page.evaluate('document.fonts.ready')
     over = page.evaluate("[document.body.scrollHeight - document.body.clientHeight, ...[...document.querySelectorAll('li')].map(l => l.scrollHeight - l.clientHeight)]")
     assert max(over) <= 1, f'the sheet does not fit: {over}'
@@ -54,7 +54,7 @@ def sheet(browser):
     out.write_bytes(page.pdf(prefer_css_page_size=True, print_background=True, tagged=True)); page.close()
     from pypdf import PdfReader, PdfWriter
     w = PdfWriter(clone_from=PdfReader(out)); assert len(w.pages) == 1, 'the sheet has more than one page'
-    w.add_metadata({'/Title': 'Drone maneuvers cheat sheet: 12 drills in order', '/Author': pages.NAME, '/Subject': 'Heights, sizes, stick moves and tests for twelve beginner drone drills', '/Creator': ADDRESS})
+    w.add_metadata({'/Title': '12 drone manoeuvres | Practice sheet', '/Author': pages.NAME, '/Subject': 'Heights, sizes, stick moves and tests for twelve beginner drone drills', '/Creator': ADDRESS})
     w.write(out); print(f'{out.relative_to(DOCS.parent)}: {out.stat().st_size / 1e3:.0f} kB, one page')
 
 
@@ -69,7 +69,7 @@ def cards(browser):
         'maneuvers': f'<h1 style="width:470px">{drills.H1}</h1><div class="art" style="right:0;top:0;width:680px;height:630px;padding:72px 0;background:var(--field-2)">{plan(10, 16, live=False)}</div>',
         'modes': f'<h1 style="width:520px">Mode 1 or Mode 2?</h1><div class="art" style="right:0;top:0;width:600px;height:630px;background:var(--field-2);padding:26px 40px"><b style="font:650 26px var(--font)">Mode 2, the DJI default</b>{layout_drawing(2)}<b style="font:650 26px var(--font)">Mode 1</b>{layout_drawing(1)}</div>',
         'rc-n1': f'<h1 style="width:560px">{rc_n1.H1}</h1>' + pic('remote', 1600, 'right:-90px;bottom:-70px;width:820px'),
-        'alternatives': pic('hero-day', 1920, 'left:0;top:-60px;width:1200px') + '<h1 style="width:640px">DJI Flight Simulator has ended. What works now</h1>',
+        'alternatives': pic('hero-day', 1920, 'left:0;top:-60px;width:1200px') + '<h1 style="width:640px">Alternatives to DJI Flight Simulator for Windows</h1>',
         'download': pic('place-lake', 1920, 'left:-40px;top:-60px;width:1300px') + '<div class="art" style="inset:0;background:linear-gradient(to top,rgba(10,13,14,.8),rgba(10,13,14,0) 75%)"></div><h1 style="width:900px;top:auto;bottom:122px;color:var(--snow)">Download the simulator and fly offline</h1>',
     }
     from PIL import Image

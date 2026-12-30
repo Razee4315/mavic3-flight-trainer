@@ -39,11 +39,11 @@ function buildRC() {
   }
   h += mk('rcDial', 'Gimbal dial <kbd>Q</kbd><kbd>E</kbd>', 'btn-chip')
     + mk('rcShutter', 'Shutter <kbd>P</kbd>', 'btn-chip')
-    + mk('rcRth', 'Pause, RTH <kbd>Space</kbd><kbd>H</kbd>', 'btn-chip')
+    + mk('rcRth', 'Hover / RTH <kbd>Space</kbd><kbd>H</kbd>', 'btn-chip')
     + mk('rcMode', 'Flight mode <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>', 'btn-chip')
-    + mk('rcFn', 'Fn, recentre <kbd>F</kbd>', 'btn-chip')
+    + mk('rcFn', 'Fn · Level / down <kbd>F</kbd>', 'btn-chip')
     + mk('rcPV', 'Photo or video <kbd>V</kbd>', 'btn-chip')
-    + mk('rcPower', 'Power, tap for charge', 'btn-chip');
+    + mk('rcPower', 'Power · Check battery', 'btn-chip');
   rcLab.innerHTML = h;
   const tl = $('#tLlbl'), tr = $('#tRlbl');
   tl.textContent = lab.L.plain;
@@ -171,7 +171,7 @@ function placeLabels(w, h) {
       if (!p.fired) {
         p.checkT = 2.2; sfx.beep(1040);
         const leds = Math.max(1, Math.ceil(RC.bat / 25));
-        toast(`RC-N1 battery ${Math.round(RC.bat)}%. Tap, then hold to turn it off or on.`);
+        toast(`RC-N1 battery ${Math.round(RC.bat)}%. Tap once, then hold to turn it ${p.on ? 'off' : 'on'}.`);
       }
       p.holding = false; p.holdT = 0;
     }
@@ -207,7 +207,7 @@ function updateRC(dt, t) {
       pwr.anim = pwr.on ? 'on' : 'off';
       pwr.animT = 0;
       sfx.rcChime(pwr.on);
-      toast(pwr.on ? 'Remote on' : 'Remote off. Tap, then hold to turn it on.', pwr.on ? 'ok' : 'warn');
+      toast(pwr.on ? 'Remote on' : 'Remote off. Flight controls stay active.', pwr.on ? 'ok' : 'warn');
     }
   }
   if (pwr.checkT > 0) pwr.checkT = Math.max(0, pwr.checkT - dt);

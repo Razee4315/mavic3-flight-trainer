@@ -35,21 +35,21 @@ def cone(x, z, to, half=4.5):
 SQUARE = [(-12.5, -6), (-12.5, -31), (12.5, -31), (12.5, -6)]
 # lesson: photograph, route, rings (x, z, radius), what the camera looks at, caption
 MAPS = {
-    1: dict(base='field', caption='You stay on the pad. The propellers are locked.'),
-    2: dict(base='field', rings=[(0, 0, 2.5)], caption='Straight up, hold inside the ring, and down.'),
+    1: dict(base='field', caption='Try the controls on the pad with the motors locked.'),
+    2: dict(base='field', rings=[(0, 0, 2.5)], caption='Hover in the blue zone for five seconds, then land.'),
     3: dict(base='field', route=circle(0, 0, 4.2, -90), caption='Climb to 10 m, then turn once each way on the spot.'),
-    4: dict(base='field', route='M0 0V-22H-16H16V-4H0V0', rings=[(0, -22, 2.2), (-16, -22, 2.2), (16, -22, 2.2), (16, -4, 2.2), (0, -4, 2.2)], caption='Five gates at 4 m.'),
-    5: dict(base='field', route='M0 0L-12.5 -6V-31H12.5V-6H-12.5', rings=[(*c, 2.2) for c in SQUARE], caption='A 25 m square at 5 m.'),
-    6: dict(base='field', route='M0 0L-12.5 -6V-31H12.5V-6H-12.5', rings=[(*c, 2.4) for c in SQUARE], caption='The same square at 6 m, turning at each corner.'),
+    4: dict(base='field', route='M0 0V-22H-16H16V-4H0V0', rings=[(0, -22, 2.2), (-16, -22, 2.2), (16, -22, 2.2), (16, -4, 2.2), (0, -4, 2.2)], caption='Fly through five rings at 4 m without turning.'),
+    5: dict(base='field', route='M0 0L-12.5 -6V-31H12.5V-6H-12.5', rings=[(*c, 2.2) for c in SQUARE], caption='Fly a 25 m square at a height of 5 m.'),
+    6: dict(base='field', route='M0 0L-12.5 -6V-31H12.5V-6H-12.5', rings=[(*c, 2.4) for c in SQUARE], caption='Fly the same square at 6 m and turn at each corner.'),
     7: dict(base='field', route='M0 -14H-9H9H0V-5V-22', rings=[(-9, -14, 1.8), (9, -14, 1.8), (0, -5, 1.8), (0, -22, 1.8)], caption='Face the pilot. From R, slide to the centre before flying to 1.'),
-    8: dict(base='tower', route='M0 0L62 -46' + circle(62, -64, 18, 90, -1).replace('M62.0 -46.0', ''), rings=[(62, -46, 3)], caption='One full circle at 18 m above the ground.'),
-    9: dict(base='eight', route=eight(), rings=[(round(16 * math.sin(k * math.pi / 4), 1), round(-36 + 10 * math.sin(k * math.pi / 2), 1), 2.4) for k in range(1, 8)], caption='Seven gates, about 32 m from end to end.'),
-    10: dict(base='roof', route='M0 0L-62 -46', rings=[(-62, -46, 1.2)], caption='Across to the clubhouse and down on its roof.'),
+    8: dict(base='tower', route='M0 0L62 -46' + circle(62, -64, 18, 90, -1).replace('M62.0 -46.0', ''), rings=[(62, -46, 3)], caption='Circle the tower at a height of 18 m.'),
+    9: dict(base='eight', route=eight(), rings=[(round(16 * math.sin(k * math.pi / 4), 1), round(-36 + 10 * math.sin(k * math.pi / 2), 1), 2.4) for k in range(1, 8)], caption='Seven rings form a figure eight about 32 m wide.'),
+    10: dict(base='roof', route='M0 0L-62 -46', rings=[(-62, -46, 1.2)], caption='Fly to the clubhouse and land on the roof.'),
     11: dict(base='eight', route='M0 0V-8L-23.6 -16.2', rings=[(0, -8, 3), (-23.6, -16.2, 2.6)], caption='Counter the wind in zone 1, then fly to zone 2.'),
     12: dict(base='tower', route='M0 0L40 -76L0 0', rings=[(40, -76, 5)], caption='Fly to F, cancel the return, then restart it to land.'),
     13: dict(base='church', look=(0, 0, (-59, -150)), rings=[(-56, -150, 14)], caption='Frame the village church from the airfield.'),
-    14: dict(base='street', route='M0 0V-168', rings=[(0, -56, 2.4), (0, -86, 2.4), (0, -122, 2.6), (0, -168, 2.8)], caption='Up the avenue, under the cable and over the crossing.'),
-    15: dict(base='street', route='M0 0C0 -24 5 -30 5 -50V-172', caption='Behind the marked car for 20 seconds.'),
+    14: dict(base='street', route='M0 0V-168', rings=[(0, -56, 2.4), (0, -86, 2.4), (0, -122, 2.6), (0, -168, 2.8)], caption='Follow the rings along the avenue and watch for two cables.'),
+    15: dict(base='street', route='M0 0C0 -24 5 -30 5 -50V-172', caption='Follow the marked car for 20 seconds.'),
     16: dict(base='block', route='M0 0L37.4 -8.5', rings=[(37.4, -8.5, 2)], look=(37.4, -8.5, (47, -8.5)), caption='Cross at 12 m. Photograph the wall at 7, 14 and 21 m.'),
 }
 

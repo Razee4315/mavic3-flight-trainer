@@ -52,7 +52,7 @@ function readSettings(j) {
 let S = readSettings(null);
 try { S = readSettings(JSON.parse(localStorage.getItem(SKEY) || 'null')); } catch (e) { }
 function saveS() { try { localStorage.setItem(SKEY, JSON.stringify(S)); saveS.failed = false; } catch (e) { saveS.failed = true; } }
-const notKept = () => saveS.failed ? '<p class="note">This browser is not letting the trainer save, so this result will be gone when you close the page.</p>' : '';
+const notKept = () => saveS.failed ? '<p class="note">The trainer couldn’t save your progress. You’ll lose this result when you reload or close the tab.</p>' : '';
 const U = {
   d: m => S.units === 'ft' ? m * 3.28084 : m, ud: () => S.units === 'ft' ? 'ft' : 'm',
   s: v => S.units === 'ft' ? v * 2.23694 : v, us: () => S.units === 'ft' ? 'mph' : 'm/s'
@@ -2275,7 +2275,7 @@ const PL_X = 104;
     const x = PL_X + Math.sin(z * 0.01) * 3, b = terrainH(x, z);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 13, 8), wood); pole.position.set(x, b + 6.5, z); pole.castShadow = true; scene.add(pole);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 0.18), wood); arm.position.set(x, b + 12.4, z); arm.castShadow = true; scene.add(arm);
-    addCyl(x, z, 0.3, b - 1, b + 13, 'a power-line pole');
+    addCyl(x, z, 0.3, b - 1, b + 13, 'an electricity pole');
     tops.push({ x, z, y: b + 12.65 });
   }
   const geos = [];
@@ -3987,7 +3987,7 @@ function buildCity() {
   }));
   // The square is framed on three sides; the avenue opens to the north.
   for (const s of [-1, 1]) { tower(s * 60, -14, 28, 30, 27, s < 0 ? 'stone' : 'brick', { red: s > 0 }); tower(s * 60, 19, 28, 30, 21, s < 0 ? 'terra' : 'stone'); }
-  tower(-62, 78, 46, 26, 34, 'grid'); tower(62, 78, 46, 26, 40, 'deco'); tower(0, 82, 50, 24, 19, 'stone', { tiers: 1, civic: true, name: 'the city hall' });
+  tower(-62, 78, 46, 26, 34, 'grid'); tower(62, 78, 46, 26, 40, 'deco'); tower(0, 82, 50, 24, 19, 'stone', { tiers: 1, civic: true, name: 'city hall' });
   addCyl(0, 82, 5, 19, 33, 'the city hall dome');
   const domeM = add(new THREE.Mesh(new THREE.SphereGeometry(5.2, 28, 14, 0, 7, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x4f7f70, roughness: .62, envMapIntensity: .6 }))); domeM.castShadow = domeM.receiveShadow = true; domeM.position.set(0, 27, 82);
   for (const s of [-1, 1]) for (let j = 0; j < 2; j++) tower(s * 137, -14 + j * 33, 58, 31, 24 + R() * 24, pick(keys));
@@ -4619,9 +4619,9 @@ for (const o of [...scene.children]) if (!o.isLight && o !== sky && o !== sun.ta
 scene.add(WORLD.groups.valley);
 WORLD.warm = { valley: true };
 const PLACES = {
-  valley: { name: 'Alpine airfield', note: 'Open meadow, village and mountains. The easiest place to learn.', world: 'valley', x: 0, z: 0 },
-  lake: { name: 'Lakeside', note: 'Fly low over water and along the shore. Mind the power line.', world: 'valley', x: LAKESIDE.x, z: LAKESIDE.z },
-  city: { name: 'Downtown', note: 'Traffic, people and tight gaps between towers.', world: 'city', x: 0, z: 0 }
+  valley: { name: 'Alpine airfield', note: 'Practise hovering over the grass, then circle the water tower.', world: 'valley', x: 0, z: 0 },
+  lake: { name: 'Lakeside', note: 'Follow the shoreline past the pier and watch for the power line.', world: 'valley', x: LAKESIDE.x, z: LAKESIDE.z },
+  city: { name: 'Downtown', note: 'Fly between towers and watch for traffic, pedestrians and cables.', world: 'city', x: 0, z: 0 }
 };
 function showWorld(key) {
   if (key !== WORLD.key) {
@@ -5269,10 +5269,10 @@ function checkCSC(dt) {
         const tiltDeg = Math.atan(Math.hypot(D.tilt.x, D.tilt.y) / G) / DEG;
         if (S.cscStop === 'anytime' || tiltDeg > 60) {
           D.cscCut = true; D.motors = false; D.auto = null;
-          toast('Motors stopped in the air (CSC)', 'crit');
+          toast('Stick command stopped the motors in flight', 'crit');
         } else {
           sfx.beep(520);
-          toast('Blocked: the motors stop in the air only in an emergency', 'warn');
+          toast('Motor stop blocked · Emergency only', 'warn');
         }
       }
     }
@@ -5404,9 +5404,9 @@ function startAuto(type) {
     if (!D.airborne) { toast('Already on the ground'); return; }
     D.lowBatT = -1; D.rthPrompt = null;
     D.auto = { type, t: 0, phase: 'init' };
-    say('Returning to home');
+    say('Returning home');
   }
-  else if (type === 'force') { D.lowBatT = -1; D.rthPrompt = null; D.auto = { type, t: 0 }; say('Battery critically low. Landing'); toast('Battery empty: landing now', 'crit'); }
+  else if (type === 'force') { D.lowBatT = -1; D.rthPrompt = null; D.auto = { type, t: 0 }; say('Battery critically low. Landing now.'); toast('Battery critically low · Landing now', 'crit'); }
 }
 function endAuto(msg) { if (!D.auto) return; const t = D.auto.type; D.auto = null; D.hold = null; D.altHold = null; if (msg) toast(msg); if (L.cur) L.st.autoEnded = t; }
 function autoUpdate(h, inp) {
@@ -5493,7 +5493,7 @@ function stepFlight(h) {
     D.rpm = lerp(D.rpm, 0.22 * D.spool, 1 - Math.exp(-h * 4)); D.mot.fill(D.rpm); D.tiltV.set(0, 0); D.vCmd = 0; D.acc.set(0, 0, 0); D.liftLag = 1; D.wash = 0;
     if (!A && inp.thr > 0.22 && D.needCenter && D.centerToastT <= 0) {
       D.centerToastT = 2.8;
-      toast('Let go of the sticks first, then push up to climb', 'warn');
+      toast('Release both sticks, then raise the throttle', 'warn');
     }
     const go = A ? (A.type === 'takeoff' && A.t > 1.2) : (inp.thr > 0.22 && !D.needCenter && D.spool > 0.6);
     if (go) {
@@ -5619,7 +5619,7 @@ function stepFlight(h) {
   // collisions
   const d = sdfNear(D.pos.x, D.pos.y, D.pos.z);
   if (d < 0.17) { const sp = D.vel.length(); crash(`Hit ${sdfHit.name} at ${U.s(sp).toFixed(1)} ${U.us()}`); return; }
-  if (D.pos.y < 16 && wireDist(D.pos) < 0.2) { crash(`Hit a ${WORLD.city ? 'hanging cable' : 'power line'} — thin wires are invisible to the obstacle sensors`); return; }
+  if (D.pos.y < 16 && wireDist(D.pos) < 0.2) { crash(`Hit a ${WORLD.city ? 'hanging cable' : 'power line'}`); return; }
   if (inLake(D.pos.x, D.pos.z) && D.pos.y - CONTACT < LAKE.level + 0.02) { crash('Ditched in the lake'); return; }
   const g2 = groundAt(D.pos.x, D.pos.z);
   if (D.pos.y - CONTACT <= g2) {
@@ -5683,7 +5683,7 @@ function updateBattery(dt) {
   else if (D.gps && D.battery <= need && D.lowBatPrompt === 0 && D.battery > 10 && (!D.auto || D.auto.type !== 'rth')) {
     D.lowBatPrompt = 1; D.lowBatT = 10;
     D.rthPrompt = { t: 10, max: 10, reason: 'Low battery' };
-    say('Low battery. Returning home'); // the banner shows the countdown and the choices
+    say('Low battery. Returning home in ten seconds.'); // the banner shows the countdown and the choices
   }
   if (D.battery <= 0 && D.airborne) { D.motors = false; }
 }
@@ -5696,7 +5696,7 @@ const APP = {
   startCSCAssist() {
     initAudio();
     if (D.crashed) return;
-    if (D.airborne) { toast('That starts and stops the motors on the ground only', 'warn'); return; }
+    if (D.airborne) { toast('This motor control only works on the ground', 'warn'); return; }
     if (D.locked) { toast('Motors are locked in this lesson', 'warn'); return; }
     CSC_ASSIST.active = true; CSC_ASSIST.t = 0; CSC_ASSIST.fired = false;
   },
@@ -5894,7 +5894,7 @@ const UI = {
     const e = $('#modeCard');
     clearTimeout(UI.mt);
     e.hidden = false;
-    e.innerHTML = `<b>${MODES[m].name}</b> ${Math.round(U.s(MODES[m].vmax))} ${U.us()}  ·  ${m === 'S' || S.avoid === 'off' ? 'Sensors off' : 'Sensors on'}`;
+    e.innerHTML = `<b>${MODES[m].name}</b> ${Math.round(U.s(MODES[m].vmax))} ${U.us()}  ·  ${avoidOn() ? 'Sensors on' : 'Sensors off'}`;
     UI.mt = setTimeout(() => e.hidden = true, 1800);
   },
   stars: n => `<div class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}" style="--i:${i}">${icon('star')}</span>`).join('')}</div>`,
@@ -5950,18 +5950,18 @@ function startRec() {
     recorder.onerror = () => { session.failed = true; if (recording === session) stopRec(); };
     recorder.onstop = () => {
       if (recording === session) stopRec();
-      if (session.failed || !session.chunks.length) return toast('Could not save that clip. Close other busy tabs or lower Graphics in Settings, then try again.', 'warn', 4200);
+      if (session.failed || !session.chunks.length) return toast('Couldn’t save the clip. Close other tabs or lower the graphics quality in Settings and try again.', 'warn', 4200);
       const type = session.chunks[0].type || recorder.mimeType;
       const blob = new Blob(session.chunks, { type });
-      if (blob.size < 32) return toast('Clip too short to save');
+      if (blob.size < 32) return toast('Clip too short to save. Try recording for longer.', 'warn');
       saveMedia(clips, blob, type.includes('mp4') ? 'mp4' : 'webm', 5);
-      toast(`Clip saved (${fmtT(session.duration)})`, 'ok');
+      toast(`Clip added to Gallery (${fmtT(session.duration)})`, 'ok');
     };
     recorder.start(1000);
     recording = session; D.rec = true; D.recT = 0;
   } catch {
     stream?.getTracks().forEach(track => track.stop());
-    return toast('Could not start the recording');
+    return toast('Couldn’t start recording. Try again.', 'warn');
   }
   sfx.beep(1000);
 }
@@ -5990,19 +5990,22 @@ function setZoom(z) {
     b.classList.toggle('on', +b.dataset.z === z);
     b.setAttribute('aria-pressed', +b.dataset.z === z);
   }
-  if (VIEW.mode !== 'fpv' && !D.locked) toast(`${z}× zoom · ${z >= 7 ? 'Tele' : 'Wide'} lens`, '', 1400);
+  if (VIEW.mode !== 'fpv' && !D.locked) toast(`${z}× zoom · ${z >= 7 ? 'Telephoto' : 'Wide'} lens`, '', 1400);
 }
 function pausePress() {
   if (L.cur) L.st.paused = true;
-  if (D.lowBatT > 0 || D.rthPrompt) APP.cancelRth();
+  const countdown = D.lowBatT > 0 || D.rthPrompt, automatic = D.auto?.type;
+  if (countdown) APP.cancelRth();
   if (!D.gps) {
-    if (D.auto && D.auto.type !== 'force') endAuto();
-    toast('No GPS. Tap against the drift to slow down.', 'warn');
+    if (automatic && automatic !== 'force') endAuto();
+    if (automatic === 'force') toast('Battery critically low. Landing continues.', 'crit');
+    else toast('No GPS. Steer gently against the drift to slow down.', 'warn');
     return;
   }
-  if (D.auto && D.auto.type !== 'force') endAuto(D.auto.type === 'rth' ? 'Return cancelled, hovering' : 'Cancelled, hovering');
-  if (D.airborne) { D.pauseT = 2.5; D.pauseAge = 0; D.pauseNeutral = false; D.hold = null; D.altHold = null; toast('Braking to a hover'); }
-  else toast(touchSticksOn() ? 'In the air, this brakes and hovers' : 'In the air, Space brakes and hovers. Hold H to return home.');
+  if (automatic && automatic !== 'force') endAuto({ rth: 'Return cancelled', land: 'Landing cancelled', takeoff: 'Take-off cancelled' }[automatic]);
+  if (D.airborne) { D.pauseT = 2.5; D.pauseAge = 0; D.pauseNeutral = false; D.hold = null; D.altHold = null; }
+  if (automatic === 'force') toast('Battery critically low. Landing continues.', 'crit');
+  else if (!automatic && !countdown) toast(D.airborne ? 'Braking to a hover' : 'Use this in flight to brake and hover.');
   sfx.beep(700);
 }
 const HOLD = { rth: { t: 0, on: false, fired: false, btn: '#btnRth' }, to: { t: 0, on: false, fired: false, btn: '#btnTakeoff' } };
@@ -6033,9 +6036,10 @@ function holdEnd(k, source = 'remote') {
   // Even if the GPU stalled across the one-second mark, honour the real hold.
   if (holdAge(H) >= 1) fireHold(H);
   if (!H.fired && !APP.paused && !D.crashed) {
-    if (k === 'rth' && source === 'button' && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? 'Hold Return for 1 second' : 'Take off before returning home');
+    if (k === 'rth' && source === 'button' && D.auto?.type !== 'rth' && !D.rthPrompt) toast(D.airborne ? `Hold ${$('#rthLbl').textContent} for 1 second` : 'Take off before returning home');
     else if (k === 'rth') pausePress();
-    else toast(D.airborne ? 'Hold Land for 1 second' : 'Hold Takeoff for 1 second');
+    else if (source === 'button') toast(D.airborne ? 'Hold for 1 second to land' : 'Hold for 1 second to take off');
+    else toast(`Hold ${source === 'gamepad' ? 'Start' : 'T'} for 1 second to ${D.airborne ? 'land' : 'take off'}`);
   }
   holdCancel(k);
 }
@@ -6075,7 +6079,7 @@ function setCleanView(on) {
     VIEW.previousRemote = VIEW.cameraRemote;
     setView('fpv', true);
     VIEW.cameraRemote = false;
-    hint.textContent = touchSticksOn() ? 'Tap to return. The sticks still work in the lower corners.' : 'Press B or click to bring the controls back.';
+    hint.textContent = touchSticksOn() ? 'Drag in the bottom corners to fly. Tap the centre to show controls.' : 'Press B or click the view to show controls.';
     hint.hidden = false;
     cleanTimer = setTimeout(() => hint.hidden = true, 2400);
   }
@@ -6508,8 +6512,9 @@ const FORCED = 'Forced landing, low battery';
 // What the phone on the remote shows, in the words of the real app.
 function statusOf(bar) {
   if (D.crashed) return ['Aircraft crashed', 'crit'];
+  if (D.locked) return ['Motors locked', ''];
   const fix = D.gps ? 'GPS' : 'ATTI', w = D.gps ? '' : 'warn';
-  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: 'Returning to Home', force: FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : 'warn'];
+  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: D.auto.phase === 'land' ? 'Landing at home' : 'Returning home', force: FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : 'warn'];
   if (D.lowBatT > 0 && !bar) return [`Low battery, RTH in ${Math.ceil(D.lowBatT)} s`, 'crit']; // the top bar leaves this to the red message below it
   if (!D.airborne) return [D.motors ? `Motors on (${fix})` : `Ready to Go (${fix})`, w];
   return [`In Flight (${fix})`, w];
@@ -6519,7 +6524,7 @@ function beginnerStatusOf() {
   if (D.crashed) return ['Crashed', 'crit'];
   if (D.locked) return [short ? 'Locked' : 'Motors locked', ''];
   const w = D.gps ? '' : 'warn';
-  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: innerWidth <= 1100 || short ? 'Returning' : 'Returning home', force: innerWidth <= 1100 || short ? 'Low battery · landing' : FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : ''];
+  if (D.auto) return [{ takeoff: 'Taking off', land: 'Landing', rth: D.auto.phase === 'land' ? 'Landing' : innerWidth <= 1100 || short ? 'Returning' : 'Returning home', force: innerWidth <= 1100 || short ? 'Low battery · landing' : FORCED }[D.auto.type], D.auto.type === 'force' ? 'crit' : ''];
   if (D.gps && D.airborne && Math.hypot(D.vel.x,D.vel.y,D.vel.z) < .27) return ['Hovering', ''];
   if (short && !w) return [D.airborne ? 'Flying' : D.motors ? 'Motors on' : 'Ready', ''];
   if (!D.airborne) return [D.gps ? (D.motors ? 'Motors running' : 'Ready to fly') : short ? 'No GPS' : D.motors ? 'Motors running, no GPS' : 'No GPS, will drift', w];
@@ -6545,7 +6550,7 @@ function applyHudMode() {
   $('#lblH').textContent = beg ? 'Height' : 'H';
   $('#lblD').textContent = beg ? 'Distance' : 'D';
   $('#lblHS').textContent = beg ? 'Speed' : 'H.S';
-  $('#lblVS').textContent = beg ? 'Climb' : 'V.S';
+  $('#lblVS').textContent = beg ? 'Vertical' : 'V.S';
   $('#hudChoice').value = S.hudMode;
   updateCamRail();
   hud.t = 0;
@@ -6553,24 +6558,26 @@ function applyHudMode() {
 function setHudMode(mode, quiet) {
   S.hudMode = mode === 'pro' ? 'pro' : 'beginner';
   saveS(); applyHudMode();
+  if (L.cur) renderLesson();
+  if (COACH.active) renderCoach();
   if (!quiet) toast(S.hudMode === 'beginner' ? 'Beginner instruments' : 'Pro instruments', 'ok', 1300);
 }
 // Text, level, and the short form a phone has room for.
 function warningOf() {
   if (D.crashed || D.auto?.type === 'force') return ['', ''];
   if (D.battery < 10 && !(D.lowBatT > 0)) return ['Battery critically low', 'crit', 'Battery low'];
-  if (D.braking && D.airborne) return ['Obstacle ahead, braking', 'crit', 'Obstacle'];
+  if (D.braking && D.airborne) return ['Braking for an obstacle', 'crit', 'Obstacle'];
   if (D.apasBypass && D.airborne) return ['', ''];
-  if (WORLD.city && D.airborne && CITY.over > .35) return ['People below: move to clear air', 'warn', 'People below'];
-  if (!WORLD.city && D.airborne && D.pos.x > PL_X - 14 && D.pos.x < PL_X + 14 && D.pos.y < 18) return ['Power lines near: the sensors cannot see wires', 'warn', 'Power lines'];
+  if (WORLD.city && D.airborne && CITY.over > .35) return ['People below · Steer clear', 'warn', 'People below'];
+  if (!WORLD.city && D.airborne && D.pos.x > PL_X - 14 && D.pos.x < PL_X + 14 && D.pos.y < 18) return ['Power lines nearby · Sensors miss wires', 'warn', 'Power lines'];
   if (D.altLimit) return [`Height limit reached (${Math.round(U.d(S.maxAlt))} ${U.ud()})`, 'warn', 'Height limit'];
-  if (D.windSat) return ['Strong wind: fly with caution', 'warn', 'Strong wind'];
+  if (D.windSat) return ['Strong wind · Watch for drift', 'warn', 'Strong wind'];
   // Said once: by the red message while it counts down, by the status while the drone flies home, here otherwise.
   if (D.battery < 25 && !D.auto && !(D.lowBatT > 0 || D.rthPrompt)) return ['Low battery', 'warn', 'Low battery'];
-  if (!D.gps) return ['Steer against the wind', 'warn', 'Drifting'];
+  if (!D.gps) return [D.airborne ? 'Steer against the wind' : 'No position hold', 'warn', D.airborne ? 'Drifting' : 'No GPS'];
   if (D.mode === 'S' && D.airborne && D.auto?.type !== 'rth') return ['Sport · Sensors off', 'warn', 'Sensors off'];
-  if (D.airborne && D.overWater) return ['Over water: the downward sensors are unreliable', 'warn', 'Over water'];
-  if (D.airborne && Math.hypot(D.pos.x - PILOT.x, D.pos.z - PILOT.z) > 450) return ['Far away: keep the drone in sight', 'warn', 'Far away'];
+  if (D.airborne && D.overWater) return ['Over water · Watch your height', 'warn', 'Over water'];
+  if (D.airborne && Math.hypot(D.pos.x - PILOT.x, D.pos.z - PILOT.z) > 450) return ['Far from pilot · Keep the drone in sight', 'warn', 'Far away'];
   return ['', ''];
 }
 // One line for screen readers, only when the words change. At most every two seconds, unless it cannot wait.
@@ -6618,7 +6625,7 @@ function updateHUD(dt) {
   const apas = avoidOn();
   const apasEl = $('#indApas');
   apasEl.className = 'ind pro-only' + (!apas ? ' off' : D.apasBypass ? ' bypass' : '');
-  put($('#apasLbl'), !apas ? 'Off' : S.avoid === 'bypass' ? 'APAS' : 'Brake');
+  put($('#apasLbl'), !apas ? 'Off' : S.avoid === 'bypass' && D.auto?.type !== 'rth' ? 'Bypass' : 'Brake');
   $('#apasIconPath').setAttribute('d', apas ? 'M9 12l2 2 4-4' : 'M9 9l6 6M15 9l-6 6');
   $('#apasChip').hidden = !(D.apasBypass && D.airborne && !D.crashed);
   D.sats = D.gps ? clamp(D.sats + (rnd() < 0.05 ? (rnd() < .5 ? -1 : 1) : 0), WORLD.city ? 10 + Math.round(clamp(D.agl / 8, 0, 8)) : 17, WORLD.city ? 13 + Math.round(clamp(D.agl / 7, 0, 9)) : 23) : 0; // towers hide part of the sky
@@ -6645,17 +6652,24 @@ function updateHUD(dt) {
   put($('#pauseLbl'), D.auto ? 'Cancel' : 'Hover');
   $('#btnPause').setAttribute('aria-label', D.auto ? 'Cancel automatic flight' : 'Stop and hover');
   if ((!D.gps && !D.auto) || (D.auto?.type === 'takeoff' && !D.airborne)) $('#btnPause').hidden = true;
-  $('#btnPause').title = D.auto ? 'Cancel automatic flight (Space)' : 'Brake at once and hover (Space)';
-  $('#btnTakeoff').setAttribute('aria-label', D.airborne ? 'Hold 1 second to land' : 'Hold 1 second to take off');
+  $('#btnPause').title = D.auto ? 'Cancel automatic flight (Space)' : 'Brake and hover (Space)';
+  $('#btnTakeoff').setAttribute('aria-label', D.airborne ? 'Hold for 1 second to land' : 'Hold for 1 second to take off');
   $('#app').classList.toggle('on-pad', !active);
   $('#app').classList.toggle('automatic', !!D.auto);
   $$('.ud').forEach(e => put(e, U.ud())); $$('.us').forEach(e => put(e, U.us()));
-  put($('#toLbl'), D.airborne ? 'Land' : 'Takeoff');
+  put($('#toLbl'), D.airborne ? 'Land' : 'Take off');
   $('#toArrow').setAttribute('d', D.airborne ? 'M12 4v11M7 10l5 5 5-5' : 'M12 16V5M7 10l5-5 5 5');
   $('#btnTakeoff').classList.toggle('ready-go', !D.airborne && !D.crashed);
   $('#btnRth').classList.toggle('on', D.auto?.type === 'rth');
   put($('#pvLbl'), D.video ? 'Video' : 'Photo'); $('#pvIcon use').setAttribute('href', D.video ? '#i-video' : '#i-camera');
   const sh = $('#btnShutter'); sh.classList.toggle('video', D.video); sh.classList.toggle('recording', !!D.rec);
+  const action = D.rec ? 'Stop recording' : D.video ? 'Start recording' : 'Take a photo';
+  if (hud.shutter !== action) {
+    hud.shutter = action;
+    sh.setAttribute('aria-label', action); sh.title = `${action} (P)`;
+    const pv = $('#btnPV'), change = D.video ? 'Switch to photo mode' : 'Switch to video mode';
+    pv.setAttribute('aria-label', `${D.video ? 'Video' : 'Photo'} mode. ${change}`); pv.title = `${change} (V)`;
+  }
   $('#rec').hidden = !D.rec; if (D.rec) put($('#rec span'), fmtT(D.recT));
   const pc = $('#photoCount'); pc.hidden = !APP.photos.length; put(pc, `${APP.photos.length} photo${APP.photos.length === 1 ? '' : 's'}`);
   $('#gimbalScale').style.opacity = gimbalShown > 0 && $('#touchTilt').hidden ? 1 : 0;
@@ -6916,11 +6930,11 @@ function buildRC() {
   }
   h += mk('rcDial', 'Gimbal dial <kbd>Q</kbd><kbd>E</kbd>', 'btn-chip')
     + mk('rcShutter', 'Shutter <kbd>P</kbd>', 'btn-chip')
-    + mk('rcRth', 'Pause, RTH <kbd>Space</kbd><kbd>H</kbd>', 'btn-chip')
+    + mk('rcRth', 'Hover / RTH <kbd>Space</kbd><kbd>H</kbd>', 'btn-chip')
     + mk('rcMode', 'Flight mode <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>', 'btn-chip')
-    + mk('rcFn', 'Fn, recentre <kbd>F</kbd>', 'btn-chip')
+    + mk('rcFn', 'Fn · Level / down <kbd>F</kbd>', 'btn-chip')
     + mk('rcPV', 'Photo or video <kbd>V</kbd>', 'btn-chip')
-    + mk('rcPower', 'Power, tap for charge', 'btn-chip');
+    + mk('rcPower', 'Power · Check battery', 'btn-chip');
   rcLab.innerHTML = h;
   const tl = $('#tLlbl'), tr = $('#tRlbl');
   tl.textContent = lab.L.plain;
@@ -7048,7 +7062,7 @@ function placeLabels(w, h) {
       if (!p.fired) {
         p.checkT = 2.2; sfx.beep(1040);
         const leds = Math.max(1, Math.ceil(RC.bat / 25));
-        toast(`RC-N1 battery ${Math.round(RC.bat)}%. Tap, then hold to turn it off or on.`);
+        toast(`RC-N1 battery ${Math.round(RC.bat)}%. Tap once, then hold to turn it ${p.on ? 'off' : 'on'}.`);
       }
       p.holding = false; p.holdT = 0;
     }
@@ -7084,7 +7098,7 @@ function updateRC(dt, t) {
       pwr.anim = pwr.on ? 'on' : 'off';
       pwr.animT = 0;
       sfx.rcChime(pwr.on);
-      toast(pwr.on ? 'Remote on' : 'Remote off. Tap, then hold to turn it on.', pwr.on ? 'ok' : 'warn');
+      toast(pwr.on ? 'Remote on' : 'Remote off. Flight controls stay active.', pwr.on ? 'ok' : 'warn');
     }
   }
   if (pwr.checkT > 0) pwr.checkT = Math.max(0, pwr.checkT - dt);
@@ -7440,7 +7454,7 @@ addEventListener('keydown', e => {
     if (L.cur) { L.retry = true; restartLesson(); }
     else if (RACE.active) startRace();
     else if (COACH.active) startCoach();
-    else { resetDrone(); APP.paused = false; toast('Reset on the home pad', 'ok'); }
+    else { resetDrone(); APP.paused = false; toast('Back on the home pad', 'ok'); }
     return;
   }
   if (e.repeat || APP.paused || APP.panel) return;
@@ -7463,7 +7477,7 @@ addEventListener('keydown', e => {
     case 'KeyH': holdStart('rth', 'keyboard'); break;
     case 'KeyT': holdStart('to', 'keyboard'); break;
     case 'KeyN': cycleTod(); break;
-    case 'KeyR': if (L.cur) restartLesson(); else if (RACE.active) startRace(); else if (COACH.active) startCoach(); else { resetDrone(); toast('Reset on the home pad'); } break;
+    case 'KeyR': if (L.cur) restartLesson(); else if (RACE.active) startRace(); else if (COACH.active) startCoach(); else { resetDrone(); toast('Back on the home pad'); } break;
   }
 });
 addEventListener('keyup', e => {
@@ -7495,11 +7509,11 @@ function kb(fn, dir) {
 // alongside the step, so editing a sentence never breaks a touch prompt.
 function lessonCopy(text) {
   if (!touchSticksOn()) return text;
-  const controls = { T: 'Takeoff', H: 'Return', Space: 'Hover', C: 'Views', P: 'Shutter', Z: 'Zoom', F: 'Level' };
+  const controls = { T: 'Take off', H: S.hudMode === 'pro' ? 'RTH' : 'Return', Space: D.auto ? 'Cancel' : 'Hover', C: 'Views', P: 'Shutter', Z: 'Zoom', F: 'Level' };
   if (text === 'Hold <kbd>Q</kbd>') return 'Drag the picture up';
   if (text === 'Hold <kbd>E</kbd>') return 'Drag the picture down';
-  if (text === 'Press <kbd>P</kbd>') return 'Tap the white shutter';
-  return text.replace(/<kbd>([^<]+)<\/kbd>/g, (tag, key) => controls[key] ? `<b>${controls[key]}</b>` : tag);
+  if (text === 'Press <kbd>P</kbd>') return 'Tap the shutter button';
+  return text.replace(/<kbd>([^<]+)<\/kbd>/g, (tag, key) => controls[key] ? (key === 'T' ? `the <b>${controls[key]}</b> button` : `<b>${controls[key]}</b>`) : tag);
 }
 const hint = (fn, dir) => { const a = axOf(fn); return { s: a[0].toUpperCase(), [a[1]]: dir }; };
 // Leave time to release a key or lift a thumb. Turning stops much faster than flight.
@@ -7537,19 +7551,19 @@ function ringProgress() {
 const ringStep = (n, title, text, tip) => ({ title, text, tip, check: () => COURSE.next >= n, prog: ringProgress });
 const TAKEOFF = {
   title: 'Take off', lift: true,
-  text: () => `Hold <kbd>T</kbd> for one second, then release. Wait for the drone to hover.`,
-  tip: () => touchSticksOn() ? `Prefer to do it by hand? Pull both sticks down and inward until the motors start, let go, then push ${kb('thr', 1)} to climb.`
-    : `Prefer to do it by hand? Hold <kbd>X</kbd> to start the motors, let go, then push ${kb('thr', 1)} to climb.`,
+  text: () => `Hold <kbd>T</kbd> for one second, then release it. Wait for the drone to hover.`,
+  tip: () => touchSticksOn() ? `To start manually, pull both sticks down and in. When the motors start, release both sticks and climb with ${kb('thr', 1)}.`
+    : `To start manually, hold <kbd>X</kbd> until the motors start. Release it, then hold ${kb('thr', 1)} to climb.`,
   check: () => D.airborne && !D.auto && D.agl > 0.8
 };
 const LAND_PAD = (r = 1.5) => ({
-  title: 'Land on the H pad', land: true,
-  text: () => `Fly back to the orange H. Stop above it, then hold ${kb('thr', -1)} to land.`,
-  tip: () => `Release early to brake. For the landing star, use short taps to get within ${padReading(PAD_GOAL_CM)} of the H before descending.`,
-  check: () => { if (!D.airborne && D.landedAt && padDist() > r && L.st.lastLandWarn !== D.landedAt) { L.st.lastLandWarn = D.landedAt; toast(`${U.d(padDist()).toFixed(1)} ${U.ud()} off the pad. Lift off and try again`, 'warn'); } return !D.airborne && padDist() < r; },
+  title: 'Land on the home pad', land: true,
+  text: () => `Fly back to the orange pad. Hover over the H, then hold ${kb('thr', -1)} to land.`,
+  tip: () => `Slow down early. For the landing star, line up within ${padReading(PAD_GOAL_CM)} of the H before descending.`,
+  check: () => { if (!D.airborne && D.landedAt && padDist() > r && L.st.lastLandWarn !== D.landedAt) { L.st.lastLandWarn = D.landedAt; toast(`${U.d(padDist()).toFixed(1)} ${U.ud()} from the H. Take off and try again.`, 'warn'); } return !D.airborne && padDist() < r; },
   prog: padProgress
 });
-function returnCue() { return ['Return to the H', 'Hold <kbd>H</kbd> for one second']; }
+function returnCue() { return ['Return to the home pad', 'Hold <kbd>H</kbd> for one second']; }
 const pilotBearing = () => Math.atan2(PILOT.x - D.pos.x, D.pos.z - PILOT.z);
 // The instructions and the shutter share the same tests. Check the actual
 // lens, including gimbal lag, before inviting the pilot to take a picture.
@@ -7577,10 +7591,10 @@ function frameHint() {
 function frameCue() {
   if (VIEW.mode !== 'fpv') return ['Select Drone camera', touchSticksOn() ? 'Tap Views' : 'Press <kbd>C</kbd>', 'btnView'];
   const status = churchFrame();
-  if (status === 'range') return ['Move back toward home', 'Keep the church in view'];
+  if (status === 'range') return ['Move back towards home', 'Keep the church in view'];
   if (Math.abs(D.yawRate) > 4 * DEG || D.gimbalTarget != null) return ['Release the controls', 'Let the camera settle'];
   if (status === 'ready') return shutterCue();
-  if (D.zoom > 2) return ['Zoom out to frame it', touchSticksOn() ? 'Select 1×' : 'Press <kbd>Z</kbd> to cycle zoom', 'zoomCycle'];
+  if (D.zoom > 2) return ['Zoom out to find the church', touchSticksOn() ? 'Select 1×' : 'Press <kbd>Z</kbd> to cycle zoom', 'zoomCycle'];
   const off = Math.atan2(churchPoint.y - D.pos.y, padDist(churchPoint.x, churchPoint.z)) / DEG - D.gimbal;
   if (Math.abs(off) > 3) return [off > 0 ? 'Tilt the camera up' : 'Tilt the camera down', off > 0 ? 'Hold <kbd>Q</kbd>' : 'Hold <kbd>E</kbd>'];
   return ['Centre the church', 'Line up the blue diamond'];
@@ -7597,7 +7611,7 @@ function wallFrame() {
 }
 function wallCue() {
   const why = wallFrame();
-  if (why === 'Level the camera') return [why, touchSticksOn() ? 'Tap tilt, then Level' : 'Press <kbd>F</kbd>'];
+  if (why === 'Level the camera') return [why, touchSticksOn() ? 'Tap the angle, then Level' : 'Press <kbd>F</kbd>'];
   if (why || hs() > .8 || Math.abs(D.vel.y) > .65 || Math.abs(D.yawRate) > 6 * DEG) return ['Release the controls', 'Let the drone settle'];
   return shutterCue();
 }
@@ -7610,99 +7624,99 @@ const square = [[-12.5, -6], [-12.5, -31], [12.5, -31], [12.5, -6]];
 const COURSE_INFO = { remote: { par: 70, free: 1 }, hover: { par: 50 }, yaw: { par: 75 }, box1: { par: 70, heading: 0 }, box2: { par: 75, heading: 0 }, box3: { par: 95, nose: 1 }, nosein: { par: 60, free: 1, heading: Math.PI }, orbit: { par: 110, nose: 1, clear: ORBIT_HEIGHT }, eight: { par: 85, nose: 1 }, roof: { par: 80, clear: 15 }, atti: { par: 85 }, rth: { par: 115, free: 1 }, cine: { par: 105 }, street: { par: 120, people: 1 }, follow: { par: 110, people: 1 }, inspect: { par: 120, clear: WALL_CROSSING } };
 const LESSONS = [
   {
-    id: 'remote', title: 'Meet your RC-N1 remote', sum: 'Try the controls, tilt the camera and practise braking with the propellers locked.', view: 'chase', locked: true,
+    id: 'remote', title: 'Meet the RC-N1 remote', sum: 'Test the sticks, flight mode switch, camera tilt and brake with the motors locked.', view: 'chase', locked: true,
     setup() { resetDrone({ mode: 'C', locked: true }); },
     steps: [
-      { title: 'Switch to Normal', control: 'modeBadge', text: () => touchSticksOn() ? `Tap <b>C</b> at the top and choose <b>Normal</b>. The motors stay locked while you practise.` : `Press <kbd>2</kbd> to select Normal. The motors stay locked while you try the controls.`, tip: () => `Cine is slow, Normal is for everyday flying and Sport is fast. You can also pick a mode at the top.`, hl: ['rcMode'], check: () => D.mode === 'N' },
-      { title: 'Climb', text: () => touchSticksOn() ? `Push the ${sn("thr")} all the way up. This controls height.` : `Push the ${sn("thr")} all the way up with ${kb("thr", 1)}. This controls height.`, tip: () => `Hold until the next step appears. The drone stays on the pad during this lesson.`, hint: () => [hint('thr', 1)], hl: () => ['well' + axOf('thr')[0].toUpperCase()], check: () => INP.thr > 0.8 },
-      { title: 'Descend', text: () => touchSticksOn() ? `Pull the same stick all the way down.` : `Move the same stick all the way down with ${kb("thr", -1)}.`, tip: () => `Let the stick return to the middle between moves.`, hint: () => [hint('thr', -1)], check: () => INP.thr < -0.8 },
-      { title: 'Turn in place', text: () => `Use ${kb("yaw",-1)} then ${kb("yaw",1)}. This turns the nose left and right without moving sideways.`, tip: () => `Use a full push in each direction. This movement is called yaw.`, hint: () => [hint('yaw', L.st.yl ? 1 : -1)], check: () => { if (INP.yaw < -0.7) L.st.yl = 1; if (INP.yaw > 0.7) L.st.yr = 1; return L.st.yl && L.st.yr; } },
-      { title: 'Forward and back', text: () => `Move the ${sn("pit")} up ${kb("pit", 1)}, then down ${kb("pit", -1)}.`, tip: () => `The direction follows the nose. This movement is called pitch.`, hint: () => [hint('pit', L.st.pf ? -1 : 1)], check: () => { if (INP.pit > 0.7) L.st.pf = 1; if (INP.pit < -0.7) L.st.pb = 1; return L.st.pf && L.st.pb; } },
-      { title: 'Slide sideways', text: () => `Move left ${kb("rol", -1)}, then right ${kb("rol", 1)}. The nose keeps pointing ahead.`, tip: () => `Use the same stick you used for forward and back. This movement is called roll.`, hint: () => [hint('rol', L.st.rl ? 1 : -1)], check: () => { if (INP.rol < -0.7) L.st.rl = 1; if (INP.rol > 0.7) L.st.rr = 1; return L.st.rl && L.st.rr; } },
-      { title: 'Tilt the camera down', control: 'tiltSlider', text: () => touchSticksOn() ? `Drag the tilt slider left past −45°.` : `Hold <kbd>E</kbd> until the camera angle drops below −45°.`, tip: () => touchSticksOn() ? `Slide toward −90° to point straight down.` : `Use <kbd>Q</kbd> to tilt up. Tilting changes the view without moving the drone.`, hl: ['rcDial'], check: () => D.gimbal < -45, prog: () => `Camera angle ${Math.round(D.gimbal)}°` },
-      { title: 'Level the camera', control: 'tiltCenter', text: () => touchSticksOn() ? `Tap <b>Level</b> to look straight ahead.` : `Tap <kbd>F</kbd> once to look straight ahead.`, tip: () => `The angle should return to 0°. Tap again only if the camera points straight down.`, hl: ['rcFn'], check: () => D.gimbal > -3 && D.gimbalTarget == null },
-      { title: 'Try the brake', control: 'btnPause', enter() { L.st.paused = false; }, text: () => touchSticksOn() ? `Tap <b>Hover</b> on the left. In flight it stops the drone.` : `Press <kbd>Space</kbd> once. In flight this stops the drone and makes it hover.`, tip: () => touchSticksOn() ? `Look for the pause symbol on the left.` : `You can also click Hover on the left.`, hl: ['rcRth'], check: () => L.st.paused }
+      { title: 'Switch to Normal', control: 'modeBadge', text: () => touchSticksOn() ? `Tap the current mode and choose <b>Normal</b>. The motors stay locked while you practise.` : `Press <kbd>2</kbd> to select Normal. The motors stay locked while you try the controls.`, tip: () => `Select N for Normal. Cine (C) is slower and Sport (S) is faster.`, hl: ['rcMode'], check: () => D.mode === 'N' },
+      { title: 'Climb', text: () => touchSticksOn() ? `Push the ${sn("thr")} all the way up. The throttle controls height.` : `Push the ${sn("thr")} all the way up with ${kb("thr", 1)}. The throttle controls height.`, tip: () => `Keep the stick fully up until the next step appears. The drone stays on the pad.`, hint: () => [hint('thr', 1)], hl: () => ['well' + axOf('thr')[0].toUpperCase()], check: () => INP.thr > 0.8 },
+      { title: 'Descend', text: () => touchSticksOn() ? `Pull the ${sn('thr')} all the way down.` : `Pull the ${sn('thr')} all the way down with ${kb("thr", -1)}.`, tip: () => `Let the stick return to the middle between moves.`, hint: () => [hint('thr', -1)], check: () => INP.thr < -0.8 },
+      { title: 'Turn in place', text: () => `Move the ${sn('yaw')} left ${kb('yaw',-1)}, then right ${kb('yaw',1)} to turn the nose in place.`, tip: () => `Move all the way to each side. This movement is called yaw.`, hint: () => [hint('yaw', L.st.yl ? 1 : -1)], check: () => { if (INP.yaw < -0.7) L.st.yl = 1; if (INP.yaw > 0.7) L.st.yr = 1; return L.st.yl && L.st.yr; } },
+      { title: 'Fly forwards and backwards', text: () => `Move the ${sn("pit")} up ${kb("pit", 1)}, then down ${kb("pit", -1)}.`, tip: () => `Push up to fly forwards and pull down to reverse. This movement is called pitch.`, hint: () => [hint('pit', L.st.pf ? -1 : 1)], check: () => { if (INP.pit > 0.7) L.st.pf = 1; if (INP.pit < -0.7) L.st.pb = 1; return L.st.pf && L.st.pb; } },
+      { title: 'Slide sideways', text: () => `Move the ${sn('rol')} left ${kb('rol',-1)}, then right ${kb('rol',1)}. The nose keeps pointing ahead.`, tip: () => `Move all the way to each side. This movement is called roll.`, hint: () => [hint('rol', L.st.rl ? 1 : -1)], check: () => { if (INP.rol < -0.7) L.st.rl = 1; if (INP.rol > 0.7) L.st.rr = 1; return L.st.rl && L.st.rr; } },
+      { title: 'Tilt the camera down', control: 'tiltSlider', text: () => touchSticksOn() ? `Drag the tilt slider left past −45°.` : `Hold <kbd>E</kbd> until the camera angle drops below −45°.`, tip: () => touchSticksOn() ? `Slide all the way left to look straight down at −90°.` : `Use <kbd>Q</kbd> to tilt up. Tilting changes the view without moving the drone.`, hl: ['rcDial'], check: () => D.gimbal < -45, prog: () => `Camera angle ${Math.round(D.gimbal)}°` },
+      { title: 'Level the camera', control: 'tiltCenter', text: () => touchSticksOn() ? `The camera will point straight ahead again.` : `Tap <kbd>F</kbd> once to look straight ahead.`, tip: () => `Use the angle reading to check the camera has returned to 0°.`, hl: ['rcFn'], check: () => D.gimbal > -3 && D.gimbalTarget == null },
+      { title: 'Try the brake', control: 'btnPause', enter() { L.st.paused = false; }, text: () => touchSticksOn() ? `Use the pause symbol on the left. In flight with GPS, it brakes the drone and holds it in place.` : `Press <kbd>Space</kbd> once. With GPS, this brakes the drone and holds it in place.`, tip: () => touchSticksOn() ? `The drone stays on the pad so you can practise using the brake.` : `You can also click Hover on the left.`, hl: ['rcRth'], check: () => L.st.paused }
     ]
   },
   {
-    id: 'hover', title: 'First takeoff and steady hover', sum: 'Start the motors, lift off, hover for five seconds and land gently.', view: 'chase',
+    id: 'hover', title: 'Take off and hover', sum: 'Start the motors, lift off, hover for five seconds, then land and stop the motors.', view: 'chase',
     setup() { resetDrone(); setCourse([{ type: 'zone', x: 0, z: 0, y: 3, r: 2.5, hy: 1.5, manual: true }]); },
     steps: [
-      { title: 'Start the motors', text: () => touchSticksOn() ? `Tap <b>Start motors</b>. The drone will stay on the pad.` : `Hold <kbd>X</kbd> until the bar fills, or click <b>Start motors</b>.`, tip: () => touchSticksOn() ? `To start by hand, pull both sticks down and inward. Hold for one second, then release.` : `To start by hand, pull both sticks down and in. Hold <kbd>S</kbd><kbd>D</kbd> and <kbd>↓</kbd><kbd>←</kbd> together until the bar fills.`, hint: () => [{ s: 'L', x: 1, y: -1 }, { s: 'R', x: -1, y: -1 }], hl: ['wellL', 'wellR'], check: () => D.motors },
-      { title: 'Lift off', text: () => `Release both sticks first. Use ${kb("thr", 1)} to lift off.`, tip: () => `If the motors are running but the drone stays down, let everything return to the centre before climbing.`, hint: () => [hint('thr', 1)], check: () => D.airborne && D.agl > 0.6 },
-      { title: 'Find hover height', alt: 3, text: () => `Aim for ${Math.round(U.d(3))} ${U.ud()}. Release a little early so the drone can slow down.`, tip: () => `Use small taps of ${kb("thr",1)} or ${kb("thr",-1)}. Settle between ${Math.round(U.d(2))} and ${Math.round(U.d(4))} ${U.ud()}.`, check: () => hold('alt', relH() >= 2 && relH() <= 4 && Math.abs(D.vel.y) < 0.4, 1), prog: () => heightGoal(2, 4) },
-      { title: 'Hover for 5 seconds', text: () => `Release the controls inside the blue zone. GPS holds the drone in place.`, tip: () => `The timer starts over if you leave the zone. Move back over the pad and settle at ${Math.round(U.d(3))} ${U.ud()}.`, check: () => hold('hov', inZone(0), 5), prog: () => `${(L.st.hov || 0).toFixed(1)} / 5.0 s` },
-      { title: 'Touch down', text: () => `Hold ${kb("thr",-1)} until the drone lands. Keep holding to stop the motors.`, tip: () => `The drone slows itself close to the pad.`, hint: () => [hint('thr', -1)], check: () => !D.airborne },
-      { title: 'Stop the motors', text: () => `Keep ${kb("thr",-1)} fully down until the propellers stop.`, tip: () => `Hold all the way down for another two seconds.`, hint: () => [hint('thr', -1)], check: () => { L.bar = D.stopProg; return !D.motors; } }
+      { title: 'Start the motors', text: () => touchSticksOn() ? `Tap <b>Start motors</b>. The drone will stay on the pad.` : `Hold <kbd>X</kbd> until the bar fills, or click <b>Start motors</b>.`, tip: () => touchSticksOn() ? `To start manually, pull both sticks down and in. Release them when the motors start.` : `To pull both sticks down and in, hold <kbd>S</kbd> + <kbd>D</kbd> and <kbd>↓</kbd> + <kbd>←</kbd> together until the bar fills.`, hint: () => [{ s: 'L', x: 1, y: -1 }, { s: 'R', x: -1, y: -1 }], hl: ['wellL', 'wellR'], check: () => D.motors },
+      { title: 'Lift off', text: () => `Let both sticks return to the centre. Then hold ${kb('thr', 1)} to climb.`, tip: () => touchSticksOn() ? `If the drone stays on the pad, lift both thumbs briefly before pushing the ${sn('thr')} up.` : `If the drone stays on the pad, release all keys for a moment, then hold ${kb('thr', 1)}.`, hint: () => [hint('thr', 1)], check: () => D.airborne && D.agl > 0.6 },
+      { title: 'Set your hover height', alt: 3, text: () => `Climb to about ${Math.round(U.d(3))} ${U.ud()}. Release the throttle just before you reach it.`, tip: () => `Tap ${kb('thr',1)} to climb or ${kb('thr',-1)} to descend. Stay between ${Math.round(U.d(2))} and ${Math.round(U.d(4))} ${U.ud()} for one second.`, check: () => hold('alt', relH() >= 2 && relH() <= 4 && Math.abs(D.vel.y) < 0.4, 1), prog: () => heightGoal(2, 4) },
+      { title: 'Hover for 5 seconds', text: () => `Release the controls inside the blue zone. GPS helps the drone hold its position.`, tip: () => `The timer starts over if you leave the zone. Move back over the pad and settle at ${Math.round(U.d(3))} ${U.ud()}.`, check: () => hold('hov', inZone(0), 5), prog: () => `${(L.st.hov || 0).toFixed(1)} / 5.0 s` },
+      { title: 'Touch down', text: () => `Hold ${kb("thr",-1)} until the drone lands. Keep holding to stop the motors.`, tip: () => `Line up with the H before descending. The drone slows down as it approaches the pad.`, hint: () => [hint('thr', -1)], check: () => !D.airborne },
+      { title: 'Stop the motors', text: () => `After landing, hold ${kb('thr',-1)} fully down for 1.5 seconds.`, tip: () => touchSticksOn() ? `Pull the ${sn('thr')} all the way down until the motors stop.` : `Release <kbd>Shift</kbd> if you’re using it. Keep holding ${kb('thr',-1)} until the motors stop.`, hint: () => [hint('thr', -1)], check: () => { L.bar = D.stopProg; return !D.motors; } }
     ]
   },
   {
-    id: 'yaw', title: 'Climb and turn in place', sum: 'Climb smoothly to 10 m, spin a full 360° circle each way in place, and land centered on the home pad.', view: 'chase',
+    id: 'yaw', title: 'Climb and turn in place', sum: 'Climb to 10 m, turn a full circle in each direction and land on the home pad.', view: 'chase',
     setup() { resetDrone(); },
     steps: [
       TAKEOFF,
-      { title: 'Climb and hover for 3 s', alt: 10, text: () => `Reach ${Math.round(U.d(9))}–${Math.round(U.d(11))} ${U.ud()} and release the controls.`, tip: () => `Tap ${kb("thr",1)} to rise or ${kb("thr",-1)} to descend. The blue bar fills inside the height range.`, check: () => hold('a', relH() > 9 && relH() < 11, 3), prog: () => heightGoal(9, 11) },
-      { title: 'One full turn right', text: () => `Keep the drone in place. Hold ${kb("yaw",1)} until you complete one circle.`, tip: () => `Release when the direction changes.`, enter() { L.st.yacc = 0; }, hint: () => [hint('yaw', 1)], check: () => (L.st.yacc += D.yawStep) >= 2 * Math.PI - 0.1, prog: () => `${Math.max(0, L.st.yacc / DEG).toFixed(0)}° / 360°` },
-      { title: 'One full turn left', text: () => `Now hold ${kb("yaw",-1)} for one circle in the other direction.`, tip: () => `Leave the other controls centred so only the nose turns.`, enter() { L.st.yacc = 0; }, hint: () => [hint('yaw', -1)], check: () => (L.st.yacc -= D.yawStep) >= 2 * Math.PI - 0.1, prog: () => `${Math.max(0, L.st.yacc / DEG).toFixed(0)}° / 360°` },
-      { title: 'Descend and hover for 2 s', alt: 3, text: () => `Come down to ${U.d(2.5).toFixed(1)}–${U.d(3.5).toFixed(1)} ${U.ud()} and release.`, tip: () => `Brake a little early. Use short taps to settle at ${Math.round(U.d(3))} ${U.ud()}.`, check: () => hold('b', relH() > 2.5 && relH() < 3.5, 2), prog: () => heightGoal(2.5, 3.5) },
+      { title: 'Hold your height for 3 s', alt: 10, text: () => `Climb with ${kb('thr',1)} and stay between ${Math.round(U.d(9))} and ${Math.round(U.d(11))} ${U.ud()}.`, tip: () => `Ease off as you approach ${Math.round(U.d(10))} ${U.ud()}. Make small corrections with ${kb('thr',1)} or ${kb('thr',-1)}.`, check: () => hold('a', relH() > 9 && relH() < 11, 3), prog: () => heightGoal(9, 11) },
+      { title: 'Turn 360° to the right', text: () => `Hold ${kb('yaw',1)} to turn clockwise in place.`, tip: () => `Release ${kb('yaw',1)} when the next step appears.`, enter() { L.st.yacc = 0; }, hint: () => [hint('yaw', 1)], check: () => (L.st.yacc += D.yawStep) >= 2 * Math.PI - 0.1, prog: () => `${Math.max(0, L.st.yacc / DEG).toFixed(0)}° / 360°` },
+      { title: 'Turn 360° to the left', text: () => `Hold ${kb('yaw',-1)} to turn anticlockwise in place.`, tip: () => `Leave the other controls centred so only the nose turns.`, enter() { L.st.yacc = 0; }, hint: () => [hint('yaw', -1)], check: () => (L.st.yacc -= D.yawStep) >= 2 * Math.PI - 0.1, prog: () => `${Math.max(0, L.st.yacc / DEG).toFixed(0)}° / 360°` },
+      { title: 'Descend and hover for 2 s', alt: 3, text: () => `Descend with ${kb('thr',-1)}. Stay between ${U.d(2.5).toFixed(1)} and ${U.d(3.5).toFixed(1)} ${U.ud()}.`, tip: () => `Release ${kb('thr',-1)} as you approach ${Math.round(U.d(3))} ${U.ud()}. Tap ${kb('thr',1)} if you go too low.`, check: () => hold('b', relH() > 2.5 && relH() < 3.5, 2), prog: () => heightGoal(2.5, 3.5) },
       LAND_PAD(1.5)
     ]
   },
   {
-    id: 'box1', title: 'Fly forward, back and sideways', sum: 'Pass five rings without turning the nose.', view: 'chase',
+    id: 'box1', title: 'Fly forward, backward, and sideways', sum: 'Fly through five rings without turning the nose away from north.', view: 'chase',
     setup() { resetDrone(); setCourse([{ type: 'ring', x: 0, y: 4, z: -22, yaw: 0 }, { type: 'ring', x: -16, y: 4, z: -22, yaw: -Math.PI / 2 }, { type: 'ring', x: 16, y: 4, z: -22, yaw: Math.PI / 2 }, { type: 'ring', x: 16, y: 4, z: -4, yaw: Math.PI }, { type: 'ring', x: 0, y: 4, z: -4, yaw: -Math.PI / 2 }]); },
-    always() { if (D.airborne && Math.abs(wrapPi(D.yaw)) > 25 * DEG) L.warn = 'Face north again'; },
+    always() { if (D.airborne && Math.abs(wrapPi(D.yaw)) > 25 * DEG) L.warn = 'Turn the nose back to north'; },
     steps: [
       TAKEOFF,
-      ringStep(1, 'Ring 1 · fly forward', () => `Climb to ${Math.round(U.d(4))} ${U.ud()}, then fly forward. Keep the nose pointing north.`, () => `Use ${kb("pit",1)} to fly straight. Release before the ring to slow down.`),
-      ringStep(2, 'Ring 2 · slide left', () => `Release to brake, then slide across with ${kb("rol",-1)}.`, () => `Keep the nose pointing north. A sideways move keeps the ring beside you.`),
-      ringStep(3, 'Ring 3 · slide right', () => `Cross back to the right with ${kb("rol",1)}. Keep the same height.`, () => `The next ring is on the far side of the first one.`),
-      ringStep(4, 'Ring 4 · fly backward', () => `Bring the drone back with ${kb("pit",-1)}. Leave the nose facing north.`, () => `Use small sideways corrections if you drift off the line.`),
-      ringStep(5, 'Ring 5 · slide left', () => `Move across to the last ring above the field.`, () => `Release ${kb("rol",-1)} before reaching the orange H.`),
+      ringStep(1, 'Ring 1 · fly forwards', () => `Climb to ${Math.round(U.d(4))} ${U.ud()}, then fly forwards. Keep the nose pointing north.`, () => `Use ${kb("pit",1)} to fly straight. Release before the ring to slow down.`),
+      ringStep(2, 'Ring 2 · slide left', () => `Release to brake, then slide across with ${kb("rol",-1)}.`, () => `Keep the nose pointing north. If you overshoot ring 1, back up with ${kb('pit',-1)} to line up with ring 2.`),
+      ringStep(3, 'Ring 3 · slide right', () => `Cross back to the right with ${kb("rol",1)}. Keep the same height.`, () => `Pass the first ring and continue to the right.`),
+      ringStep(4, 'Ring 4 · fly backwards', () => `Bring the drone back with ${kb("pit",-1)}. Leave the nose facing north.`, () => `Use small sideways corrections if you drift off the line.`),
+      ringStep(5, 'Ring 5 · slide left', () => `Slide left with ${kb('rol',-1)} to reach the last ring.`, () => `Keep the same height. Release ${kb('rol',-1)} as you approach ring 5.`),
       LAND_PAD(1.5)
     ]
   },
   {
-    id: 'box2', title: 'Square with the tail toward you', sum: 'Watch from the ground and fly a square with the nose pointing away from you.', view: 'pilot',
+    id: 'box2', title: 'Fly a square without turning', sum: 'Watch from the ground and fly a square with the tail facing you.', view: 'pilot',
     setup() { resetDrone(); setCourse(square.concat([square[0]]).map(([x, z], i) => ({ type: 'zone', x, z, y: 5, r: 2.2, hy: 1.6, label: 'ABCDA'[i] }))); },
-    always() { if (D.airborne && Math.abs(wrapPi(D.yaw)) > 25 * DEG) L.warn = 'Face north again'; },
+    always() { if (D.airborne && Math.abs(wrapPi(D.yaw)) > 25 * DEG) L.warn = 'Turn the nose back to north'; },
     steps: [
       TAKEOFF,
-      { title: 'Corner A', text: () => `You are watching from the ground. Climb to ${Math.round(U.d(5))} ${U.ud()}, then move left and forward to A.`, tip: () => `Keep the orange nose on the heading dial pointing up. The dial opens a map.`, check: () => COURSE.next >= 1 },
-      { title: 'Corner B', text: () => `Fly forward ${kb('pit', 1)} to cone B.`, tip: () => `Hold ${kb('pit', 1)} to move away from yourself toward cone B.`, check: () => COURSE.next >= 2 },
-      { title: 'Corner C', text: () => `Slide right ${kb('rol', 1)} to cone C.`, tip: () => `Hold ${kb('rol', 1)} to slide sideways to cone C.`, check: () => COURSE.next >= 3 },
-      { title: 'Corner D', text: () => `Fly backward ${kb('pit', -1)} to cone D.`, tip: () => `Hold ${kb('pit', -1)} to bring the drone back toward cone D.`, check: () => COURSE.next >= 4 },
-      { title: 'Back to A', text: () => `Slide left ${kb('rol', -1)} back to cone A.`, tip: () => `Hold ${kb('rol', -1)} until you enter cylinder A.`, check: () => COURSE.next >= 5 },
+      { title: 'Start at A', text: () => `You are watching from the ground. Climb to ${Math.round(U.d(5))} ${U.ud()}, then fly forwards and left to A.`, tip: () => `Keep the orange nose on the heading dial pointing up. Select the dial to see the map.`, check: () => COURSE.next >= 1 },
+      { title: 'Fly forwards to B', text: () => `Use ${kb('pit', 1)} to reach B without turning.`, tip: () => `Stay about ${Math.round(U.d(5))} ${U.ud()} high and aim for the blue zone above cone B.`, check: () => COURSE.next >= 2 },
+      { title: 'Slide right to C', text: () => `Hold ${kb('rol', 1)} to slide from B to C.`, tip: () => `Keep the tail towards you. Release ${kb('rol', 1)} as you approach C.`, check: () => COURSE.next >= 3 },
+      { title: 'Fly backwards to D', text: () => `Use ${kb('pit', -1)} to fly back towards you.`, tip: () => `Keep the same height and aim for the blue zone above cone D.`, check: () => COURSE.next >= 4 },
+      { title: 'Return to A', text: () => `Slide left with ${kb('rol', -1)} to finish the square.`, tip: () => `Stop above cone A before heading back to the pad.`, check: () => COURSE.next >= 5 },
       LAND_PAD(1.5)
     ]
   },
   {
-    id: 'box3', title: 'Nose-forward circuit', sum: 'Fly the square again, turning at each corner so the camera always faces the direction you travel.', view: 'chase',
+    id: 'box3', title: 'Fly a square nose first', sum: 'Turn to face each corner of the square before flying forwards to it.', view: 'chase',
     setup() { resetDrone(); setCourse(square.concat([square[0]]).map(([x, z], i) => ({ type: 'zone', x, z, y: 6, r: 2.4, hy: 1.8, label: 'ABCDA'[i] }))); L.st.al = 0; L.st.mv = 0; },
     always() { if (D.airborne && hs() > 1.5) { L.st.mv += L.dt; const va = Math.atan2(D.vel.x, -D.vel.z); if (Math.abs(wrapPi(va - D.yaw)) < 30 * DEG) L.st.al += L.dt; } },
     steps: [
       TAKEOFF,
-      { title: 'Face corner A', text: () => `Climb to ${Math.round(U.d(6))} ${U.ud()}. Turn left until A is ahead, then fly forward.`, tip: () => touchSticksOn() ? 'Move the stick partway for a slower turn. Release before flying forward.' : 'Hold <kbd>Shift</kbd> as you turn for a smaller correction. Release before flying forward.', check: () => COURSE.next >= 1 },
-      { title: 'Turn & fly to B', text: () => `Release to brake, face B, then fly forward ${kb('pit', 1)}.`, tip: () => `Turn right with ${kb('yaw', 1)} toward cone B, then push ${kb('pit', 1)}.`, check: () => COURSE.next >= 2 },
-      { title: 'Turn & fly to C', text: () => `Turn right to face cone C, then fly forward.`, tip: () => `Use ${kb('yaw', 1)} to point straight at C before flying forward.`, check: () => COURSE.next >= 3 },
-      { title: 'Turn & fly to D', text: () => `Turn to face D, then fly forward. Chase view follows the nose.`, tip: () => `Point the nose at D using ${kb('yaw', 1)}, then hold ${kb('pit', 1)}.`, check: () => COURSE.next >= 4 },
-      { title: 'Back to A', text: () => `Turn toward A and finish the circuit.`, tip: () => `Turn right toward A, fly forward into the zone, then head back to the orange pad.`, check: () => COURSE.next >= 5 },
+      { title: 'Face corner A', text: () => `Climb to ${Math.round(U.d(6))} ${U.ud()}. Turn left with ${kb('yaw',-1)} until A is ahead, then fly forwards.`, tip: () => touchSticksOn() ? 'Move the stick partway for a slower turn. Release before flying forwards.' : 'Hold <kbd>Shift</kbd> as you turn for a smaller correction. Release before flying forwards.', check: () => COURSE.next >= 1 },
+      { title: 'Turn towards B', text: () => `Stop at A, turn right with ${kb('yaw',1)}, then fly forwards to B with ${kb('pit', 1)}.`, tip: () => `Line up with B before moving forwards. Keep your height near ${Math.round(U.d(6))} ${U.ud()}.`, check: () => COURSE.next >= 2 },
+      { title: 'Turn towards C', text: () => `Turn right to face C, then fly forwards.`, tip: () => `At B, turn about 90° with ${kb('yaw',1)}. When C is ahead, hold ${kb('pit',1)}.`, check: () => COURSE.next >= 3 },
+      { title: 'Turn towards D', text: () => `Turn right to face D, then fly forwards.`, tip: () => `Stop at C before turning with ${kb('yaw',1)}. Use ${kb('pit',1)} to fly towards D.`, check: () => COURSE.next >= 4 },
+      { title: 'Return to A', text: () => `Turn right once more and fly to A to finish the square.`, tip: () => `Line up with A using ${kb('yaw',1)}, then hold ${kb('pit',1)} until you enter the zone.`, check: () => COURSE.next >= 5 },
       LAND_PAD(1.5)
     ],
     prog: () => `Nose first ${L.st.mv > 1 ? Math.round(L.st.al / L.st.mv * 100) : 0}%`
   },
   {
-    id: 'nosein', title: 'Flying toward yourself', sum: 'Practise left and right from the ground with the nose facing you.', view: 'pilot',
+    id: 'nosein', title: 'Fly with the nose toward you', sum: 'Practise steering from the ground when the drone faces you and left and right look reversed.', view: 'pilot',
     setup() { resetDrone({ x: 0, z: -14, alt: 4, yaw: Math.PI }); setCourse([{ type: 'zone', x: -9, z: -14, y: 4, r: 1.8, hy: 1.4, label: 'L' }, { type: 'zone', x: 9, z: -14, y: 4, r: 1.8, hy: 1.4, label: 'R' }, { type: 'zone', x: 0, z: -5, y: 4, r: 1.8, hy: 1.4, label: '1' }, { type: 'zone', x: 0, z: -22, y: 4, r: 1.8, hy: 1.4, label: '2' }]); },
     steps: [
-      { title: 'Marker L on your left', text: () => `The drone faces you. A right input ${kb('rol', 1)} moves it to your left. Keep the nose facing you.`, tip: () => `Use short pushes. The orange nose on the heading dial should point down.`, check: () => COURSE.next >= 1 },
-      { title: 'Marker R on your right', text: () => `Brake first. Use ${kb('rol', -1)} to cross to your right.`, tip: () => `Watch the drone from the ground. Its left is your right.`, check: () => COURSE.next >= 2 },
-      { title: 'Come closer to marker 1', text: () => `Slide back toward the middle with ${kb('rol', 1)}, then use ${kb('pit', 1)} to come toward you.`, tip: () => `Line up with 1 sideways first. Forward now brings the drone closer to you.`, check: () => COURSE.next >= 3 },
-      { title: 'Back away to marker 2', text: () => `Use ${kb('pit', -1)} to move away from you. Release early to stop inside 2.`, tip: () => `Ease off before the marker. You will hover here next.`, check: () => COURSE.next >= 4 },
+      { title: 'Marker L on your left', text: () => `The drone faces you, so its right is your left. Slide right with ${kb('rol',1)} to reach L.`, tip: () => `Use short pushes. The orange nose on the heading dial should point down.`, check: () => COURSE.next >= 1 },
+      { title: 'Marker R on your right', text: () => `Slow down, then slide left with ${kb('rol', -1)} to reach R on your right.`, tip: () => `Watch the drone from the ground. Its left is your right.`, check: () => COURSE.next >= 2 },
+      { title: 'Move closer to marker 1', text: () => `Slide back to the centre with ${kb('rol', 1)}, then fly forwards with ${kb('pit', 1)} to reach marker 1.`, tip: () => `Line up with marker 1 first. When the nose faces you, flying forwards brings the drone closer.`, check: () => COURSE.next >= 3 },
+      { title: 'Back away to marker 2', text: () => `Fly backwards with ${kb('pit', -1)} to move away from you. Stop inside zone 2.`, tip: () => `Ease off before reaching the marker. You’ll need to hover here next.`, check: () => COURSE.next >= 4 },
       {
         title: 'Hover at 2 for 5 seconds', face: pilotBearing,
         text: () => `Stay inside the blue zone with the nose facing you. Release the controls to hover.`,
-        tip: () => `If you drift past 2, move back inside. Turn until the orange nose points toward you.`,
+        tip: () => `If you drift past marker 2, move back inside the zone. Turn until the nose points towards you.`,
         // Keep an actual target for the hover. Keeping the point where we first
         // entered it would strand anyone who coasted through the far side.
         enter() { setCourse([{ ...COURSE.items[3].def, r: 3, manual: true }]); },
@@ -7714,25 +7728,25 @@ const LESSONS = [
         },
         prog: () => `${(L.st.ni || 0).toFixed(1)} / 5 s`
       },
-      { title: 'Land gently', down: true, enter() { setCourse([]); }, text: () => `Hold ${kb("thr",-1)} to land here.`, tip: () => `You can land at marker 2. No need to fly back to the pad.`, check: () => !D.airborne }
+      { title: 'Land in place', down: true, enter() { setCourse([]); }, text: () => `Hold ${kb('thr',-1)} to land at marker 2.`, tip: () => `Wait until the drone stops moving sideways before you descend.`, check: () => !D.airborne }
     ]
   },
   {
-    id: 'orbit', title: 'Orbit the water tower', sum: 'Blend sideways slide and gentle turning to circle a landmark smoothly while keeping it centered in the camera.', view: 'chase',
+    id: 'orbit', title: 'Orbit the water tower', sum: 'Slide and turn at the same time to keep the tower in view for a full orbit.', view: 'chase',
     setup() { resetDrone(); setCourse([{ type: 'zone', x: TOWER.x, z: TOWER.z + 18, y: ORBIT_HEIGHT, r: 3, hy: 1.5, label: 'S' }]); },
     steps: [
       TAKEOFF,
-      { title: 'Start at marker S', text: () => `Climb to ${Math.round(U.d(ORBIT_HEIGHT))} ${U.ud()} to clear the trees, then fly to S.`, tip: () => `Reach the marker beside the tower before turning toward it.`, check: () => COURSE.next >= 1 },
-      { title: 'Point camera at tower', text: () => `Turn with ${kb('yaw', -1)}/${kb('yaw', 1)} until the nose faces the water tower.`, tip: () => `Rotate until the water tower sits right in front of the drone.`, hint: () => { if (belowOrbit()) return [hint('thr', 1)]; const turn = turnTo(TOWER.x, TOWER.z); return Math.abs(turn) > 11 * DEG ? [hint('yaw', Math.sign(turn))] : []; }, check: () => { const a = Math.atan2(TOWER.x - D.pos.x, -(TOWER.z - D.pos.z)); return hold('f', !belowOrbit() && Math.abs(wrapPi(a - D.yaw)) < 15 * DEG, 0.6); } },
+      { title: 'Start at marker S', text: () => `Climb to ${Math.round(U.d(ORBIT_HEIGHT))} ${U.ud()} to clear the trees, then fly to S.`, tip: () => `Look ahead and to the right of the pad. Stop at S before turning towards the tower.`, check: () => COURSE.next >= 1 },
+      { title: 'Face the water tower', text: () => `Turn with ${kb('yaw', -1)} or ${kb('yaw', 1)} until the tower is straight ahead.`, tip: () => `Stay near ${Math.round(U.d(ORBIT_HEIGHT))} ${U.ud()} and hold the nose towards the tower for a moment.`, hint: () => { if (belowOrbit()) return [hint('thr', 1)]; const turn = turnTo(TOWER.x, TOWER.z); return Math.abs(turn) > 11 * DEG ? [hint('yaw', Math.sign(turn))] : []; }, check: () => { const a = Math.atan2(TOWER.x - D.pos.x, -(TOWER.z - D.pos.z)); return hold('f', !belowOrbit() && Math.abs(wrapPi(a - D.yaw)) < 15 * DEG, 0.6); } },
       {
-        title: 'Circle the tower', text: () => `Stay ${Math.round(U.d(10))}–${Math.round(U.d(28))} ${U.ud()} away. Slide right ${kb('rol',1)} and turn left ${kb('yaw',-1)} to face the tower.`, tip: () => `Hold ${kb("rol",1)} to slide and tap ${kb("yaw",-1)} to turn. Try Cine for slower turns.`,
+        title: 'Fly a full orbit', text: () => `Stay ${Math.round(U.d(10))}–${Math.round(U.d(28))} ${U.ud()} away. Slide right ${kb('rol',1)} and turn left ${kb('yaw',-1)} to keep facing the tower.`, tip: () => `Try Cine mode for slower turns. Ease off between short sideways movements so you can keep the tower in view.`,
         enter() { L.st.oa = 0; L.st.pa = null; },
         hint: orbitHint, say: () => ['Ease off', 'Let the drone coast'],
         check: () => {
           const dx = D.pos.x - TOWER.x, dz = D.pos.z - TOWER.z, r = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
           const face = Math.atan2(TOWER.x - D.pos.x, -(TOWER.z - D.pos.z)), ok = !belowOrbit() && r > 10 && r < 28 && Math.abs(wrapPi(face - D.yaw)) < 35 * DEG;
           if (L.st.pa != null && ok) L.st.oa += wrapPi(a - L.st.pa);
-          L.st.pa = a; L.warn = ok ? '' : belowOrbit() ? 'Climb above trees' : r <= 10 ? 'Too close' : r >= 28 ? 'Too far out' : 'Face the tower';
+          L.st.pa = a; L.warn = ok ? '' : belowOrbit() ? 'Climb above the trees' : r <= 10 ? 'Too close' : r >= 28 ? 'Too far out' : 'Face the tower';
           return Math.abs(L.st.oa) >= 2 * Math.PI;
         }, prog: () => `${Math.round(Math.abs(L.st.oa) / DEG)}° / 360° · ${Math.round(U.d(padDist(TOWER.x, TOWER.z)))} ${U.ud()} away`
       },
@@ -7740,68 +7754,68 @@ const LESSONS = [
     ]
   },
   {
-    id: 'eight', title: 'Figure-eight course', sum: 'Thread seven gates along a figure-eight track with smooth, continuous banked turns.', view: 'chase',
+    id: 'eight', title: 'Fly a figure eight', sum: 'Fly nose first through seven rings to link two loops.', view: 'chase',
     setup() {
       const pts = []; for (const k of [1, 2, 3, 4, 5, 6, 7]) { const t = k * Math.PI / 4; const x = 16 * Math.sin(t), z = -36 + 10 * Math.sin(2 * t); const dx = 16 * Math.cos(t), dz = 20 * Math.cos(2 * t); pts.push({ type: 'ring', x, y: 5, z, yaw: Math.atan2(dx, -dz), r: 2.4 }); }
       resetDrone(); setCourse(pts);
     },
     steps: [
       TAKEOFF,
-      { title: 'Fly the figure-eight', text: () => `Climb to ${Math.round(U.d(5))} ${U.ud()}. Follow the blue rings in order, facing each one before moving.`, tip: () => touchSticksOn() ? 'Release before each turn. Try Cine for more time to line up.' : 'Release before each turn. Hold <kbd>Shift</kbd> for small corrections.', check: () => COURSE.next >= 7, prog: ringProgress },
+      { title: 'Fly through all 7 rings', text: () => `Climb to ${Math.round(U.d(5))} ${U.ud()}. Follow the blue rings in order. Face each ring before flying towards it.`, tip: () => touchSticksOn() ? 'Release before each turn. Try Cine for more time to line up.' : 'Release before each turn. Hold <kbd>Shift</kbd> for small corrections.', check: () => COURSE.next >= 7, prog: ringProgress },
       LAND_PAD(1.5)
     ]
   },
   {
-    id: 'roof', title: 'Rooftop precision landing', sum: 'Climb above the clubhouse roof, line up carefully, land on the rooftop H pad, and fly back home.', view: 'chase',
+    id: 'roof', title: 'Land on a rooftop', sum: 'Land on the clubhouse roof, take off again and return to the home pad.', view: 'chase',
     setup() { resetDrone(); setCourse([{ type: 'pad', x: ROOF.x, z: ROOF.z, r: 1.2, label: 'H' }]); },
     steps: [
       TAKEOFF,
-      { title: 'Climb above the roof', alt: 14, text: () => `Climb higher than ${Math.round(U.d(12))} ${U.ud()} so you clear the clubhouse roof safely.`, tip: () => `Hold ${kb('thr', 1)} until Height passes ${Math.round(U.d(12))} ${U.ud()}.`, check: () => relH() > 12, prog: () => heightGoal(12) },
-      { title: 'Land on the roof', text: () => `Fly above the rooftop H, brake and hold ${kb("thr",-1)} to land.`, tip: () => touchSticksOn() ? "Choose Drone camera in Views, then drag down to look at the roof." : "Press <kbd>C</kbd> for Drone camera and <kbd>F</kbd> to look down.", check: () => !D.airborne && padDist(ROOF.x, ROOF.z) < 1.2 && D.pos.y > ROOF.top - 0.5, prog: () => `${U.d(padDist(ROOF.x, ROOF.z)).toFixed(1)} ${U.ud()} from roof pad` },
-      { title: 'Lift off from the roof', lift: true, alt: 13, text: () => `Hold <kbd>T</kbd> for one second. Once airborne, climb clear of the roof with ${kb('thr', 1)}.`, tip: () => `If the propellers are still spinning you can climb directly with ${kb('thr', 1)}.`, check: () => D.airborne && D.agl > 1.5 },
+      { title: 'Climb above the roof', alt: 14, text: () => `Climb above ${Math.round(U.d(12))} ${U.ud()} before flying towards the clubhouse.`, tip: () => `Hold ${kb('thr', 1)} until you reach about ${Math.round(U.d(14))} ${U.ud()}. The clubhouse is ahead and to the left.`, check: () => relH() > 12, prog: () => heightGoal(12) },
+      { title: 'Land on the roof', text: () => `Hover over the rooftop H. Hold ${kb("thr",-1)} to land.`, tip: () => touchSticksOn() ? "Choose Drone camera, then drag the picture down to check the pad is directly below you." : "Press <kbd>C</kbd> to select Drone camera. With the camera level, tap <kbd>F</kbd> to look straight down.", check: () => !D.airborne && padDist(ROOF.x, ROOF.z) < 1.2 && D.pos.y > ROOF.top - 0.5, prog: () => `${U.d(padDist(ROOF.x, ROOF.z)).toFixed(1)} ${U.ud()} from the rooftop pad` },
+      { title: 'Lift off from the roof', lift: true, alt: 13, text: () => `Hold <kbd>T</kbd> for one second. Once airborne, climb clear of the roof with ${kb('thr', 1)}.`, tip: () => `If the motors are still running, climb straight away with ${kb('thr', 1)}. Aim for ${Math.round(U.d(13))} ${U.ud()}.`, check: () => D.airborne && D.agl > 1.5 },
       LAND_PAD(1.0)
     ]
   },
   {
-    id: 'atti', title: 'Wind without GPS (ATTI mode)', sum: 'Hold your position by hand and land in a crosswind without GPS braking.', view: 'chase', wind: 7, gps: false, noAvoid: true,
+    id: 'atti', title: 'Fly without GPS in ATTI mode', sum: 'Counter the wind by hand, hold position in a marked zone, then fly upwind and land.', view: 'chase', wind: 7, gps: false, noAvoid: true,
     setup() { resetDrone({ gps: false }); setCourse([{ type: 'zone', x: 0, z: -8, y: 5, r: 3, hy: 2, label: '1', manual: true }, { type: 'zone', x: -23.6, z: -16.2, y: 5, r: 2.6, hy: 2, label: '2' }]); },
     steps: [
-      { title: 'Take off without GPS', lift: true, text: () => `Hold <kbd>T</kbd> for one second. Wind pushes you back and right. Release alone won’t stop the drift.`, tip: () => `Use short inputs to the left and forward to stay in place.`, check: () => D.airborne && !D.auto && D.agl > 0.8 },
-      { title: 'Stay inside zone 1', text: () => `Move forward and left at ${Math.round(U.d(5))} ${U.ud()} high. Collect 15 seconds inside the blue zone.`, tip: () => `Time outside the zone does not count. Tap ${kb("rol",-1)} and ${kb("pit",1)} to counter the wind.`, check: () => accum('z', inZone(0), 15) >= 15, prog: () => `${(L.st.z || 0).toFixed(1)} / 15 s in zone` },
-      { title: 'Reach zone 2', text: () => `Stay at ${Math.round(U.d(5))} ${U.ud()} and fly into the wind.`, tip: () => `The drone keeps moving after you release. Tap the opposite direction early.`, enter() { targetReached(COURSE.items[0]); }, check: () => COURSE.next >= 2 },
-      { title: 'Land without GPS', land: true, text: () => `Stop within ${Math.round(U.d(2))} ${U.ud()} of the H. Slow the drift first, then descend and correct sideways as needed.`, tip: () => `Tap against the direction of travel to brake. If you miss the pad, take off and try again.`, check: () => !D.airborne && padDist() < 2, prog: () => `${U.d(padDist()).toFixed(1)} ${U.ud()} from the pad` }
+      { title: 'Take off without GPS', lift: true, text: () => `Hold <kbd>T</kbd> for one second. Without GPS, the drone drifts back and to the right when you let go.`, tip: () => `Steer gently left ${kb('rol',-1)} and forwards ${kb('pit',1)} to counter the wind.`, check: () => D.airborne && !D.auto && D.agl > 0.8 },
+      { title: 'Stay inside zone 1', text: () => `Climb to ${Math.round(U.d(5))} ${U.ud()} and fly into the blue zone. Spend a total of 15 seconds inside.`, tip: () => `The timer pauses outside the zone. Keep the nose pointing north and steer left ${kb('rol',-1)} and forwards ${kb('pit',1)}.`, check: () => accum('z', inZone(0), 15) >= 15, prog: () => `${(L.st.z || 0).toFixed(1)} / 15 s in zone` },
+      { title: 'Fly upwind to zone 2', text: () => `Stay at ${Math.round(U.d(5))} ${U.ud()} and fly into the wind.`, tip: () => `The drone keeps moving when you let go. Steer briefly in the opposite direction to slow down.`, enter() { targetReached(COURSE.items[0]); }, check: () => COURSE.next >= 2 },
+      { title: 'Land without GPS', land: true, text: () => `Land within ${U.d(2).toFixed(1)} ${U.ud()} of the H. Slow the drift first, then keep correcting as you descend.`, tip: () => `Steer against the drift to slow down. Descend with ${kb('thr',-1)} when you’re over the pad.`, check: () => !D.airborne && padDist() < 2, prog: () => `${U.d(padDist()).toFixed(1)} ${U.ud()} from the pad` }
     ]
   },
   {
-    id: 'rth', title: 'Return to Home', sum: 'Fly across the training field, trigger automatic Return to Home, practice cancelling mid-flight, then let the Mavic 3 land itself.', view: 'chase', rthAlt: 40,
+    id: 'rth', title: 'Return to Home (RTH)', sum: 'Start an automatic return, cancel it in flight, then restart it and watch the drone land.', view: 'chase', rthAlt: 40,
     setup() { resetDrone(); setCourse([{ type: 'zone', x: 40, z: -76, y: 25, r: 5, hy: 5, label: 'F' }]); },
     steps: [
       TAKEOFF,
-      { title: 'Fly out to F', text: () => `Climb to ${Math.round(U.d(25))} ${U.ud()}. Fly out to F and release to brake.`, tip: () => `Follow the blue marker forward and to the right.`, check: () => COURSE.next >= 1 },
-      { title: 'Start Return to Home', returnHome: true, text: () => `Hold <kbd>H</kbd> for one second. The drone will start its climb.`, tip: () => `Keep holding until the circle fills.`, say: () => ['Start Return Home', 'Hold <kbd>H</kbd> for one second'], hl: ['rcRth'], check: () => D.auto?.type === 'rth' },
-      { title: 'Watch the climb', text: () => `Wait until the drone finishes climbing and starts flying home.`, tip: () => `You will cancel once the return flight begins.`, check: () => D.auto?.type === 'rth' && D.auto.phase === 'fly' },
-      { title: 'Cancel the return and hover', cancelReturn: true, enter() { L.st.paused = false; }, text: () => touchSticksOn() ? `Tap <b>Cancel</b> on the left while the drone flies back.` : `Press <kbd>Space</kbd> once to cancel the return and hover.`, tip: () => touchSticksOn() ? `Look for the pause symbol. Its label changes to Cancel during automatic flight.` : `Press <kbd>Space</kbd> or click <b>Cancel</b> on the left.`, hl: ['rcRth'], check: () => !D.auto && L.st.paused },
-      { title: 'Return and land', returnHome: true, text: () => `Hold <kbd>H</kbd> again for one second, then let the drone fly home and land.`, tip: () => `Hold <kbd>H</kbd> for 1 second, then hands off until it touches down on the orange pad!`, enter() { L.st.autoEnded = null; }, say: returnCue, check: () => L.st.autoEnded === 'rth' && !D.airborne && !D.motors && padDist() < 2.5 }
+      { title: 'Fly to marker F', text: () => `Climb to ${Math.round(U.d(25))} ${U.ud()} and fly to F. Release the controls to slow down.`, tip: () => `Look ahead and to the right of the home pad. Aim for the blue zone marked F.`, check: () => COURSE.next >= 1 },
+      { title: 'Start Return to Home', returnHome: true, text: () => `Hold <kbd>H</kbd> for one second. The drone will turn towards home.`, tip: () => `Keep holding until the circle fills.`, say: () => ['Start the return', 'Hold <kbd>H</kbd> for one second'], hl: ['rcRth'], check: () => D.auto?.type === 'rth' },
+      { title: 'Watch the return', text: () => `Wait until the drone finishes climbing and starts flying home.`, tip: () => `The target height is ${Math.round(U.d(L.cur.rthAlt))} ${U.ud()} unless your altitude limit is lower.`, check: () => D.auto?.type === 'rth' && D.auto.phase === 'fly' },
+      { title: 'Cancel the return and hover', cancelReturn: true, enter() { L.st.paused = false; }, text: () => touchSticksOn() ? `Tap <b>Cancel</b> on the left to stop the return and hover.` : `Press <kbd>Space</kbd> once to cancel the return and hover.`, tip: () => touchSticksOn() ? `Look for the pause symbol. Its label changes to Cancel during automatic flight.` : `Press <kbd>Space</kbd> or click <b>Cancel</b> on the left.`, hl: ['rcRth'], check: () => !D.auto && L.st.paused },
+      { title: 'Restart RTH and land', returnHome: true, text: () => `Hold <kbd>H</kbd> again for one second. Let the drone fly home and land.`, tip: () => `Leave the controls centred until the drone lands on the orange pad and the motors stop.`, enter() { L.st.autoEnded = null; }, say: returnCue, check: () => L.st.autoEnded === 'rth' && !D.airborne && !D.motors && padDist() < 2.5 }
     ]
   },
   {
-    id: 'cine', title: 'Cinematic gimbal and zoom shot', sum: 'Use Cine mode to frame the church in the drone camera and take a photo.', view: 'chase',
+    id: 'cine', title: 'Photograph the village church', sum: 'Use Cine mode to frame the church in the drone camera and take a photo.', view: 'chase',
     setup() { resetDrone(); setCourse([]); L.st.photo = false; },
     onPhoto() {
       if (L.cur.steps[L.step].hint !== frameHint) return;
       const status = churchFrame();
       if (VIEW.mode !== 'fpv') toast('Switch to Drone camera to frame the church', 'warn');
       else if (status === 'ready') { L.st.photo = true; toast('Church in frame', 'ok'); }
-      else toast(status === 'range' ? `Stay ${Math.round(U.d(40))}–${Math.round(U.d(260))} ${U.ud()} from the church` : 'Centre the blue diamond on the church', 'warn');
+      else toast(status === 'range' ? `Stay ${Math.round(U.d(40))}–${Math.round(U.d(260))} ${U.ud()} from the church` : 'Line up the blue diamond with the crosshair', 'warn');
     },
     steps: [
-      { title: 'Switch to Cine mode', control: 'modeBadge', text: () => touchSticksOn() ? "Open the flight mode at the top and select <b>Cine</b>." : "Press <kbd>1</kbd> to slow the drone for a steady shot.", tip: () => touchSticksOn() ? "Tap N at the top, then Cine." : "You can also choose Cine at the top.", hl: ['rcMode'], check: () => D.mode === 'C' },
+      { title: 'Switch to Cine mode', control: 'modeBadge', text: () => touchSticksOn() ? "Cine slows the drone for smoother turns and camera movements." : "Press <kbd>1</kbd> to select Cine for slower flight and smoother turns.", tip: () => touchSticksOn() ? "Tap the current mode, then choose Cine (C)." : "You can also choose Cine at the top.", hl: ['rcMode'], check: () => D.mode === 'C' },
       TAKEOFF,
-      { title: 'Switch to Drone camera', control: 'btnView', text: () => touchSticksOn() ? 'Select <b>Drone camera</b> from <b>Views</b> to see through the lens.' : 'Choose <b>Drone camera</b> or press <kbd>C</kbd> to see through the lens.', tip: () => 'Open the view list and choose <b>Drone camera</b>.', say: () => ['Use Drone camera', touchSticksOn() ? 'Tap Views' : 'Press <kbd>C</kbd> to cycle views'], check: () => VIEW.mode === 'fpv' },
-      { title: 'Climb to framing height', alt: 20, text: () => `Climb slowly to ${Math.round(U.d(15))}–${Math.round(U.d(35))} ${U.ud()}.`, tip: () => `Hold ${kb('thr', 1)} gently. Cine mode climbs at a steady ${U.s(1).toFixed(1)} ${U.us()}.`, check: () => relH() > 15 && relH() < 35, prog: () => heightGoal(15, 35) },
+      { title: 'Switch to Drone camera', control: 'btnView', text: () => touchSticksOn() ? 'Switch from Chase view to see through the drone’s lens.' : 'Choose <b>Drone camera</b> or press <kbd>C</kbd> to see through the drone’s lens.', tip: () => 'Look for <b>Drone camera</b> in the view menu at the top.', say: () => ['Use Drone camera', touchSticksOn() ? 'Tap Views' : 'Press <kbd>C</kbd> to cycle views'], check: () => VIEW.mode === 'fpv' },
+      { title: 'Climb above the field', alt: 20, text: () => `Climb with ${kb('thr', 1)} to a height between ${Math.round(U.d(15))} and ${Math.round(U.d(35))} ${U.ud()}.`, tip: () => `Aim for ${Math.round(U.d(20))} ${U.ud()}. Cine mode limits the climb to ${U.s(1).toFixed(1)} ${U.us()}.`, check: () => relH() > 15 && relH() < 35, prog: () => heightGoal(15, 35) },
       { title: 'Frame and shoot',
-        text: () => `Turn left toward the church. Centre the blue diamond on the crosshair before taking the photo.`,
-        tip: () => touchSticksOn() ? 'Drag the picture up or down to tilt. Start at 1× and tap the white shutter when ready.' : 'Turn with <kbd>A</kbd> and <kbd>D</kbd>. Tilt with <kbd>Q</kbd> and <kbd>E</kbd>. Try <kbd>Z</kbd> to zoom, then press <kbd>P</kbd>.',
+        text: () => `Turn left with ${kb('yaw',-1)} towards the church. Line up the blue diamond with the crosshair, then take the photo.`,
+        tip: () => touchSticksOn() ? 'Start at 1× zoom. Drag the picture up or down to tilt, then tap the white shutter button.' : 'Start at 1× zoom. Tilt with <kbd>Q</kbd> or <kbd>E</kbd>, zoom with <kbd>Z</kbd> and take the photo with <kbd>P</kbd>.',
         hl: ['rcShutter', 'rcDial'], hint: frameHint, say: frameCue, check: () => L.st.photo },
       LAND_PAD(2)
     ]
@@ -7810,19 +7824,19 @@ const LESSONS = [
 
 LESSONS.push(
   {
-    id: 'street', title: 'Fly a street between towers', sum: 'Follow the middle of a busy avenue, duck under a cable your sensors cannot see, and keep clear of people.', view: 'chase', place: 'city',
+    id: 'street', title: 'Fly along a city street', sum: 'Fly through four rings, pass under one cable and over the next, and keep clear of pedestrians.', view: 'chase', place: 'city',
     setup() { resetDrone(); setCourse([{ type: 'ring', x: 0, y: 6.5, z: -56, yaw: 0, r: 2.4 }, { type: 'ring', x: 0, y: 5.4, z: -86, yaw: 0, r: 2.1 }, { type: 'ring', x: 0, y: 13, z: -122, yaw: 0, r: 2.6 }, { type: 'ring', x: 0, y: 20, z: -168, yaw: 0, r: 2.8 }]); },
     steps: [
       TAKEOFF,
-      ringStep(1, 'Line up with the avenue', () => `Climb to about ${Math.round(U.d(6))} ${U.ud()} and fly forward ${kb('pit', 1)} over the road, through ring 1.`, () => `Stay over the middle of the road. People walk on both pavements, and you never fly over people.`),
-      ringStep(2, 'Under the cable', () => `Fly under the cable at about ${Math.round(U.d(5.4))} ${U.ud()}. The sensors cannot see the wire.`, () => `Ring 2 marks the safe height. Match it before you move forward.`),
-      ringStep(3, 'Over the crossing', () => `Climb to ${Math.round(U.d(13))} ${U.ud()} above the crossing, then fly through ring 3.`, () => `Stop first if you need to. Climb, then go forward.`),
-      ringStep(4, 'Rooftop height', () => `Climb to ${Math.round(U.d(20))} ${U.ud()} and continue to ring 4.`, () => `Forward and up together is fine. Let go to stop.`),
-      { title: 'Bring it home', returnHome: true, say: returnCue, text: () => `Hold <kbd>H</kbd> for one second. Wait for the drone to land, or fly back by hand.`, tip: () => `Return Home climbs above the obstacles first, then flies back by itself.`, land: true, check: () => !D.airborne && padDist() < 2.5, prog: () => `${U.d(padDist()).toFixed(0)} ${U.ud()} from the pad` }
+      ringStep(1, 'Line up with the avenue', () => `Climb to ${U.d(6.5).toFixed(1)} ${U.ud()} and fly forwards with ${kb('pit',1)} through ring 1.`, () => `Stay over the middle of the road. Watch for people on the pavements and at crossings.`),
+      ringStep(2, 'Pass under the first cable', () => `Descend to ${U.d(5.4).toFixed(1)} ${U.ud()} before the first string of lights. Fly under it and stop at ring 2.`, () => `The sensors cannot detect these cables. Match the height of ring 2 before flying forwards.`),
+      ringStep(3, 'Climb over the second cable', () => `Climb to ${Math.round(U.d(13))} ${U.ud()} before flying on through ring 3.`, () => `Stop at ring 2 and climb straight up. Wait until you’re above the lights before moving forwards.`),
+      ringStep(4, 'Fly through ring 4', () => `Climb to ${Math.round(U.d(20))} ${U.ud()} and fly through the last ring.`, () => `Use ${kb('thr',1)} to climb as you fly forwards with ${kb('pit',1)}. Release both controls to slow down.`),
+      { title: 'Bring it home', returnHome: true, say: returnCue, text: () => `Hold <kbd>H</kbd> for one second to fly home automatically, or land on the orange pad yourself.`, tip: () => `If you fly back manually, stay above the cables and check for people before descending.`, land: true, check: () => !D.airborne && padDist() < 2.5, prog: () => `${U.d(padDist()).toFixed(0)} ${U.ud()} from the pad` }
     ]
   },
   {
-    id: 'follow', title: 'Follow a moving car', sum: 'Keep the marked car in sight and match its pace through traffic lights.', view: 'chase', place: 'city',
+    id: 'follow', title: 'Follow a moving car', sum: 'Match the marked car’s speed and keep a steady distance as it moves through traffic.', view: 'chase', place: 'city',
     setup() { resetDrone(); setCourse([]); L.st.car = CITY.startFollow(); },
     always() {
       if (L.step !== 2) return;
@@ -7847,22 +7861,22 @@ LESSONS.push(
       it.def.x = c.x - 2; it.def.z = c.z + 16; it.obj.position.set(c.x, 0, c.z);
       const gap = L.st.gap = Math.hypot(c.x - D.pos.x, c.z - D.pos.z);
       L.st.good = gap >= 8 && gap <= 25 && D.pos.y > 11.8 && D.pos.z > c.z;
-      L.warn = D.pos.y <= 11.8 ? 'Clear the cables' : D.pos.z <= c.z ? 'Car behind you' :
-        gap < 8 ? 'Too close to car' : gap > 25 ? 'Close the gap' : c.v < .4 ? 'The car has stopped' : '';
+      L.warn = D.pos.y <= 11.8 ? 'Climb above the cables' : D.pos.z <= c.z ? 'Car behind you' :
+        gap < 8 ? 'Too close to the car' : gap > 25 ? 'Close the gap' : c.v < .4 ? 'The car has stopped' : '';
     },
     steps: [
       TAKEOFF,
-      { title: 'Climb above the cables', alt: 14.5, text: () => `Climb to about ${Math.round(U.d(14))} ${U.ud()}. Light cables cross this street at ${Math.round(U.d(11))} ${U.ud()}.`, tip: () => `Hold ${kb('thr', 1)} and let go when Height reads ${Math.round(U.d(13))} to ${Math.round(U.d(18))} ${U.ud()}.`, check: () => relH() > 12.5 && relH() < 22, prog: () => heightGoal(13, 18) },
+      { title: 'Climb above the cables', alt: 14.5, text: () => `Climb to about ${Math.round(U.d(14))} ${U.ud()} before flying down the street. Watch for the strings of lights.`, tip: () => `Hold ${kb('thr', 1)} to climb. Release it between ${Math.round(U.d(13))} and ${Math.round(U.d(18))} ${U.ud()} and look for the marked car.`, check: () => relH() > 12.5 && relH() < 22, prog: () => heightGoal(13, 18) },
       { title: 'Follow for 20 seconds',
-        text: () => `Fly toward the marked car. The timer runs while you stay ${Math.round(U.d(8))}–${Math.round(U.d(25))} ${U.ud()} behind it.`,
-        tip: () => `Close the gap with ${kb('pit', 1)}. Release early at red lights and let the car pull away a little before you follow.`,
+        text: () => `Stay above the cables. The timer runs while you’re ${Math.round(U.d(8))}–${Math.round(U.d(25))} ${U.ud()} behind the marked car.`,
+        tip: () => `Catch up with ${kb('pit', 1)}. Ease off as the car slows. If it stops at a red light, let it pull away before following.`,
         check: () => accum('f', L.st.good, 20) >= 20,
         prog: () => `${(L.st.f || 0).toFixed(1)} / 20 s${L.st.gap == null ? '' : ` · ${Math.round(U.d(L.st.gap))} ${U.ud()} gap`}` },
-      { title: 'Bring it home', returnHome: true, say: returnCue, enter() { L.st.car = null; setCourse([]); }, text: () => `Hold <kbd>H</kbd> for one second. Wait for landing, or fly back by hand.`, tip: () => `Return Home is the easy way back from here.`, land: true, check: () => !D.airborne && padDist() < 2.5, prog: () => `${U.d(padDist()).toFixed(0)} ${U.ud()} from the pad` }
+      { title: 'Bring it home', returnHome: true, say: returnCue, enter() { L.st.car = null; setCourse([]); }, text: () => `Hold <kbd>H</kbd> for one second to fly home automatically, or land on the orange pad yourself.`, tip: () => `If you fly back manually, stay above the cables and check for people before descending.`, land: true, check: () => !D.airborne && padDist() < 2.5, prog: () => `${U.d(padDist()).toFixed(0)} ${U.ud()} from the pad` }
     ]
   },
   {
-    id: 'inspect', title: 'Inspect a building', sum: 'Hold a safe distance from a wall and photograph it at three heights, like a survey pilot.', view: 'chase', place: 'city',
+    id: 'inspect', title: 'Inspect a building', sum: 'Fly above the lamps and trees, then photograph the same brick wall from three heights.', view: 'chase', place: 'city',
     setup() { resetDrone(); setCourse([{ ...WALL_ZONE, y: WALL_CROSSING, label: 'A' }]); },
     onPhoto() {
       const it = COURSE.items[COURSE.next];
@@ -7874,12 +7888,12 @@ LESSONS.push(
     steps: [
       TAKEOFF,
       { title: 'Cross above the lamps',
-        text: () => `Climb to ${Math.round(U.d(WALL_CROSSING))} ${U.ud()} before moving right. Stop at A, above the first photo spot.`,
-        tip: () => 'Release the controls to brake at A. The view switches from Chase to the drone camera so you can frame the wall.',
+        text: () => `Climb to ${Math.round(U.d(WALL_CROSSING))} ${U.ud()} before flying to the right. Stop at A, above the first photo spot.`,
+        tip: () => 'Release the controls to brake at A. If you’re in Chase view, the trainer switches to Drone camera so you can frame the wall.',
         check: () => inZone(0) && hs() < 1,
         prog: () => heightGoal(WALL_CROSSING) },
       ...[0, 1, 2].map(i => ({
-        title: ['First photo', 'Middle photo', 'Top photo'][i], photo: i, face: Math.PI / 2,
+        title: ['First photo', 'Second photo', 'Third photo'][i], photo: i, face: Math.PI / 2,
         enter() {
           if (i !== 0) return;
           setCourse([7, 14, 21].map((y, j) => ({ ...WALL_ZONE, y, label: String(j + 1), photo: true })));
@@ -7887,8 +7901,8 @@ LESSONS.push(
           // selected themselves, and return to Chase for the trip home.
           if (VIEW.mode === 'chase') { L.st.lens = true; setView('fpv'); }
         },
-        text: () => i ? `Climb straight up to the zone near ${Math.round(U.d(7 * (i + 1)))} ${U.ud()}. Keep facing the wall for photo ${i + 1}.` : `Face the wall, then descend to the first zone near ${Math.round(U.d(7))} ${U.ud()}. Wait for the shutter cue.`,
-        tip: () => i ? 'Keep the drone over the same spot. Release the climb control before taking the shot.' : 'Keep the camera level and the wall straight ahead. Use the shutter when it lights up.',
+        text: () => i ? `Climb straight up to the zone at ${Math.round(U.d(7 * (i + 1)))} ${U.ud()}. Keep facing the wall for photo ${i + 1}.` : `Turn right to face the wall, then descend to ${Math.round(U.d(7))} ${U.ud()}. ${touchSticksOn() ? 'Tap the shutter' : 'Press <kbd>P</kbd>'} to take the photo.`,
+        tip: () => i ? 'Keep the drone over the same spot. Let it settle at the new height before taking the photo.' : 'Keep the camera level and the wall straight ahead. Let the drone stop moving before taking the shot.',
         hl: ['rcShutter'], say: wallCue, check: () => COURSE.next > i, prog: () => `Photo ${i + 1}/3 · ${inZone(i) ? 'In position' : heightGoal(7 * (i + 1))}`
       })),
       { ...LAND_PAD(2), enter() { if (L.st.lens && VIEW.mode === 'fpv') setView('chase'); } }
@@ -7922,7 +7936,7 @@ function updateNudge(dt) {
   }
   if (APP.paused || !APP.started || D.crashed) { if (!$('#nudge').hidden) hideNudge(); return; }
   if (D.motors && !D.airborne && D.needCenter) {
-    showNudge('needCenter', touchSticksOn() ? `Let go of both sticks, then push ${kb('thr', 1)} to climb.` : `Let go of the keys to centre the sticks, then press ${kb('thr', 1)} to climb.`);
+    showNudge('needCenter', touchSticksOn() ? `Release both sticks, then use ${kb('thr', 1)} to climb.` : `Release all keys, then hold ${kb('thr', 1)} to climb.`);
     return;
   }
   if (NUDGE.key === 'needCenter') hideNudge();
@@ -7931,8 +7945,8 @@ function updateNudge(dt) {
     const trying = Math.hypot(STK.lx, STK.ly, STK.rx, STK.ry) > 0.22;
     if ((needsLift || trying) && NUDGE.key !== 'motorsOff') {
       showNudge('motorsOff',
-        touchSticksOn() ? '<b>The motors are off.</b> Hold <b>Takeoff</b> on the left.'
-          : `<b>The motors are off.</b> Hold <kbd>T</kbd> to take off.`,
+        touchSticksOn() ? '<b>The motors are off.</b> Hold the <b>Take off</b> button for one second.'
+          : `<b>The motors are off.</b> Hold <kbd>T</kbd> for one second to take off.`,
         'Take off', () => startAuto('takeoff'));
     }
   } else if (NUDGE.key === 'motorsOff') {
@@ -7973,7 +7987,7 @@ function renderCoach() {
 function updateCoachCue() {
   const st = COACH.step, auto = D.auto?.type, ring = $('#coachRing');
   const pad = GP.connected, touch = touchSticksOn();
-  const action = (key, button, gp) => pad ? `<b>${gp}</b>` : touch ? `<b>${button}</b>` : `<kbd>${key}</kbd>`;
+  const action = (key, button, gp) => pad ? `<b>${gp}</b>` : touch ? `the <b>${button}</b> button` : `<kbd>${key}</kbd>`;
   const stick = (fn, dir) => {
     if (!touch && !pad) return kb(fn, dir);
     const h = hint(fn, dir), name = h.s === 'L' ? 'left' : 'right';
@@ -7996,15 +8010,15 @@ function updateCoachCue() {
     return tell(landing ? 'landing' : 'returning', landing ? 'Landing' : 'Flying home', 'Let the drone land and stop its motors.');
   }
   if (st === 3) {
-    if (D.airborne) return tell('return','Bring it home', `Hold ${action('H', 'Return', 'B')} for one second.`);
+    if (D.airborne) return tell('return','Bring it home', `Hold ${action('H', S.hudMode === 'pro' ? 'RTH' : 'Return', 'B')} for one second.`);
     if (D.motors) return tell('stop','Stop the motors', `Hold ${stick('thr',-1)} until the propellers stop.`, hint('thr',-1));
     return;
   }
-  if (!D.airborne) return tell(st ? 'retry' : 'takeoff', st ? 'Take off again' : 'Lift off', `Hold ${action('T', 'Takeoff', 'Start')} for one second.`);
+  if (!D.airborne) return tell(st ? 'retry' : 'takeoff', st ? 'Take off again' : 'Lift off', `Hold ${action('T', 'Take off', 'Start')} for one second.`);
   if (st === 0 || st === 1) {
-    tell('hover', 'Hover in place', pad || touch ? 'Let go of both sticks.' : 'Release the keys to hold steady.');
+    tell('hover', 'Hover in place', pad || touch ? 'Release both sticks for 2.5 seconds.' : 'Release the keys for 2.5 seconds.');
     ring.style.setProperty('--p', (COACH.hoverT / 2.5).toFixed(3));
-    put($('#coachRingTxt'), `${Math.max(0, 2.5 - COACH.hoverT).toFixed(1)}s`);
+    put($('#coachRingTxt'), `${Math.max(0, 2.5 - COACH.hoverT).toFixed(1)} s`);
     return;
   }
   // Give a single instruction. Predict where the climb will stop, allowing
@@ -8021,7 +8035,7 @@ function updateCoachCue() {
     return tell(up ? 'up' : 'down', up ? 'Climb to ' + targetHeight : 'Descend to ' + targetHeight,
       `${pad || touch ? 'Push' : 'Hold'} ${stick('thr', direction)}.`, hint('thr', direction));
   }
-  if (Math.abs(vy) > .36 || Math.abs(INP.thr) > .14) return tell('coast', 'Level off', 'Let go to hold your height.');
+  if (Math.abs(vy) > .36 || Math.abs(INP.thr) > .14) return tell('coast', 'Level off', 'Release the controls to hold this height.');
   const dx = target.x - D.pos.x, dz = target.z - D.pos.z;
   const turn = wrapPi(Math.atan2(dx, -dz) - D.yaw), distance = Math.hypot(dx, dz);
   const tolerance = clamp(Math.atan2(1.95, distance), 3 * DEG, 22 * DEG);
@@ -8030,11 +8044,11 @@ function updateCoachCue() {
   const spinning = Math.abs(D.yawRate);
   const approaching = turn * D.yawRate > 0 && Math.abs(turn) < spinning * .45 + tolerance * .52;
   if ((COACH.cue === 'align' && (spinning > .025 || Math.abs(INP.yaw) > .08)) || (spinning > .04 && approaching)) {
-    return tell('align', 'Stop turning', 'Let go to face the ring.');
+    return tell('align', 'Stop turning', 'Release the controls to face the ring.');
   }
   if (Math.abs(turn) > tolerance && distance > 1.6 && !(distance < 4 && Math.abs(turn) < 1.25 && Math.abs(Math.sin(turn)) * distance < 2)) {
     const d = Math.sign(turn);
-    return tell(d > 0 ? 'right' : 'left', 'Turn ' + (d > 0 ? 'right' : 'left') + ' to the ring', `${pad || touch ? 'Push' : 'Hold'} ${stick('yaw', d)}.`, hint('yaw',d));
+    return tell(d > 0 ? 'right' : 'left', 'Turn ' + (d > 0 ? 'right' : 'left') + ' to face the ring', `${pad || touch ? 'Push' : 'Hold'} ${stick('yaw', d)}.`, hint('yaw',d));
   }
   return tell('forward', 'Fly through the ring', `${pad || touch ? 'Push' : 'Hold'} ${stick('pit',1)}.`, hint('pit',1));
 }
@@ -8044,10 +8058,10 @@ function completeCoach() {
   APP.paused = true;
   showModal({
     eyebrow: 'First flight complete', title: 'Your first landing',
-    body: `<p>You hovered, flew through the ring and landed. Next, try the remote controls with the motors locked.</p>${notKept()}`,
+    body: `<p>You hovered, flew through the ring and landed. In lesson 1, you can try the remote controls with the motors locked.</p>${notKept()}`,
     buttons: [
       { label: 'Start lesson 1', cls: 'primary', fn: () => startLesson('remote') },
-      { label: 'Fly on my own', fn: () => { resetDrone(); APP.paused = false; toast('Free flight', 'ok'); } },
+      { label: 'Start free flight', fn: () => { resetDrone(); APP.paused = false; toast('Free flight', 'ok'); } },
       { label: 'Menu', fn: trainingMenu }
     ]
   });
@@ -8076,7 +8090,7 @@ $('#coachRestart').addEventListener('click', startCoach);
 $('#coachExit').addEventListener('click', () => { exitCoach(); toast('Free flight'); });
 
 /* ---------- live stick coach: works out the next useful stick movement and shows it ---------- */
-const SAY = { thr: ['Descend', 'Climb'], yaw: ['Turn left', 'Turn right'], pit: ['Fly backward', 'Fly forward'], rol: ['Slide left', 'Slide right'] };
+const SAY = { thr: ['Descend', 'Climb'], yaw: ['Turn left', 'Turn right'], pit: ['Fly backwards', 'Fly forwards'], rol: ['Slide left', 'Slide right'] };
 // A cue lasts through a manoeuvre. In particular, a small change in bearing
 // near the forward threshold must not toggle the thumb between turn and go.
 function steerHint(x, y, z, nose, slackH, slackV) {
@@ -8266,7 +8280,7 @@ function updateStickCoach() {
     const [a, b] = rcGhost.map(one);
     say = [`${a[0]}, ${b[0].toLowerCase()}`, `${a[2]} + ${b[2]}`];
   } else if (rcGhost.length) say = one(rcGhost[0]);
-  else if (!D.gps) say = ['Watch the drift', 'Tap against the wind'];
+  else if (!D.gps) say = ['Watch the drift', 'Steer against the drift'];
   else if (L.cur.id === 'follow' && L.step === 2 && L.st.good) say = ['Ease off', 'Watch the gap'];
   else if (Math.abs(D.yawRate) > 12 * DEG) say = ['Stop turning', touch ? 'Release the stick' : 'Release the key'];
   else if (L.bar > 0) say = ['Hold steady', touch ? 'Release both sticks' : 'Release the keys'];
@@ -8348,7 +8362,7 @@ function showLessonMessage(s) {
   hud.t = 0;
   let title = s.title;
   if (touchSticksOn()) {
-    if (s === TAKEOFF) title = 'Hold Takeoff for 1 second';
+    if (s === TAKEOFF) title = 'Hold “Take off” for 1 second';
     if (s.cancelReturn) title = 'Cancel the return';
     if (s.control === 'btnView') title = 'Choose Drone camera in Views';
     if (s.control === 'modeBadge') title = L.cur.id === 'remote' ? 'Select Normal at the top' : 'Select Cine at the top';
@@ -8357,14 +8371,14 @@ function showLessonMessage(s) {
     if (s.control === 'tiltCenter') title = 'Tap Level';
   }
   let text = s === TAKEOFF && touchSticksOn()
-    ? 'Release when the drone lifts off. Wait for it to hover.'
+    ? 'Release when the circle fills. Wait for the drone to hover.'
     : lessonCopy(s.text());
   if (state === 'rising') {
     title = 'Taking off';
-    text = 'Release the control and wait for the drone to hover.';
+    text = D.gps ? 'Release the control and wait for the drone to hover.' : 'Release the control. Be ready to correct for drift.';
   } else if (state === 'returning') {
     title = 'Returning home';
-    text = 'Release the control. The drone will fly back and land on its own.';
+    text = L.cur.id === 'rth' && L.step === 2 ? 'Wait for the drone to start flying home before cancelling.' : 'Release the control. The drone will fly back and land on its own.';
   } else if (state === 'landing') {
     title = 'Landing at home';
     text = 'Leave the controls centred until the drone lands.';
@@ -8373,7 +8387,7 @@ function showLessonMessage(s) {
     text = S.hints ? 'Take off again to resume this step.' : lessonCopy('Hold <kbd>T</kbd> for one second to resume this step.');
   }
   $('#lStep').innerHTML = `<div class="stt">${title}</div><p>${text}</p>`;
-  if (state !== 'manual') $('#lHintWrap').hidden = true;
+  $('#lHintWrap').hidden = state !== 'manual' || (!L.st.hintShown && L.st.stepT <= 8);
 }
 function renderLesson() {
   updateCamRail(); hud.t = 0;
@@ -8385,15 +8399,19 @@ function renderLesson() {
   L.st.message = null;
   showLessonMessage(s);
   rcHl = typeof s.hl === 'function' ? s.hl() : s.hl || []; rcGhost = nextStick(s);
-  $('#lHintWrap').hidden = true;
-  $('#lHintText').hidden = true;
-  $('#btnHint').hidden = false;
-  $('#btnHint').textContent = COURSE_INFO[L.cur.id].free ? 'Show hint (costs one star)' : 'Show hint';
+  // Refresh an open hint after changing units, sticks or instruments.
+  $('#lHintText').hidden = !L.st.hintShown;
+  $('#btnHint').hidden = L.st.hintShown;
+  if (L.st.hintShown) $('#lHintText').innerHTML = lessonHint(s);
+  $('#btnHint').textContent = COURSE_INFO[L.cur.id].free && !L.hints ? 'Show hint (costs one star)' : 'Show hint';
   const showCsc = L.cur.id === 'hover' && L.step <= 1 && !D.motors;
   $('#lCscWrap').hidden = !showCsc;
   $('#btnCscAssist').textContent = 'Start motors';
   $('#lesson').scrollTop = 0;
   $('#lCscBar').style.width = '0%';
+}
+function lessonHint(s) {
+  return s.tip ? lessonCopy(s.tip()) : 'Make small adjustments and watch how the drone responds.';
 }
 $('#btnCscAssist').addEventListener('click', () => APP.startCSCAssist());
 $('#btnHint').addEventListener('click', () => {
@@ -8401,7 +8419,7 @@ $('#btnHint').addEventListener('click', () => {
   const s = L.cur.steps[L.step];
   L.st.hintShown = L.st.open = true; setBrief(false); L.hints++;
   $('#btnHint').hidden = true;
-  $('#lHintText').innerHTML = s.tip ? lessonCopy(s.tip()) : `Take your time. Small taps work best, and letting go of the sticks brakes for you.`;
+  $('#lHintText').innerHTML = lessonHint(s);
   $('#lHintText').hidden = false;
   // The extra line can fall below the fold on short landscape displays.
   const card = $('#lesson');
@@ -8419,10 +8437,10 @@ function updateLesson(dt) {
     if (!D.airborne || padDist() < 5) {
       L.step = D.airborne ? 1 : 0;
       setCourse([{ ...COURSE.items[0].def }]);
-      toast('Fly out to F to try cancelling again');
+      toast('Fly back to F and try cancelling again');
     } else {
       L.step = 2;
-      toast('Start Return again. Wait until it flies toward home.');
+      toast('Restart the return and wait until the drone flies towards home.');
     }
     enterStep(); return;
   }
@@ -8459,21 +8477,21 @@ function completeLesson() {
   S.done[les.id] = true; S.best[les.id] = Math.min(S.best[les.id] || 1e9, t); (S.stars ||= {})[les.id] = Math.max(S.stars[les.id] || 0, earned); saveS(); sfx.done(); say('Lesson complete');
   const next = LESSONS[idx + 1], goal = (on, name, val) => `<li class="${on ? 'on' : ''}">${icon(on ? 'check' : 'close')}<span>${name}</span><b>${val}</b></li>`;
   const precision = info.people ? goal(neat, 'Stay clear of people', neat ? 'Clear' : `${over.toFixed(0)} s overhead`)
-    : info.free ? goal(neat, 'Without a hint', neat ? 'Done' : 'Hint used')
+    : info.free ? goal(neat, 'Finish without a hint', neat ? 'Done' : 'Hint used')
     : goal(neat, `Land within ${padReading(PAD_GOAL_CM)} of the H`, padReading(offsetCm));
   const graduated = LESSONS.every(item => S.done[item.id]);
   APP.paused = true; if (earned === 3 || had && isBest) UI.confetti();
   showModal({
     eyebrow: graduated && !next ? `Flight school complete · ${LESSONS.length} of ${LESSONS.length}` : `Lesson ${idx + 1} complete`, title: les.title,
-    body: `${UI.stars(earned)}<ul class="goals">${goal(true, 'Finish every step', les.prog ? les.prog().replace(/ of the time/, '') : L.crashes ? `${L.crashes} ${L.crashes === 1 ? 'retry' : 'retries'}` : 'Done')}${goal(quick, `Under ${fmtT(info.par)}`, fmtT(t) + (had && isBest ? ', your best' : ''))}${precision}</ul>
-      ${next ? `<div class="nextup">${MANEUVERS[next.id]}<div><small>Next, ${{ valley: 'at the airfield', lake: 'at the lake', city: 'downtown' }[next.place || 'valley']}</small><b>${next.title}</b></div></div>` : ''}${notKept()}`,
-    buttons: [next ? { label: 'Next lesson', cls: 'primary', fn: () => withPlace(next.place || 'valley', () => startLesson(next.id)) } : { label: 'Fly the time trial', cls: 'primary', fn: startRace }, { label: earned < 3 ? 'Try for 3 stars' : 'Fly it again', fn: () => startLesson(les.id) }, { label: 'Menu', fn: trainingMenu }]
+    body: `${UI.stars(earned)}<ul class="goals">${goal(true, 'Finish every step', les.prog ? les.prog().replace(/ of the time/, '') : L.crashes ? `${L.crashes} ${L.crashes === 1 ? 'retry' : 'retries'}` : 'Done')}${goal(quick, `Under ${fmtT(info.par)}`, fmtT(t) + (had && isBest ? ' · Best time' : ''))}${precision}</ul>
+      ${next ? `<div class="nextup">${MANEUVERS[next.id]}<div><small>Next lesson ${{ valley: 'at the airfield', lake: 'at the lake', city: 'downtown' }[next.place || 'valley']}</small><b>${next.title}</b></div></div>` : ''}${notKept()}`,
+    buttons: [next ? { label: 'Next lesson', cls: 'primary', fn: () => withPlace(next.place || 'valley', () => startLesson(next.id)) } : { label: 'Fly the time trial', cls: 'primary', fn: startRace }, { label: earned < 3 ? 'Try for 3 stars' : 'Repeat lesson', fn: () => startLesson(les.id) }, { label: 'Menu', fn: trainingMenu }]
   });
   if (stillMenu.matches) $('#modal .mv')?.pauseAnimations?.();
   exitLesson();
 }
 function startFree() { exitLesson(); exitCoach(); exitRace(); hideNudge(); goPlace(S.place); resetDrone(); setView('chase', true); APP.started = true; applyLayout(); closeMenu(); updateCamRail();  }
-/* ---------- time trial: twelve gates around the valley, raced against your own best flight ---------- */
+/* ---------- time trial: race through the valley against your own best flight ---------- */
 const GATES = [[0, 4, -20], [15, 6, -46], [6, 11, -76], [-20, 19, -100], [-52, 25, -104], [-84, 24, -76], [-62, 16, -46], [-31, 14, -24], [8, 8, -30], [38, 20, -50], [62, 32, -64], [74, 24, -30], [46, 13, 0], [18, 7, 8], [0, 4, -2]].map(p => new V3(...p));
 const MEDALS = [['Gold', 38, '#ffc83d'], ['Silver', 50, '#c5cdd2'], ['Bronze', 75, '#d9935c']];
 Object.assign(RACE, { phase: 'idle', t: 0, rec: [], splits: [], acc: 0 });
@@ -8488,7 +8506,7 @@ function startRace() {
   setCourse(GATES.map((p, i) => { const a = GATES[Math.max(0, i - 1)], b = GATES[Math.min(GATES.length - 1, i + 1)]; return { type: 'ring', x: p.x, y: p.y, z: p.z, yaw: Math.atan2(b.x - a.x, -(b.z - a.z)), r: 2.9 }; }));
   Object.assign(RACE, { active: true, phase: 'count', t: -3.2, shown: 4, rec: [], splits: [], acc: 0 });
   $('#raceHud').hidden = false; $('#raceClock').textContent = '0.00'; $('#raceBar').style.transform = 'scaleX(0)';
-  $('#raceGap').className = ''; $('#raceGap').innerHTML = `<small>Best</small><b>${S.race?.best ? S.race.best.toFixed(2) : 'None'}</b>`; raceGate();
+  $('#raceGap').className = ''; $('#raceGap').innerHTML = `<small>Best</small><b>${S.race?.best ? S.race.best.toFixed(2) : '—'}</b>`; raceGate();
   APP.started = true; applyLayout(); closeMenu(); updateCamRail(); $('#toasts').replaceChildren();
 }
 function exitRace() { if (!RACE.active) return; RACE.active = false; RACE.phase = 'idle'; ghost.visible = false; $('#raceHud').hidden = true; $('#count').hidden = true; setCourse([]); }
@@ -8518,9 +8536,14 @@ function finishRace() {
   const t = RACE.t, old = S.race?.best, best = !old || t < old, medal = MEDALS.find(m => t <= m[1]), up = MEDALS[Math.max(0, (medal ? MEDALS.indexOf(medal) : 3) - 1)];
   RACE.phase = 'done'; ghost.visible = false; if (best) { S.race = { best: +t.toFixed(2), splits: RACE.splits, ghost: RACE.rec }; saveS(); }
   sfx.done(); if (best) UI.confetti(); APP.paused = true;
+  const badge = medal ? `<span class="medal" style="--m:${medal[2]}">${medal[0]} medal</span> ` : '';
+  const target = medal?.[0] === 'Gold' ? '' : `Finish in ${up[1]} seconds or less for ${up[0].toLowerCase()}. `;
+  const gain = old ? (old - t).toFixed(2) : '';
+  const record = +gain > 0 ? `You beat your previous best by ${gain} s.` : old && !best ? `Your best time is ${old.toFixed(2)} s.` : '';
+  const replay = S.race?.ghost?.length ? '<p>On your next run, the blue drone replays your best flight.</p>' : '';
   showModal({
     eyebrow: best ? 'New best time' : 'Time trial finished', title: `${t.toFixed(2)} seconds`,
-    body: `<p>${medal ? `<span class="medal" style="--m:${medal[2]}">${medal[0]} medal</span>` : ''}${medal?.[0] === 'Gold' ? 'Only your own ghost left to beat.' : `${up[0]} needs ${up[1]} seconds.`}${old ? best ? ` You were ${(old - t).toFixed(2)} s faster than before.` : ` Your best is still ${old.toFixed(2)} s.` : ''}</p><p>Your best flight now flies with you as a blue ghost.</p>${notKept()}`,
+    body: `<p>${badge}${target}${record}</p>${replay}${notKept()}`,
     buttons: [{ label: 'Race again', cls: 'primary', fn: startRace }, { label: 'Free flight', fn: startFree }, { label: 'Menu', fn: () => { exitRace(); toggleMenu(true); } }]
   });
 }
@@ -8528,17 +8551,12 @@ $('#raceRestart').onclick = e => { e.currentTarget.blur(); startRace(); }; $('#r
 $('#btnRace').onclick = () => { initAudio(); startRace(); };
 
 function friendlyCrashTitle(r) {
-  if (/cable/.test(r)) return 'Caught a hanging cable';
-  if (/power line/.test(r)) return 'Clipped a power line';
-  if (/tree/.test(r)) return 'Bumped a tree';
-  if (/building|tower|house|roof|clubhouse|warehouse|block|unit/.test(r)) return 'Bumped a structure';
-  if (/pedestrian/.test(r)) return 'Too close to a person';
-  if (/pole|light|car|lamp|mast/.test(r)) return 'Clipped an obstacle';
-  if (/lake/.test(r)) return 'Splashed into the lake';
-  if (/Hard/.test(r)) return 'Hard touchdown';
-  if (/CSC/.test(r)) return 'Motors stopped mid-flight';
-  if (/battery/.test(r)) return 'Battery ran out';
-  return r || 'Bumped into something';
+  // The facts below the title already report the speed.
+  if (r?.startsWith('Hit ')) return 'The drone hit ' + r.slice(4).split(' at ')[0];
+  if (/lake/.test(r)) return 'The drone hit the water';
+  if (/CSC/.test(r)) return 'A stick command stopped the motors';
+  if (/battery/.test(r)) return 'The battery ran out in flight';
+  return r || 'Aircraft crashed';
 }
 function showCrash() {
   // The menu offers new flights itself, and an open panel shows this once it closes.
@@ -8551,21 +8569,22 @@ function showCrash() {
       ? { label: 'Restart first flight' + key, cls: 'primary', fn: startCoach }
       : { label: 'Back to the pad' + key, cls: 'primary', fn: () => { resetDrone(); APP.paused = false; } };
   showModal({
-    eyebrow: 'No harm done. That is what practice is for.', title: friendlyCrashTitle(D.crashReason),
-    body: `${last && (last.h > 1 || last.v > 1) ? `<p class="facts">Just before: ${Math.max(0, Math.round(U.d(last.h)))} ${U.ud()} up, ${Math.round(U.s(last.v))} ${U.us()}, ${MODES[last.mode].name} mode</p>` : ''}<p>${crashTip(D.crashReason)}</p>`,
+    eyebrow: 'Flight ended', title: friendlyCrashTitle(D.crashReason),
+    body: `${last && (last.h > 1 || last.v > 1) ? `<p class="facts">Before impact · Height ${Math.round(U.d(last.h))} ${U.ud()} · Speed ${Math.round(U.s(last.v))} ${U.us()} · ${MODES[last.mode].name} mode</p>` : ''}<p>${crashTip(D.crashReason)}</p>`,
     buttons: [btnPrimary, { label: 'Menu', fn: () => { exitLesson(); exitCoach(); exitRace(); toggleMenu(true); } }]
   });
 }
 function crashTip(r) {
-  if (/power line|cable/.test(r)) return 'Real Mavic 3 obstacle sensors can\'t see thin wires either. Climb well above wires before crossing, or stop and look first.';
-  if (/pedestrian/.test(r)) return 'Keep people well to the side, never underneath or in front. If someone walks toward you, climb and back away.';
-  if (/tree/.test(r)) return D.mode === 'S' ? 'Sport mode turns obstacle sensing off. Switch to Normal (2) or Cine (1) near trees, and let go of the sticks to brake.' : 'Let go of the sticks earlier so GPS can brake. Cine mode gives you more time.';
-  if (/building|tower|house|roof|car|pole|light|unit|clubhouse|warehouse|block/.test(r)) return D.mode === 'S' ? 'Sport mode turns obstacle sensing off. Use Normal (2) near buildings and let go of the sticks to brake automatically.' : 'Even with obstacle sensing, fast sideways approaches need room to stop. Slow down near structures and watch the radar arcs.';
-  if (/lake/.test(r)) return 'Water reflects light and confuses the downward sensors. Keep some height over the lake.';
-  if (/ground|Hard/.test(r)) return 'Descend gently in the last few metres and let go of the right stick so you\'re not sliding sideways when touching down.';
-  if (/CSC/.test(r)) return 'With Propeller stop set to Anytime, pulling both sticks down and in cuts the motors in the air. Keep it on Emergency only for normal flying.';
-  if (/battery/.test(r)) return 'Fly home when the low battery warning appears, or let Return Home bring the drone back.';
-  return 'Try Cine (1) or Normal (2) mode, use gentle taps, and let go of the sticks to hover.';
+  if (/power line|cable/.test(r)) return 'The simulator’s sensors miss thin wires. Look for cables along your route and leave room to clear them.';
+  if (/pedestrian/.test(r)) return 'Watch where people are walking. Steer around them and avoid flying directly overhead.';
+  if (/lake/.test(r)) return 'The height display measures from your home point. Leave extra room above the water as you cross the shoreline.';
+  if (/ground|Hard/.test(r)) return 'Steady the drone over your landing spot. Lower the throttle gently for a softer landing.';
+  if (/CSC/.test(r)) return 'Holding both sticks down and inward or outward can stop the motors in flight. In Settings, choose <b>Emergency only</b> under <b>Propeller stop</b>.';
+  if (/battery/.test(r)) return D.gps ? 'Head home at the low battery warning or let the countdown finish to start the automatic return.' : 'Watch the battery level and fly back early. Return to Home needs GPS.';
+  if (!D.gps) return 'Without GPS, the drone keeps drifting when you release the sticks. Steer gently against the drift to slow down.';
+  if (D.mode === 'S') return 'Sport mode turns off obstacle sensing. Try Cine or Normal for more time to steer and brake.';
+  if (/tree/.test(r)) return 'Leave room for branches. Release the sticks earlier so the drone has time to stop.';
+  return 'Slow down near obstacles. Release the sticks early to give the drone room to brake.';
 }
 
 /* =====================================================================
@@ -8673,11 +8692,11 @@ $$('#todPick button').forEach(b => b.onclick = () => { initAudio(); sfx.beep(740
 /* ---------- preflight view: unfold, rotate by hand or inspect the aircraft one part at a time ---------- */
 const INTRO = { t: 0, gaps: 0, n: 0, angle: .53, sx: 0, sy: 0, part: -1 };
 const PARTS = [
-  ['Main camera', '4/3 sensor with a 24 mm lens', [0, -.022, -.101], .35],
-  ['Obstacle sensors', 'Thin wires can be hard to detect.', [.032, .024, -.091], .66],
-  ['Orange blade tips', 'Allow room for the full rotor disc.', [.225, .018, -.028], .15],
-  ['Folding arms', 'Open the front pair first.', [.10, .008, -.054], 1.14],
-  ['Flight battery', 'Four LEDs show the charge.', [.012, .030, .090], 2.96]
+  ['Main camera', '20 MP · 24 mm equivalent', [0, -.022, -.101], .35],
+  ['Obstacle sensors', 'Sensors can miss thin wires.', [.032, .024, -.091], .66],
+  ['Propellers', 'Keep clear of spinning blades.', [.225, .018, -.028], .15],
+  ['Folding arms', 'Unfold the front arms first.', [.10, .008, -.054], 1.14],
+  ['Flight battery', 'Four lights show the charge level.', [.012, .030, .090], 2.96]
 ];
 const preview = $('#preview');
 function inspectPart(n) {
@@ -8749,7 +8768,7 @@ function refreshMenu() {
   $('#courseCount').textContent = done ? `${done} of ${LESSONS.length} complete` : `${LESSONS.length} lessons`;
   $('#raceBest').textContent = S.race?.best ? `Best ${S.race.best.toFixed(2)} s` : `${GATES.length} gates`;
   $('#courseSum').innerHTML = `${done} of ${LESSONS.length}<span>lessons</span>${icon('star')}${stars} of ${LESSONS.length * 3}`;
-  $('#trialCard').innerHTML = `${MANEUVERS.race}<div><b>Valley time trial</b><span>${S.race?.best ? `Your best is ${S.race.best.toFixed(2)} s. Race your own ghost.` : `${GATES.length} gates over the clubhouse and the water tower. Gold needs ${MEDALS[0][1]} s.`}</span></div><span class="btn">Race</span>`;
+  $('#trialCard').innerHTML = `${MANEUVERS.race}<div><b>Valley time trial</b><span>${S.race?.best ? `Beat your best time of ${S.race.best.toFixed(2)} s.` : `Fly through ${GATES.length} gates in ${MEDALS[0][1]} seconds or less for gold.`}</span></div><span class="btn">Race</span>`;
   // Seventeen drawings moving at once is noise. Only the next lesson plays, and whichever one is pointed at or focused.
   $$('#training .mv').forEach(m => {
     const b = m.closest('button'), keep = !stillMenu.matches && !!m.closest('.next'); if (!m.pauseAnimations) return;
@@ -8761,10 +8780,10 @@ function refreshMenu() {
   const learn = !done && !S.coachDone, st = $('#btnStart');
   const flight = COACH.active ? `Guided flight, step ${COACH.step + 1} of 4` : L.cur ? L.cur.title : RACE.active ? 'Time trial' : 'Free flight';
   $('#launchTitle').textContent = resume ? 'Flight paused' : learn ? 'Your first flight' : nx ? 'Keep learning' : 'Course complete';
-  $('#launchText').textContent = resume ? `${flight}. Continue where you left off.`
+  $('#launchText').textContent = resume ? `${flight}. Resume or start a new flight.`
     : learn ? 'Follow four steps to take off, hover, fly through a ring and land.'
-    : nx ? `Up next in lesson ${LESSONS.indexOf(nx) + 1} of ${LESSONS.length} — ${nx.title}.`
-    : `You finished all ${LESSONS.length} lessons. Explore on your own or try the time trial.`;
+    : nx ? `Lesson ${LESSONS.indexOf(nx) + 1} of ${LESSONS.length} · ${nx.title}`
+    : `You’ve completed all ${LESSONS.length} lessons. Explore in free flight or try the time trial.`;
   $('#courseBar').style.width = (done / LESSONS.length * 100) + '%';
   st.hidden = !nx;
   if (nx) st.querySelector('span').textContent = learn ? resume && COACH.active ? 'Restart guided flight' : 'Start guided flight' : `Start lesson ${LESSONS.indexOf(nx) + 1}`;
@@ -8783,7 +8802,7 @@ addEventListener('storage', e => {
 });
 function inputStatus() {
   const one = (on, name, pic, tip = '') => `<span class="${on ? 'on' : ''}" ${tip && `title="${tip}"`}>${icon(pic)}${name}</span>`;
-  $('#inputStatus').innerHTML = one(!touchSticksOn() || matchMedia('(any-pointer: fine)').matches, 'Keyboard', 'keyboard') + one(GP.connected, GP.connected ? 'Gamepad connected' : 'Gamepad', 'gamepad', GP.connected ? GP.id.replace(/[<>"]/g, '') : 'Press any button on a gamepad to connect it') + (touchSticksOn() ? one(true, 'Touch', 'touch') : '');
+  $('#inputStatus').innerHTML = one(!touchSticksOn() || matchMedia('(any-pointer: fine)').matches, 'Keyboard', 'keyboard') + one(GP.connected, GP.connected ? 'Gamepad connected' : 'Gamepad', 'gamepad', GP.connected ? GP.id.replace(/[<>"]/g, '') : 'Press a button on your gamepad to connect') + (touchSticksOn() ? one(true, 'Touch', 'touch') : '');
 }
 function setStickMode(m) { S.stickMode = m; saveS(); buildRC(); refreshMenu(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
 $('#stickChoice').onchange = e => setStickMode(+e.target.value);
@@ -8805,12 +8824,12 @@ $('#btnStart').addEventListener('click', () => {
 });
 $('#btnResume').addEventListener('click', () => { initAudio(); closeMenu(); });
 $('#lRestart').addEventListener('click', restartLesson);
-$('#lExit').addEventListener('click', () => { const noGps = !D.gps; exitLesson(); reflectLessonLink(null); toast(noGps ? 'Free flight, GPS is back on' : 'Free flight'); });
+$('#lExit').addEventListener('click', () => { const noGps = !D.gps; exitLesson(); reflectLessonLink(null); toast(noGps ? 'Free flight · GPS restored' : 'Free flight'); });
 addEventListener('resize', () => { hud.t = 0; UI.slide($('#todPick'), b => b.dataset.tod === S.tod); });
 $('#pClose').addEventListener('click', closePanel);
 $('#panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); });
 $$('[data-panel]').forEach(b => b.addEventListener('click', () => openPanel(b.dataset.panel)));
-addEventListener('gamepadconnected', e => { toast(`Gamepad connected: ${e.gamepad.id.slice(0, 40)}`, 'ok'); inputStatus(); });
+addEventListener('gamepadconnected', e => { toast(`Gamepad connected · ${e.gamepad.id.slice(0, 40)}`, 'ok'); inputStatus(); });
 
 // Every long sheet has the same shape: a list of sections on the left, the sections on the right.
 const sections = list => `<div class="set"><nav class="set-nav" aria-label="Sections">${list.map(([name], i) => `<button data-go="sec-${i}" ${i ? '' : 'aria-current="true"'}>${name}</button>`).join('')}</nav><div>${list.map(([name, html], i) => `<section><h3 id="sec-${i}">${name}</h3>${html}</section>`).join('')}</div></div>`;
@@ -8828,51 +8847,52 @@ const table = (head, rows) => {
 const PANELS = {
   controls() {
     const touch = touchSticksOn(), noGps = L.cur?.gps === false, k = c => `<kbd>${c}</kbd>`;
-    const WORD = { thr: ['Down', 'Up'], yaw: ['Turn left', 'Turn right'], pit: ['Back', 'Forward'], rol: ['Slide left', 'Slide right'] };
+    const WORD = { thr: ['Descend', 'Climb'], yaw: ['Turn left', 'Turn right'], pit: ['Back', 'Forward'], rol: ['Slide left', 'Slide right'] };
     const stick = s => {
       const word = (axis, dir) => { const a = s + axis, fn = Object.keys(MAPS[S.stickMode]).find(f => MAPS[S.stickMode][f] === a); return `<span>${touch ? '' : k(KEYMAP[a][dir > 0 ? 0 : 1])}${WORD[fn][dir > 0 ? 1 : 0]}</span>`; };
       return `<figure><div class="cross">${word('y', 1)}${word('x', -1)}${word('x', 1)}${word('y', -1)}<svg viewBox="0 0 84 84" aria-hidden="true"><circle class="ring" cx="42" cy="42" r="40"/><path class="axis" d="M42 10v64M10 42h64"/><circle class="knob" cx="42" cy="42" r="12"/></svg></div><figcaption>${s === 'l' ? 'Left' : 'Right'} stick</figcaption></figure>`;
     };
     const mainAction = $('#menu').hidden
       ? '<button class="btn primary" id="btnSetup">Resume flight</button>'
-      : `<button class="btn primary" id="btnLaunchCoach" ${$('#btnStart').disabled ? 'disabled' : ''}>Start guided flight</button>`;
-    return `<div class="row-btns control-actions">${mainAction}<button class="btn" id="btnToggleHudPanel">Switch to the ${S.hudMode === 'beginner' ? 'Pro' : 'Beginner'} HUD</button></div>`
+      : `<button class="btn primary" id="btnLaunchCoach" ${$('#btnStart').disabled ? 'disabled' : ''}>${COACH.active ? 'Restart' : 'Start'} guided flight</button>`;
+    return `<div class="row-btns control-actions">${mainAction}<button class="btn" id="btnToggleHudPanel">Switch to ${S.hudMode === 'beginner' ? 'Pro' : 'Beginner'} instruments</button></div>`
     + sections([
-      ['Sticks', `<div class="sticks">${stick('l')}${stick('r')}</div><p>${noGps ? 'Without GPS, the wind carries the drone when you let go. Push gently against the drift to slow down.' : 'Let go and the drone brakes and holds its place.'}${touch ? '' : ` Hold ${k('Shift')} for small, fine movements.`}${S.stickMode === 2 ? '' : ` You are using stick mode ${S.stickMode}.`}</p>`],
+      ['Sticks', `<div class="sticks">${stick('l')}${stick('r')}</div><p>${noGps ? 'Without GPS, the wind carries the drone when you let go. Push gently against the drift to slow down.' : 'With GPS, release the sticks to brake and hover. Leave room to stop.'}${touch ? '' : ` Hold ${k('Shift')} for finer control.`} The diagram shows Mode ${S.stickMode}.</p>`],
       ...(touch ? [['On this screen', table(null, [
-        ['Takeoff, Land', 'Hold for one second'], ...(noGps ? [['No GPS', 'Hover and Return are unavailable. Steer back to the pad by hand.']] :
-          [['Return', 'Hold for one second to fly home and land'], ['Hover', 'Tap to stop at once, or to cancel Return and Land']]),
+        ['Take off / Land', 'Hold for one second to take off or land automatically.'], ...(noGps ? [['No GPS', 'Steer back to the pad yourself. Hover and Return need GPS.']] :
+          [[S.hudMode === 'beginner' ? 'Return' : 'RTH', 'Hold for one second to fly home and land.'], ['Hover', 'Tap to brake and hover.']]),
+        ['Cancel', 'Tap to interrupt automatic take-off, landing or return. A forced landing cannot be cancelled.'],
         ['Flight mode', 'Tap the mode at the top for Cine, Normal or Sport.'],
-        ['Views', 'Choose Drone camera to see through the lens. Camera only hides the controls until you tap the picture.'],
-        ['Camera tilt', 'Swipe up or down on the picture. Tap the angle to choose Down or Level.'],
-        ['Photos and video', 'Choose Drone camera. Tap Photo to switch to Video, then use the shutter.'],
-        ['Compass', 'Tap to open the map. The orange H marks your home pad.'],
-        ['More help', 'Hold a button other than Takeoff, Land or Return to read its tip.']])]] : []),
-      ['Buttons and keys', table(['On the real remote', 'Keyboard', 'Gamepad'], [
-        ['Take off or land by itself', `hold ${k('T')}`, 'hold Start'],
-        ...(noGps ? [['Cancel automatic takeoff or landing', k('Space'), 'B']] :
-          [['Brake and hover, cancel a return', k('Space'), 'B'], ['Return to Home (RTH)', `hold ${k('H')}`, 'hold B']]),
-        ['Flight mode: Cine, Normal, Sport', `${k('1')} ${k('2')} ${k('3')}`, 'D-pad ← ↑ →'],
-        ['Start or stop the motors by hand', `hold ${k('X')}`, 'both sticks down and in'],
+        ['Views', 'Choose Drone camera to see through the lens. Camera only hides the controls. Tap the view to bring them back.'],
+        ['Camera tilt', 'In Drone camera view, swipe up or down to tilt. Tap the angle to choose Down or Level.'],
+        ['Photos and video', 'In Drone camera view, tap the shutter to take a photo. Tap Photo to switch to Video, then tap the shutter to start or stop recording.'],
+        ['Compass', 'Tap to open the map. The orange H marks your home point.'],
+        ['More help', 'Hold a flight button to see its tip. The take-off, landing and return buttons start those actions instead.']])]] : []),
+      ['Buttons and keys', `<p>Gamepad shortcuts use Xbox button names.</p>` + table(['Action', 'Keyboard', 'Gamepad'], [
+        ['Take off or land automatically', `Hold ${k('T')} for 1 s`, 'Hold Start for 1 s'],
+        ...(noGps ? [['Cancel automatic take-off or landing', k('Space'), 'Tap B']] :
+          [['Brake and hover or cancel automatic flight', k('Space'), 'Tap B'], ['Return to Home (RTH)', `Hold ${k('H')} for 1 s`, 'Hold B for 1 s']]),
+        ['Cine / Normal / Sport', `${k('1')} ${k('2')} ${k('3')}`, 'D-pad ← ↑ →'],
+        ['Start or stop motors on the ground', `Hold ${k('X')}`, 'Move both sticks down and in'],
         ['Tilt the camera', `${k('Q')} up, ${k('E')} down`, 'LT up, RT down'],
-        ['Camera level, or straight down', k('F'), 'LB'],
-        ['Zoom 1× to 28×', `${k('Z')} or ${k('F')} with ${k('Q')} ${k('E')}`, 'RB'],
-        ['Take a photo, record video', k('P'), 'A'],
-        ['Switch photo or video', k('V'), 'X']])
+        ['Level the camera or point it straight down', k('F'), 'LB'],
+        ['Zoom from 1× to 28×', `${k('Z')} cycles through levels. Hold ${k('F')} and press ${k('Q')} to zoom in or ${k('E')} to zoom out.`, 'RB'],
+        ['Take a photo or control video recording', k('P'), 'A'],
+        ['Switch between photo and video', k('V'), 'X']])
         + `<h4>Only in the simulator</h4>` + table(null, [
-        ['Cycle Chase, Drone camera, Pilot and Cinema', k('C'), 'Y'],
-        ['Camera only, no instruments', k('B'), ''],
-        ['Show or hide the remote', k('M'), ''],
-        ['Day, golden hour, dusk', k('N'), ''],
-        ['Back to the pad, or restart the lesson', k('R'), ''],
-        ['Menu and pause', k('Esc'), 'Back'],
+        ['Switch between Chase, Drone camera, Pilot and Cinema', k('C'), 'Y'],
+        ['Enter or leave Camera only', k('B'), '—'],
+        ['Show or hide the remote', k('M'), '—'],
+        ['Change the time of day', k('N'), '—'],
+        ['Reset on the pad or restart the current activity', k('R'), '—'],
+        ['Pause or resume flight', k('Esc'), 'Back / View'],
         ['Navigate menus', `${k('Tab')} ${k('Enter')} ${k('Esc')}`, 'D-pad, A, B']])
-        + `<p>With a mouse you can drag the sticks on the 3D remote, press its buttons and roll its dial with the wheel. Choose Drone camera to fly through the lens, or Camera only to hide the controls. Drag the scene to look around in Chase or tilt the drone camera. Double-click or double-tap to reset the view.</p>`],
-      ['Words to know', `<dl class="gloss">${[['Throttle', 'Up and down. Let go to hold the height.'], ['Yaw', 'Turn on the spot, to point the camera somewhere else.'], ['Pitch', 'Fly forward or back.'], ['Roll', 'Slide left or right without turning.'],
-        ['RTH, Return to Home', 'The drone climbs, flies back to the orange H and lands by itself.'], ['ATTI', 'No GPS. The drone keeps level but drifts with the wind.'], ['CSC', 'Both sticks down and in. It starts and stops the motors.'], ['Gimbal', 'The mount that keeps the camera level and tilts it.']]
+        + `<p>On the 3D remote, drag the sticks, press the buttons or scroll over the dial to tilt the camera. Drag the scene to look around in Chase view or tilt the camera in Drone camera view. Double-click or double-tap to reset the view.</p>`],
+      ['Words to know', `<dl class="gloss">${[['Throttle', 'Climb or descend. Centre the stick to hold your height.'], ['Yaw', 'Turn the drone’s nose left or right.'], ['Pitch', 'Fly forwards or backwards relative to the drone’s nose.'], ['Roll', 'Slide left or right without turning.'],
+        ['Return to Home (RTH)', 'With GPS, the drone returns to its home point and lands.'], ['Attitude mode (ATTI)', 'The drone can drift with the wind even when you release the sticks.'], ['Combination Stick Command (CSC)', 'Move both sticks down and in to start or stop the motors on the ground.'], ['Gimbal', 'A mount that steadies the camera and lets you tilt it up or down.']]
         .map(([w, t]) => `<div><dt>${w}</dt><dd>${t}</dd></div>`).join('')}</dl>`],
-      ['Gamepad', `<p>Xbox and PlayStation pads work as they are. So does a radio transmitter in USB joystick mode: move each stick and pick the axis that answers. A real RC-N1 does not work as a USB joystick.</p>
-        <details ${GP.connected ? 'open' : ''}><summary>Match the sticks to a gamepad${icon('chevron')}</summary><div><p id="gpName" class="note"></p><div class="axes" id="axesLive"></div>
+      ['Gamepad', `<p>Connect a compatible gamepad or a transmitter in USB joystick mode. If a stick responds incorrectly, move it in one direction and choose the axis whose reading changes. Choose <b>Flip</b> to reverse that direction. The trainer cannot connect directly to a physical RC-N1.</p>
+        <details ${GP.connected ? 'open' : ''}><summary>Set up gamepad sticks${icon('chevron')}</summary><div><p id="gpName" class="note"></p><div class="axes" id="axesLive"></div>
         <div class="map">${[['lx', 'Left stick, sideways'], ['ly', 'Left stick, up and down'], ['rx', 'Right stick, sideways'], ['ry', 'Right stick, up and down']].map(([a, name]) => `<div><span id="gl-${a}">${name}</span><select id="gp-${a}" aria-labelledby="gl-${a}">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<option value="${i}" ${S.gp[a][0] === i ? 'selected' : ''}>Axis ${i}</option>`).join('')}</select><label><input type="checkbox" role="switch" id="gpi-${a}" aria-label="Flip ${name.toLowerCase()}" ${S.gp[a][1] ? 'checked' : ''}>Flip</label></div>`).join('')}</div></div></details>`]
     ]);
   },
@@ -8884,58 +8904,62 @@ const PANELS = {
     const v = (k, text) => `<span id="v-${k}">${text}</span>`, m = n => `${Math.round(U.d(n))} ${U.ud()}`, wind = S.units === 'ft' ? Math.round(U.s(S.wind)) : S.wind;
     const rows = (...r) => `<div class="rows">${r.join('')}</div>`;
     return sections([
-      ['Display', rows(row('HUD style', pick('hudMode', [['beginner', 'Beginner, plain words'], ['pro', 'Pro, like DJI Fly']]), 'Also available in the flight mode menu.'),
+      ['Display', rows(row('Flight instruments', pick('hudMode', [['beginner', 'Beginner'], ['pro', 'Pro']]), 'Beginner uses plain labels. Pro adds battery voltage and signal indicators.'),
         row('Units', pick('units', [['m', 'Metric (m, m/s)'], ['ft', 'Imperial (ft, mph)']])),
         row('Time of day', pick('tod', [['day', 'Day'], ['golden', 'Golden hour'], ['dusk', 'Dusk']]), touchSticksOn() ? '' : 'Press N to change it while flying.'),
-        row('Show the 3D remote', flip('showRC')), row('Small camera picture', flip('pip'), 'Shown while the 3D remote is hidden.'),
-        row('Moving arrows to the next target', flip('guide')), row('Light trails at speed', flip('trail')))],
-      ['Flight', rows(row('Wind in free flight', bar('wind', 0, 12, 1), `The Mavic 3 is rated for wind up to ${S.units === 'ft' ? Math.round(U.s(12)) + ' mph' : '12 m/s'}.`, v('wind', `${wind} ${U.us()}`)),
-        row('Battery', pick('battery', [['real', 'Realistic, 40 to 46 min'], ['fast', 'Fast, about 7 min'], ['off', 'Unlimited']])),
-        row('Height limit', bar('maxAlt', 30, 500, 10), `${m(120)} is the legal limit in most countries.`, v('maxAlt', m(S.maxAlt))))],
-      ['Safety', rows(row('Obstacle avoidance (APAS 5.0)', pick('avoid', [['bypass', 'Bypass, steer around'], ['brake', 'Brake, stop in front'], ['off', 'Off']]), 'Works in Cine and Normal and on the way home. Always off in Sport.'),
-        row('Return Home height', bar('rthAlt', 20, 120, 5), `Set it above the tallest thing around. The church spire is ${m(CHURCH.h)}, towers reach ${m(96)}.`, v('rthAlt', m(S.rthAlt))),
-        row('Propeller stop in flight', pick('cscStop', [['emergency', 'Emergency only (DJI default)'], ['anytime', 'Anytime']]), 'Emergency only keeps you from stopping the motors by accident.'))],
-      ['Controls', rows(row('Stick mode', pick('stickMode', [['2', 'Mode 2 (DJI default)'], ['1', 'Mode 1'], ['3', 'Mode 3']]), 'Keep Mode 2 unless you already fly another layout.'),
-        row('Sensitivity', bar('sensitivity', 45, 100, 5), 'Lower means finer stick movements and slower keys.', v('sensitivity', S.sensitivity + '%')),
-        row('Stick softness (Expo)', bar('expo', 0, .6, .05), 'Higher is gentler around the centre.', v('expo', S.expo.toFixed(2))),
-        row('Sticks on the screen', pick('touch', [['auto', 'On touch screens'], ['on', 'Always'], ['off', 'Never']])), row('Stick hints', flip('hints'), 'In lessons and on the remote.'))],
-      ['Sound and graphics', rows(row('Volume', bar('volume', 0, 1, .05)), row('Scenery sounds', bar('ambience', 0, 1, .05), 'Wind, birds, water and traffic.'), row('Voice', flip('voice')),
-        row('Graphics', pick('quality', [['auto', 'Auto'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low, faster']])))
-        + '<div id="s-resetRow"><button class="btn" id="s-reset">Reset lesson progress</button></div>']
+        row('Show the 3D remote', flip('showRC'), 'Hidden on small screens when touch sticks are active.'), row('Camera preview', flip('pip'), 'On larger screens, hide the remote in Chase or Cinema view to see the drone camera. The preview is off during guided flight and at Low graphics quality.'),
+        row('Show arrows to the next target', flip('guide')), row('Light trails at speed', flip('trail')))],
+      ['Flight', rows(row('Wind in free flight', bar('wind', 0, 12, 1), 'Set the base wind speed. Gusts can be stronger.', v('wind', `${wind} ${U.us()}`)),
+        row('Battery', pick('battery', [['real', 'Standard (about 40 min hovering)'], ['fast', 'Fast (6× battery drain)'], ['off', 'Unlimited']])),
+        row('Height limit', bar('maxAlt', 30, 500, 10), 'This limits the drone’s height above its home point in the simulator.', v('maxAlt', m(S.maxAlt))))],
+      ['Safety', rows(row('Obstacle avoidance (APAS)', pick('avoid', [['bypass', 'Bypass (steer around or over)'], ['brake', 'Brake (slow down and stop)'], ['off', 'Off']]), 'Available in Cine, Normal and Return to Home. Sport disables avoidance during manual flight. Sensors can miss wires.'),
+        row('Return to Home (RTH) height', bar('rthAlt', 20, 120, 5), 'Choose a height above obstacles on the return route. The simulator caps it at the height limit.', v('rthAlt', m(S.rthAlt))),
+        row('Propeller stop', pick('cscStop', [['emergency', 'Emergency only'], ['anytime', 'Anytime']]), 'With Anytime selected, a two-stick command can cut the motors in flight and cause a crash.'))],
+      ['Controls', rows(row('Stick mode', pick('stickMode', [['2', 'Mode 2 (default)'], ['1', 'Mode 1'], ['3', 'Mode 3']]), 'In Mode 2, use the left stick to climb, descend and turn. The right stick moves the drone forwards, backwards and sideways.'),
+        row('Sensitivity', bar('sensitivity', 45, 100, 5), 'Lower the sensitivity for smaller movements and a gentler response to key presses.', v('sensitivity', S.sensitivity + '%')),
+        row('Stick response (expo)', bar('expo', 0, .6, .05), 'Increase this value for finer control near the centre of each stick.', v('expo', S.expo.toFixed(2))),
+        row('Touch sticks', pick('touch', [['auto', 'Auto (touchscreens)'], ['on', 'Always'], ['off', 'Never']])), row('Stick hints', flip('hints'), 'See which way to move the sticks during lessons.'))],
+      ['Sound and graphics', rows(row('Volume', bar('volume', 0, 1, .05)), row('Ambient sounds', bar('ambience', 0, 1, .05), 'Adjust wind and background sounds separately from motors and alerts.'), row('Voice prompts', flip('voice')),
+        row('Graphics', pick('quality', [['auto', 'Auto'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low (faster)']])))
+        + '<div id="s-resetRow"><button class="btn" id="s-reset">Reset progress and records</button></div>']
     ]);
   },
   guide: () => sections([
-    ['Before every flight', `<ol class="checks"><li><span>Look over the propellers for chips and cracks. Each one must be locked on its own motor: marked propellers on marked motors.</span></li>
-      <li><span>Charge the battery and click it fully in. Take off the gimbal cover. Unfold the front arms first, then the rear arms.</span></li>
-      <li><span>Turn on the remote, then the aircraft. Read any compass, IMU or firmware warning in DJI Fly.</span></li>
-      <li><span>Wait for <b>Ready to Go (GPS)</b> and the message that the home point is recorded. Set the Return Home height above the tallest thing nearby.</span></li>
-      <li><span>Check the wind (under 12 m/s) and the airspace, and keep the drone in sight.</span></li></ol>`],
-    ['Flight modes', table(['Mode', 'Top speed', 'Climb', 'Descent', 'Obstacle sensing'], [['Cine (C)', '5 m/s', '1 m/s', '1 m/s', 'On'], ['Normal (N)', '15 m/s', '6 m/s', '6 m/s', 'On'], ['Sport (S)', '21 m/s (19 m/s on EU C1)', '8 m/s', '6 m/s', 'Off']])
-      + '<p>At sea level with no wind. Sport also needs much more room to stop.</p>'],
-    ['Stick modes', table(['Mode', 'Left stick', 'Right stick'], [['Mode 2, the default', 'Throttle and yaw', 'Pitch and roll'], ['Mode 1', 'Pitch and yaw', 'Throttle and roll'], ['Mode 3', 'Pitch and roll', 'Throttle and yaw']])],
-    ['Motors', `<ul><li><b>Start:</b> pull both sticks to the bottom inner or bottom outer corners until the motors spin, then let go. Push the throttle up gently to take off.</li>
-      <li><b>Stop after landing:</b> hold the throttle down until the motors stop, or do the stick command again.</li>
-      <li>In the air the stick command stops the motors only in an emergency (a collision, a stalled motor, or the drone rolling over), depending on the setting in DJI Fly.</li></ul>`],
-    ['Return to Home', `<ul><li>It starts when you hold the RTH button, when the battery is getting too low to come home (after a 10 second countdown), or when the signal is lost.</li>
-      <li>From more than about 50 m away the drone climbs to the Return Home height, flies back and lands. A short press of the same button cancels it.</li>
-      <li>The home point is set when the drone takes off with a good GPS fix.</li></ul>`],
-    ['Status lights', table(null, [['Slow green blink', 'Normal, holding position by GPS'], ['Slow yellow blink', 'ATTI: no GPS or vision positioning, the drone will drift'], ['Fast red blink', 'Battery critically low'], ['Solid red, front arms', 'They show which way the nose points']])],
-    ['Key numbers', table(null, [['Weight', '895 g'], ['Longest flight', '46 min, about 40 min hovering'], ['Wind limit', '12 m/s'], ['Main camera', '4/3 CMOS, 20 MP, 24 mm equivalent, 84° view'], ['Tele camera', '162 mm equivalent, 7× optical, 28× hybrid zoom'],
-      ['Obstacle sensing', 'Forward 20 m, back 16 m, sides 25 m, up 10 m, down 18 m'], ['Gimbal tilt', '−90° to +35°'], ['Battery', '5000 mAh, 15.4 V, 77 Wh']])],
-    ['Rules of thumb', `<ul><li>Stay below 120 m and keep the drone where you can see it.</li><li>Do not fly over people or crowds, or near airports.</li>
-      <li>Read the rules of your country. Many ask for registration or a short test before you fly a drone this heavy.</li>
-      <li>The sensors do not see thin wires, glass or branches reliably, and they are off in Sport.</li></ul>`]
+    ['Before a real flight', `<p>This trainer simplifies GPS, obstacle sensing and Return to Home. For a real flight, follow the full checklist in the <a href="https://www.dji.com/mavic-3/downloads" target="_blank" rel="noopener" style="color:inherit">DJI Mavic 3 User Manual</a>.</p>
+      <ol class="checks"><li><span>Check the weather, local flight rules and airspace restrictions. Choose a clear, level take-off area away from people.</span></li>
+      <li><span>Charge the aircraft, remote and phone. Remove the storage cover and unfold the front arms before the rear arms.</span></li>
+      <li><span>Check that the battery is secure and the sensors are clean. Inspect the propellers for damage and match marked propellers to marked motors.</span></li>
+      <li><span>Resolve any warnings in DJI Fly. Confirm the home point and choose a return height that clears obstacles and respects local limits.</span></li>
+      <li><span>Keep the drone in sight. Sensors can miss wires, branches and glass.</span></li></ol>`],
+    ['Flight modes', table(['Mode', 'Top speed', 'Climb', 'Descent', 'Obstacle avoidance'], Object.entries(MODES).map(([key, mode]) => [
+      `${mode.name} (${key})`, ...[mode.vmax, mode.vup, mode.vdn].map(n => `${Math.round(U.s(n))} ${U.us()}`), key === 'S' ? 'Off' : 'Available'
+    ])) + '<p>These are the simulator’s speeds in still air. Sport needs extra room to stop. In Cine and Normal, choose Bypass, Brake or Off in Settings.</p>'],
+    ['Stick modes', table(['Mode', 'Left stick', 'Right stick'], [['Mode 2 (default)', 'Throttle ↕ · Yaw ↔', 'Pitch ↕ · Roll ↔'], ['Mode 1', 'Pitch ↕ · Yaw ↔', 'Throttle ↕ · Roll ↔'], ['Mode 3', 'Pitch ↕ · Roll ↔', 'Throttle ↕ · Yaw ↔']])
+      + `<p>You’re using Mode ${S.stickMode}. Open Controls for a diagram of your sticks.</p>`],
+    ['Motors', `<ul><li>Hold <b>Take off</b> for one second to lift off automatically. In flight, the same button becomes <b>Land</b>.</li>
+      <li>To start the motors manually, move both sticks to the lower inner corners or both to the lower outer corners. When the motors start, release both sticks. Then gently push the throttle up.</li>
+      <li>After a manual landing, hold the throttle down until the motors stop.</li>
+      <li>Leave <b>Propeller stop</b> on <b>Emergency only</b> to reduce the risk of stopping the motors in flight.</li></ul>`],
+    ['Return to Home', `<ul><li>The simulator sets the home point at take-off with GPS. Look for the orange H on the map.</li>
+      <li>Hold <b>${S.hudMode === 'beginner' ? 'Return' : 'RTH'}</b> for one second to fly home and land. Select <b>Cancel</b> or press <kbd>Space</kbd> to interrupt the return.</li>
+      <li>More than ${Math.round(U.d(50))} ${U.ud()} from home, the drone climbs to the return height if needed. Closer in, it can return at a lower height. Check the route for obstacles.</li>
+      <li>With GPS, a low battery can start a 10-second countdown to Return to Home (RTH). At 10% battery the simulator starts a forced landing that you cannot cancel.</li></ul>`],
+    ['Status lights', table(['Light on the simulated drone', 'Meaning'], [['Green blink at the rear', 'GPS is active.'], ['Yellow blink at the rear', 'GPS is off. Expect drift.'], ['Alternating yellow and green', 'The drone is returning home.'], ['Red blink at the rear', 'Battery below 25%. The light flashes faster below 15%.'], ['Red lights at the front', 'These mark the nose and dim when you take a photo or record a video.']])],
+    ['Mavic 3 specifications', table(null, [['Take-off weight', '895 g'], ['Maximum flight time', '46 minutes in flight or 40 minutes hovering in DJI’s windless tests. Actual flight time varies.'], ['Rated wind resistance', '12 m/s'], ['Main camera', '20 MP, 4/3 sensor, 24 mm equivalent'], ['Telephoto camera', '12 MP, 162 mm equivalent'],
+      ['Gimbal tilt', '−90° to +35°'], ['Battery', '5,000 mAh, 15.4 V, 77 Wh']])],
+    ['Practice tips', `<ul><li>Start in Normal mode. Try Cine for small movements and smooth camera shots.</li><li>With GPS, release the sticks to brake and hover. In the ATTI lesson, steer gently against the drift.</li>
+      <li>When the drone faces you, its left is your right. Use Drone camera view to see which way the nose points.</li></ul>`]
   ]),
   photos() {
-    const how = touchSticksOn() ? 'While flying, tap <b>Camera</b> on the right, then the round shutter button. The button above it switches between photo and video.' : 'While flying, press <kbd>P</kbd> to take a photo. <kbd>V</kbd> switches to video, then <kbd>P</kbd> starts and stops the recording.';
-    const save = m => `<a class="btn icon" href="${m.url}" download="${m.name}" aria-label="Download ${m.name}" title="Download">${icon('download')}</a>`;
-    if (!clips.length && !APP.photos.length) return `<div class="empty">${icon('camera')}<b>Nothing here yet</b><p>${how}</p></div>`;
-    return `<div class="gallery">${clips.map(c => `<figure class="clip"><video controls playsinline preload="metadata" src="${c.url}"></video>${save(c)}</figure>`).join('')}
-      ${APP.photos.map(p => `<figure><button class="open" aria-label="Enlarge ${p.name}"><img src="${p.url}" alt=""></button>${save(p)}</figure>`).join('')}</div><div class="big" id="bigPhoto"></div>
-      <p class="note">Kept only while this tab is open: the last 5 clips and 30 photos. Download the ones you want. ${how}</p>`;
+    const how = touchSticksOn() ? 'Choose <b>Drone camera</b> and tap the shutter to take a photo. Tap <b>Photo</b> to switch to video, then tap the shutter to start or stop recording.' : 'Press <kbd>P</kbd> in flight to take a photo. Press <kbd>V</kbd> to switch to video, then <kbd>P</kbd> to start or stop recording.';
+    const save = (m, label) => `<a class="btn icon" href="${m.url}" download="${m.name}" aria-label="Download ${label}" title="Download ${label}">${icon('download')}</a>`;
+    if (!clips.length && !APP.photos.length) return `<div class="empty">${icon('camera')}<b>No photos or videos yet</b><p>${how}</p></div>`;
+    return `<div class="gallery">${clips.map((c, i) => `<figure class="clip"><video aria-label="Flight video ${i + 1}" controls playsinline preload="metadata" src="${c.url}"></video>${save(c, `video ${i + 1}`)}</figure>`).join('')}
+      ${APP.photos.map((p, i) => `<figure><button class="open" aria-label="Enlarge photo ${i + 1}"><img src="${p.url}" alt=""></button>${save(p, `photo ${i + 1}`)}</figure>`).join('')}</div><div class="big" id="bigPhoto"></div>
+      <p class="note">This tab holds the latest 30 photos and 5 videos. <b>Download anything you want to keep before reloading or closing the page.</b></p><p class="note">${how} Videos are silent. Pausing the flight stops recording.</p>`;
   },
-  about: () => `<h3>Why I built it</h3><p>I wanted to learn how to fly a drone, so I built this simulator to practise. It lets me try a move, see what the drone does and start over as often as I like.</p>
-    <h3>Not made by DJI</h3><p>This is an unofficial training tool. It is not affiliated with or endorsed by DJI. For real flights, follow the official manual and the aviation rules where you live.</p>`
+  about: () => `<h3>Why I built it</h3><p>I wanted to learn how to fly a drone, so I built this simulator to practise. Here you can try a manoeuvre, see how the drone responds and repeat it at your own pace.</p>
+    <h3>Before you fly outdoors</h3><p>This is an independent trainer. DJI has no affiliation with the project and does not endorse it. For real flights, follow the aircraft manual and local aviation rules.</p>`
 };
 const PANELS_BIND = {
   settings() {
@@ -8951,7 +8975,7 @@ const PANELS_BIND = {
         const v = k === 'stickMode' ? +e.value : e.value;
         if (k === 'hudMode') setHudMode(v);
         else if (k === 'stickMode') setStickMode(v); else set(k, v);
-        if (k === 'units') refreshSliders();
+        if (k === 'units') { refreshSliders(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
         if (k === 'quality') applyQuality();
         if (k === 'touch') { applyLayout(); inputStatus(); if (L.cur) renderLesson(); if (COACH.active) renderCoach(); }
       };
@@ -8977,8 +9001,8 @@ const PANELS_BIND = {
     const row = $('#s-resetRow'), first = $('#s-reset');
     first.disabled = !S.coachDone && !Object.keys(S.done).length && !S.race.best;
     first.onclick = () => {
-      row.innerHTML = '<p>Clear your guided flight, lessons, stars and best times? This cannot be undone.</p><button class="btn" id="s-keep">Keep my progress</button><button class="btn danger" id="s-clear">Clear everything</button>';
-      $('#s-clear').onclick = () => { S.coachDone = false; S.done = {}; S.best = {}; S.stars = {}; S.race = {}; saveS(); refreshMenu(); row.innerHTML = '<p role="status">Lesson progress cleared.</p>'; };
+      row.innerHTML = '<p>Clear guided flight and lesson progress, stars, best times and your time trial replay? You can’t undo this.</p><button class="btn" id="s-keep">Keep my progress</button><button class="btn danger" id="s-clear">Clear progress</button>';
+      $('#s-clear').onclick = () => { S.coachDone = false; S.done = {}; S.best = {}; S.stars = {}; S.race = {}; saveS(); refreshMenu(); row.innerHTML = '<p role="status">Progress and time trial records cleared.</p>'; };
       $('#s-keep').onclick = () => { row.replaceChildren(first); first.focus(); };
       $('#s-keep').focus(); row.scrollIntoView({ block: 'nearest' });
     };
@@ -9042,7 +9066,7 @@ function closePanel() {
 }
 function updateAxesLive() {
   const box = $('#axesLive'); if (!box) return;
-  $('#gpName').textContent = GP.connected ? `Connected: ${GP.id}` : 'No gamepad detected yet. Press a button on it.';
+  $('#gpName').textContent = GP.connected ? `Connected to ${GP.id}` : 'No gamepad detected. Connect one and press a button.';
   const ax = GP.axes || []; if (box.children.length !== ax.length) box.innerHTML = ax.map((_, i) => `<div>Axis ${i} <span>0.00</span><i></i></div>`).join('');
   ax.forEach((v, i) => { const d = box.children[i]; d.querySelector('span').textContent = v.toFixed(2); const bar = d.querySelector('i'); bar.style.setProperty('--v', v.toFixed(3)); bar.classList.toggle('neg', v < 0); });
 }
@@ -9126,9 +9150,9 @@ function graphicsLost() {
   APP.lost = true; APP.paused = true;
   const media = APP.photos.length + clips.length;
   showModal({
-    eyebrow: 'Flight paused', title: 'The graphics card stopped responding',
-    body: `<p>The browser lost its connection to the graphics card, often after sleep or a driver update. Reload with lighter graphics to keep flying.${media ? ' Download anything you want from the gallery first.' : ''}</p>`,
-    buttons: [{ label: 'Reload on Low', cls: 'primary', fn: () => { S.quality = 'low'; saveS(); location.reload(); } }, ...(media ? [{ label: 'Open gallery', fn: () => openPanel('photos') }] : [])]
+    eyebrow: 'Flight paused', title: 'The 3D view stopped working',
+    body: `<p>${media ? 'Reloading clears the gallery. Download any photos or clips you want to keep, then reload the trainer with graphics set to Low.' : 'Reload the trainer with graphics set to Low.'}</p>`,
+    buttons: [{ label: 'Reload with low graphics', cls: 'primary', fn: () => { S.quality = 'low'; saveS(); location.reload(); } }, ...(media ? [{ label: 'Open gallery', fn: () => openPanel('photos') }] : [])]
   });
 }
 glCanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (VIEW.clean) setCleanView(false); pauseFlight(); if (!APP.panel) graphicsLost(); else APP.lost = true; });
@@ -9181,11 +9205,11 @@ function capturePhoto(W, H) {
   try {
     captureGimbal(c.getContext('2d'));
     c.toBlob(blob => {
-      if (!blob?.size) return toast('Could not save photo');
+      if (!blob?.size) return toast('Couldn’t save the photo. Try again.', 'warn');
       saveMedia(APP.photos, blob, 'jpg', 30);
-      toast('Photo saved', 'ok');
+      toast('Photo added to Gallery', 'ok');
     }, 'image/jpeg', 0.92);
-  } catch { return toast('Could not save photo'); }
+  } catch { return toast('Couldn’t save the photo. Try again.', 'warn'); }
   const f = $('#flash'); f.style.transition = 'none'; f.style.opacity = 0.75; void f.offsetWidth; f.style.transition = 'opacity .35s'; f.style.opacity = 0;
   sfx.shutter();
   L.cur?.onPhoto?.();
